@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm --version)",
+      "Bash(rustc --version)",
+      "Bash(cargo --version)",
+      "Read(//c/Program Files/**)",
+      "Read(//c/ProgramData/chocolatey/lib//**)",
+      "Bash(cmd.exe /c \"rustc --version 2>&1\")",
+      "Bash(cmd.exe /c \"cargo --version 2>&1\")",
+      "Bash(cmd.exe /c \"where rustc\")",
+      "Bash(cmd.exe /c \"where cargo\")",
+      "Bash(cmd.exe /c \"dir C:\\\\Users\\\\shneu\\\\.rustup 2>&1\")",
+      "Bash(curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs)",
+      "Bash(sh -s -- -y --default-toolchain stable)",
+      "Bash(curl -sSL https://win.rustup.rs/x86_64 -o /tmp/rustup-init.exe)",
+      "Bash(chmod +x /tmp/rustup-init.exe)",
+      "Bash(/tmp/rustup-init.exe -y --default-toolchain stable)",
+      "Bash(export PATH=\"$PATH:/c/Users/shneu/.cargo/bin\")",
+      "Bash(npm create:*)",
+      "Bash(npx shadcn@latest init --yes --defaults)",
+      "Bash(npx shadcn@latest init --defaults)",
+      "Bash(node -e ':*)",
+      "Bash(npm run:*)",
+      "Bash(cargo check:*)",
+      "Bash(cargo clean:*)",
+      "Bash(git add:*)"
+    ]
+  }
+}
