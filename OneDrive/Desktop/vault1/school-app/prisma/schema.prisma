@@ -559,11 +559,15 @@ model Notification {
 model ReportCard {
   id            String    @id @default(cuid())
   studentId     String
+  type          String    @default("REPORT_CARD")
   termId        String?
   schoolId      String?
+  dateStart     DateTime?
+  dateEnd       DateTime?
   published     Boolean   @default(false)
   publishedAt   DateTime?
   publishedById String?
+  createdById   String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -573,6 +577,7 @@ model ReportCard {
 
   @@index([studentId, termId])
   @@index([schoolId, published])
+  @@index([type])
 }
 
 // ─── AUDIT LOG ────────────────────────────────────────────

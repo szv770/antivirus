@@ -56,6 +56,12 @@ function createDb() {
   // Phase 3A: parentVisible flag on IncidentStudent
   addColumnIfMissing(db, "IncidentStudent", "parentVisible", "INTEGER NOT NULL DEFAULT 0");
 
+  // Phase 3A Step 5: extend ReportCard with type, dateStart, dateEnd, createdById
+  addColumnIfMissing(db, "ReportCard", "type", "TEXT NOT NULL DEFAULT 'REPORT_CARD'");
+  addColumnIfMissing(db, "ReportCard", "dateStart", "TEXT");
+  addColumnIfMissing(db, "ReportCard", "dateEnd", "TEXT");
+  addColumnIfMissing(db, "ReportCard", "createdById", "TEXT");
+
   // Phase 3A Step 4: AbsenceRequest table
   db.prepare(`
     CREATE TABLE IF NOT EXISTS AbsenceRequest (

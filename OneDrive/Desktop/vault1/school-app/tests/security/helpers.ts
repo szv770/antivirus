@@ -206,17 +206,19 @@ CREATE TABLE IF NOT EXISTS Notification (
 );
 
 CREATE TABLE IF NOT EXISTS ReportCard (
-  id          TEXT PRIMARY KEY,
-  studentId   TEXT NOT NULL,
-  type        TEXT NOT NULL DEFAULT 'REPORT_CARD',
-  termId      TEXT,
-  dateStart   TEXT,
-  dateEnd     TEXT,
-  publishedToStudents INTEGER NOT NULL DEFAULT 0,
-  publishedAt TEXT,
-  createdById TEXT NOT NULL,
-  createdAt   TEXT NOT NULL DEFAULT (datetime('now')),
-  updatedAt   TEXT NOT NULL DEFAULT (datetime('now'))
+  id            TEXT PRIMARY KEY,
+  studentId     TEXT NOT NULL,
+  type          TEXT NOT NULL DEFAULT 'REPORT_CARD',
+  termId        TEXT,
+  schoolId      TEXT,
+  dateStart     TEXT,
+  dateEnd       TEXT,
+  published     INTEGER NOT NULL DEFAULT 0,
+  publishedAt   TEXT,
+  publishedById TEXT,
+  createdById   TEXT NOT NULL,
+  createdAt     TEXT NOT NULL DEFAULT (datetime('now')),
+  updatedAt     TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
 CREATE TABLE IF NOT EXISTS AbsenceRequest (
