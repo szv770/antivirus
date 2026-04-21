@@ -45,9 +45,58 @@ function createDb() {
     )
   `).run();
 
+  // Phase 2 Step 2: schoolId on previously-global tables
+  addColumnIfMissing(db, "Subject", "schoolId", "TEXT");
+  addColumnIfMissing(db, "AuditLog", "schoolId", "TEXT");
+
+  // Phase 2 Step 1: parentNotifyBelow on Assignment
+  addColumnIfMissing(db, "Assignment", "parentNotifyBelow", "INTEGER");
+
   return db;
 }
 
 export const db = globalForDb.db || createDb();
 
 if (process.env.NODE_ENV !== "production") globalForDb.db = db;
+
+/**
+ * Resolve the school that a user belongs to.
+ * Phase 2: single-tenant — derives school from the user's context.
+ * Phase 3 (multi-tenant): will use User.schoolId directly.
+ */
+export function getUserSchoolId(userId: string, role: string): string | null {
+  // ADMIN / DEV / SUPERDEV: use the single school in the DB
+  if (["ADMIN", "SUPERDEV", "DEV", "PRINCIPAL"].includes(role)) {
+    const row = db.prepare("SELECT id FROM School LIMIT 1").get() as { id: string } | undefined;
+    return row?.id ?? null;
+  }
+  // TEACHER: school from their first class assignment
+  if (role === "TEACHER") {
+    const row = db.prepare(`
+      SELECT c.schoolId FROM ClassTeacher ct
+      JOIN Class c ON ct.classId = c.id
+      WHERE ct.teacherId = ? LIMIT 1
+    `).get(userId) as { schoolId: string } | undefined;
+    return row?.schoolId ?? null;
+  }
+  // STUDENT: school from their grade level
+  if (role === "STUDENT") {
+    const row = db.prepare(`
+      SELECT g.schoolId FROM Student s
+      JOIN Grade g ON g.id = s.gradeId
+      WHERE s.userId = ? LIMIT 1
+    `).get(userId) as { schoolId: string } | undefined;
+    return row?.schoolId ?? null;
+  }
+  // PARENT: school from their first linked child's grade
+  if (role === "PARENT") {
+    const row = db.prepare(`
+      SELECT g.schoolId FROM ParentStudent ps
+      JOIN Student s ON s.id = ps.studentId
+      JOIN Grade g ON g.id = s.gradeId
+      WHERE ps.parentId = ? LIMIT 1
+    `).get(userId) as { schoolId: string } | undefined;
+    return row?.schoolId ?? null;
+  }
+  return null;
+}
