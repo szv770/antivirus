@@ -236,16 +236,24 @@ CREATE TABLE IF NOT EXISTS AbsenceRequest (
 );
 
 CREATE TABLE IF NOT EXISTS Conversation (
-  id        TEXT PRIMARY KEY,
-  createdAt TEXT NOT NULL DEFAULT (datetime('now')),
-  updatedAt TEXT NOT NULL DEFAULT (datetime('now'))
+  id          TEXT PRIMARY KEY,
+  type        TEXT NOT NULL DEFAULT 'DIRECT',
+  name        TEXT,
+  createdById TEXT NOT NULL,
+  schoolId    TEXT,
+  isMonitored INTEGER NOT NULL DEFAULT 1,
+  createdAt   TEXT NOT NULL DEFAULT (datetime('now')),
+  updatedAt   TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
 CREATE TABLE IF NOT EXISTS ConversationMember (
   id             TEXT PRIMARY KEY,
   conversationId TEXT NOT NULL,
   userId         TEXT NOT NULL,
+  role           TEXT NOT NULL DEFAULT 'MEMBER',
   lastReadAt     TEXT,
+  muted          INTEGER NOT NULL DEFAULT 0,
+  joinedAt       TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE(conversationId, userId)
 );
 
@@ -254,6 +262,11 @@ CREATE TABLE IF NOT EXISTS Message (
   conversationId TEXT NOT NULL,
   senderId       TEXT NOT NULL,
   content        TEXT NOT NULL,
+  refType        TEXT,
+  refId          TEXT,
+  refLabel       TEXT,
+  editedAt       TEXT,
+  deletedAt      TEXT,
   createdAt      TEXT NOT NULL DEFAULT (datetime('now'))
 );
 `;
