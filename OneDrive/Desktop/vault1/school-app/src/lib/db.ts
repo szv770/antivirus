@@ -27,6 +27,24 @@ function createDb() {
   addColumnIfMissing(db, "User", "failedLoginAttempts", "INTEGER NOT NULL DEFAULT 0");
   addColumnIfMissing(db, "User", "lockedUntil", "TEXT");
 
+  // CRIT-08: track who created each parent-student link and when
+  addColumnIfMissing(db, "ParentStudent", "createdBy", "TEXT");
+  addColumnIfMissing(db, "ParentStudent", "createdAt", "TEXT");
+
+  // Ensure the AuditLog table exists for the security audit trail
+  db.prepare(`
+    CREATE TABLE IF NOT EXISTS AuditLog (
+      id        TEXT PRIMARY KEY,
+      userId    TEXT NOT NULL,
+      action    TEXT NOT NULL,
+      entity    TEXT NOT NULL,
+      entityId  TEXT,
+      oldValue  TEXT,
+      newValue  TEXT,
+      createdAt TEXT NOT NULL DEFAULT (datetime('now'))
+    )
+  `).run();
+
   return db;
 }
 

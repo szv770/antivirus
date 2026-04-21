@@ -47,6 +47,8 @@ CREATE TABLE IF NOT EXISTS ParentStudent (
   studentId    TEXT NOT NULL,
   relationship TEXT NOT NULL DEFAULT 'Parent',
   isPrimary    INTEGER NOT NULL DEFAULT 0,
+  createdBy    TEXT,
+  createdAt    TEXT,
   UNIQUE(parentId, studentId)
 );
 
