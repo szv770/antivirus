@@ -49,6 +49,7 @@ CREATE TABLE IF NOT EXISTS ParentStudent (
   isPrimary    INTEGER NOT NULL DEFAULT 0,
   createdBy    TEXT,
   createdAt    TEXT,
+  guardianId   TEXT,
   UNIQUE(parentId, studentId)
 );
 

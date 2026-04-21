@@ -30,6 +30,7 @@ function createDb() {
   // CRIT-08: track who created each parent-student link and when
   addColumnIfMissing(db, "ParentStudent", "createdBy", "TEXT");
   addColumnIfMissing(db, "ParentStudent", "createdAt", "TEXT");
+  addColumnIfMissing(db, "ParentStudent", "guardianId", "TEXT"); // Phase 2 Step 5: Guardian link
 
   // Ensure the AuditLog table exists for the security audit trail
   db.prepare(`

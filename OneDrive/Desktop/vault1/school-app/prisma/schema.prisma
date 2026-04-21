@@ -205,13 +205,16 @@ model ParentStudent {
   isPrimary    Boolean @default(false)
   createdBy    String?
   createdAt    String?
+  guardianId   String? // optional link to the rich Guardian contact record
 
-  parent  User    @relation("ParentUser", fields: [parentId], references: [id], onDelete: Cascade)
-  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  parent   User      @relation("ParentUser", fields: [parentId], references: [id], onDelete: Cascade)
+  student  Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  guardian Guardian? @relation(fields: [guardianId], references: [id])
 
   @@unique([parentId, studentId])
   @@index([parentId])
   @@index([studentId])
+  @@index([guardianId])
 }
 
 // ─── HOUSEHOLDS & GUARDIANS ───────────────────────────────
@@ -267,8 +270,9 @@ model Guardian {
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
 
-  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
-  user      User?     @relation(fields: [userId], references: [id])
+  household      Household       @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  user           User?           @relation(fields: [userId], references: [id])
+  parentStudents ParentStudent[]
 
   @@index([householdId])
   @@index([userId])
