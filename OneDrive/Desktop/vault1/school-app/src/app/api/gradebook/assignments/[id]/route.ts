@@ -8,8 +8,10 @@ interface AssignmentRow {
   categoryId: string;
   maxPoints: number;
   date: string;
+  dateEnd: string | null;
   description: string | null;
   publishedToStudents: number;
+  gradingMode: string;
   includeFinal: number;
   createdAt: string;
 }
@@ -30,7 +32,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   const { id } = await params;
 
   const assignment = db.prepare(
-    "SELECT id, title, categoryId, maxPoints, date, description, publishedToStudents, includeFinal, createdAt FROM Assignment WHERE id = ?"
+    "SELECT id, title, categoryId, maxPoints, date, dateEnd, description, publishedToStudents, gradingMode, includeFinal, createdAt FROM Assignment WHERE id = ?"
   ).get(id) as AssignmentRow | undefined;
 
   if (!assignment) return NextResponse.json({ error: "Assignment not found" }, { status: 404 });
@@ -119,6 +121,18 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       updates.push("date = ?");
       values.push(new Date(data.date).toISOString());
     }
+    if (data.dateEnd !== undefined) {
+      updates.push("dateEnd = ?");
+      values.push(data.dateEnd ? new Date(data.dateEnd).toISOString() : null);
+    }
+    if (data.gradingMode !== undefined) {
+      updates.push("gradingMode = ?");
+      values.push(data.gradingMode === "RUBRIC" ? "RUBRIC" : "POINTS");
+    }
+    if (data.parentNotifyBelow !== undefined) {
+      updates.push("parentNotifyBelow = ?");
+      values.push(data.parentNotifyBelow ?? null);
+    }
     if (data.description !== undefined) {
       updates.push("description = ?");
       values.push(data.description || null);
@@ -159,9 +173,9 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
   const { id } = await params;
 
   try {
-    // Delete all grade entries for this assignment first
+    // Cascade delete related rows
     db.prepare("DELETE FROM GradeEntry WHERE assignmentId = ?").run(id);
-    // Delete the assignment
+    db.prepare("DELETE FROM RubricScale WHERE assignmentId = ?").run(id);
     db.prepare("DELETE FROM Assignment WHERE id = ?").run(id);
 
     return NextResponse.json({ success: true });

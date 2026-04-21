@@ -9,8 +9,10 @@ interface AssignmentRow {
   categoryId: string;
   maxPoints: number;
   date: string;
+  dateEnd: string | null;
   description: string | null;
   publishedToStudents: number;
+  gradingMode: string;
   includeFinal: number;
   createdAt: string;
 }
@@ -41,7 +43,8 @@ export async function GET(req: NextRequest) {
   const whereClause = conditions.length > 0 ? "WHERE " + conditions.join(" AND ") : "";
 
   const query = `
-    SELECT a.id, a.title, a.categoryId, a.maxPoints, a.date, a.description, a.publishedToStudents, a.includeFinal, a.createdAt
+    SELECT a.id, a.title, a.categoryId, a.maxPoints, a.date, a.dateEnd, a.description,
+           a.publishedToStudents, a.gradingMode, a.includeFinal, a.createdAt
     FROM Assignment a
     JOIN GradeCategory gc ON gc.id = a.categoryId
     ${whereClause}
@@ -62,7 +65,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const { title, categoryId, maxPoints, date, description, publishedToStudents, includeFinal } = await req.json();
+    const { title, categoryId, maxPoints, date, dateEnd, description, publishedToStudents, gradingMode, includeFinal, parentNotifyBelow } = await req.json();
 
     if (!title || !categoryId || !date) {
       return NextResponse.json(
@@ -70,6 +73,8 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
+
+    const mode = gradingMode === "RUBRIC" ? "RUBRIC" : "POINTS";
 
     // Verify category exists
     const cat = db.prepare("SELECT id FROM GradeCategory WHERE id = ?").get(categoryId);
@@ -80,24 +85,28 @@ export async function POST(req: NextRequest) {
     const id = randomUUID().replace(/-/g, "").slice(0, 25);
     const now = new Date().toISOString();
     const dateISO = new Date(date).toISOString();
+    const dateEndISO = dateEnd ? new Date(dateEnd).toISOString() : null;
 
     db.prepare(`
-      INSERT INTO Assignment (id, title, categoryId, maxPoints, date, description, publishedToStudents, includeFinal, createdAt)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO Assignment (id, title, categoryId, maxPoints, date, dateEnd, description, publishedToStudents, gradingMode, includeFinal, parentNotifyBelow, createdAt)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       id,
       title,
       categoryId,
       maxPoints ?? 100,
       dateISO,
+      dateEndISO,
       description || null,
       publishedToStudents ? 1 : 0,
+      mode,
       includeFinal === false ? 0 : 1,
+      parentNotifyBelow ?? null,
       now
     );
 
     const assignment = db.prepare(
-      "SELECT id, title, categoryId, maxPoints, date, description, publishedToStudents, includeFinal, createdAt FROM Assignment WHERE id = ?"
+      "SELECT id, title, categoryId, maxPoints, date, dateEnd, description, publishedToStudents, gradingMode, includeFinal, createdAt FROM Assignment WHERE id = ?"
     ).get(id) as AssignmentRow;
 
     return NextResponse.json({ assignment }, { status: 201 });

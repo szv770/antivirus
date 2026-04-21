@@ -99,16 +99,27 @@ CREATE TABLE IF NOT EXISTS GradeCategory (
 );
 
 CREATE TABLE IF NOT EXISTS Assignment (
+  id                  TEXT PRIMARY KEY,
+  title               TEXT NOT NULL,
+  categoryId          TEXT NOT NULL,
+  maxPoints           REAL NOT NULL DEFAULT 100,
+  date                TEXT NOT NULL,
+  dateEnd             TEXT,
+  description         TEXT,
+  publishedToStudents INTEGER NOT NULL DEFAULT 0,
+  gradingMode         TEXT NOT NULL DEFAULT 'POINTS',
+  includeFinal        INTEGER NOT NULL DEFAULT 1,
+  parentNotifyBelow   INTEGER,
+  createdAt           TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS RubricScale (
   id           TEXT PRIMARY KEY,
-  title        TEXT NOT NULL,
-  categoryId   TEXT NOT NULL,
-  maxPoints    REAL NOT NULL DEFAULT 100,
-  date         TEXT NOT NULL,
+  assignmentId TEXT NOT NULL,
+  label        TEXT NOT NULL,
   description  TEXT,
-  publishedToStudents  INTEGER NOT NULL DEFAULT 0,
-  includeFinal         INTEGER NOT NULL DEFAULT 1,
-  parentNotifyBelow    INTEGER,
-  createdAt            TEXT NOT NULL DEFAULT (datetime('now'))
+  points       REAL NOT NULL,
+  "order"      INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS GradeEntry (

@@ -348,21 +348,37 @@ model GradeCategory {
 }
 
 model Assignment {
-  id                String   @id @default(cuid())
-  title             String
-  categoryId        String
-  maxPoints         Float    @default(100)
-  date              DateTime
-  description       String?
-  published         Boolean  @default(false) // Step 4 will rename to publishedToStudents
-  parentNotifyBelow Int?     // nullable %: notify parent if grade falls below this threshold
-  includeFinal      Boolean  @default(true)
-  createdAt         DateTime @default(now())
+  id                  String   @id @default(cuid())
+  title               String
+  categoryId          String
+  maxPoints           Float    @default(100)
+  date                DateTime
+  dateEnd             DateTime?
+  description         String?
+  publishedToStudents Boolean  @default(false)
+  gradingMode         String   @default("POINTS") // POINTS or RUBRIC
+  parentNotifyBelow   Int?     // nullable %: notify parent if grade falls below this threshold
+  includeFinal        Boolean  @default(true)
+  createdAt           DateTime @default(now())
 
-  category GradeCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-  entries  GradeEntry[]
+  category     GradeCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  entries      GradeEntry[]
+  rubricScales RubricScale[]
 
   @@index([categoryId, date])
+}
+
+model RubricScale {
+  id           String  @id @default(cuid())
+  assignmentId String
+  label        String
+  description  String?
+  points       Float
+  "order"      Int     @default(0)
+
+  assignment Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+
+  @@index([assignmentId])
 }
 
 model GradeEntry {

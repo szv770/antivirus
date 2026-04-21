@@ -56,6 +56,20 @@ function createDb() {
   // Phase 3A: parentVisible flag on IncidentStudent
   addColumnIfMissing(db, "IncidentStudent", "parentVisible", "INTEGER NOT NULL DEFAULT 0");
 
+  // Phase 3A Step 7: Assignment range + rubric
+  addColumnIfMissing(db, "Assignment", "dateEnd", "TEXT");
+  addColumnIfMissing(db, "Assignment", "gradingMode", "TEXT NOT NULL DEFAULT 'POINTS'");
+  db.prepare(`
+    CREATE TABLE IF NOT EXISTS RubricScale (
+      id           TEXT PRIMARY KEY,
+      assignmentId TEXT NOT NULL,
+      label        TEXT NOT NULL,
+      description  TEXT,
+      points       REAL NOT NULL,
+      "order"      INTEGER NOT NULL DEFAULT 0
+    )
+  `).run();
+
   // Phase 3A Step 5: extend ReportCard with type, dateStart, dateEnd, createdById
   addColumnIfMissing(db, "ReportCard", "type", "TEXT NOT NULL DEFAULT 'REPORT_CARD'");
   addColumnIfMissing(db, "ReportCard", "dateStart", "TEXT");
