@@ -38,6 +38,8 @@ model User {
   incidentNotes             IncidentNote[]        @relation("AuthoredNotes")
   notifications             Notification[]        @relation("UserNotifications")
   publishedReportCards      ReportCard[]          @relation("PublishedReportCards")
+  absenceRequestsRequested  AbsenceRequest[]      @relation("AbsenceRequestRequester")
+  absenceRequestsDecided    AbsenceRequest[]      @relation("AbsenceRequestDecider")
 }
 
 model Session {
@@ -192,6 +194,7 @@ model Student {
   emergencyMarks    EmergencyMark[]
   incidentStudents  IncidentStudent[]
   reportCards       ReportCard[]
+  absenceRequests   AbsenceRequest[]
 
   @@index([gradeId])
   @@index([active])
@@ -374,7 +377,7 @@ model RubricScale {
   label        String
   description  String?
   points       Float
-  "order"      Int     @default(0)
+  order        Int     @default(0)
 
   assignment Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
 
