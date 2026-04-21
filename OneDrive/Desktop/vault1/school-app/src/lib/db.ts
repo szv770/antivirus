@@ -53,6 +53,9 @@ function createDb() {
   // Phase 2 Step 1: parentNotifyBelow on Assignment
   addColumnIfMissing(db, "Assignment", "parentNotifyBelow", "INTEGER");
 
+  // Phase 3A: parentVisible flag on IncidentStudent
+  addColumnIfMissing(db, "IncidentStudent", "parentVisible", "INTEGER NOT NULL DEFAULT 0");
+
   return db;
 }
 

@@ -161,6 +161,96 @@ CREATE TABLE IF NOT EXISTS AuditLog (
   newValue  TEXT,
   createdAt TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+CREATE TABLE IF NOT EXISTS Incident (
+  id          TEXT PRIMARY KEY,
+  schoolId    TEXT,
+  severity    INTEGER NOT NULL DEFAULT 2,
+  flagged     INTEGER NOT NULL DEFAULT 0,
+  flaggedAt   TEXT,
+  closed      INTEGER NOT NULL DEFAULT 0,
+  closedAt    TEXT,
+  createdById TEXT NOT NULL,
+  createdAt   TEXT NOT NULL DEFAULT (datetime('now')),
+  updatedAt   TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS IncidentNote (
+  id         TEXT PRIMARY KEY,
+  incidentId TEXT NOT NULL,
+  authorId   TEXT NOT NULL,
+  content    TEXT NOT NULL,
+  createdAt  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS IncidentStudent (
+  id            TEXT PRIMARY KEY,
+  incidentId    TEXT NOT NULL,
+  studentId     TEXT NOT NULL,
+  role          TEXT NOT NULL DEFAULT 'SUBJECT',
+  parentVisible INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS Notification (
+  id        TEXT PRIMARY KEY,
+  userId    TEXT NOT NULL,
+  kind      TEXT NOT NULL,
+  title     TEXT NOT NULL,
+  body      TEXT,
+  entityId  TEXT,
+  read      INTEGER NOT NULL DEFAULT 0,
+  createdAt TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS ReportCard (
+  id          TEXT PRIMARY KEY,
+  studentId   TEXT NOT NULL,
+  type        TEXT NOT NULL DEFAULT 'REPORT_CARD',
+  termId      TEXT,
+  dateStart   TEXT,
+  dateEnd     TEXT,
+  publishedToStudents INTEGER NOT NULL DEFAULT 0,
+  publishedAt TEXT,
+  createdById TEXT NOT NULL,
+  createdAt   TEXT NOT NULL DEFAULT (datetime('now')),
+  updatedAt   TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS AbsenceRequest (
+  id          TEXT PRIMARY KEY,
+  studentId   TEXT NOT NULL,
+  requestedBy TEXT NOT NULL,
+  dateStart   TEXT NOT NULL,
+  dateEnd     TEXT NOT NULL,
+  reason      TEXT,
+  note        TEXT,
+  status      TEXT NOT NULL DEFAULT 'PENDING',
+  decidedBy   TEXT,
+  decidedAt   TEXT,
+  createdAt   TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS Conversation (
+  id        TEXT PRIMARY KEY,
+  createdAt TEXT NOT NULL DEFAULT (datetime('now')),
+  updatedAt TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS ConversationMember (
+  id             TEXT PRIMARY KEY,
+  conversationId TEXT NOT NULL,
+  userId         TEXT NOT NULL,
+  lastReadAt     TEXT,
+  UNIQUE(conversationId, userId)
+);
+
+CREATE TABLE IF NOT EXISTS Message (
+  id             TEXT PRIMARY KEY,
+  conversationId TEXT NOT NULL,
+  senderId       TEXT NOT NULL,
+  content        TEXT NOT NULL,
+  createdAt      TEXT NOT NULL DEFAULT (datetime('now'))
+);
 `;
 
 // ─── In-memory DB factory ──────────────────────────────────────────────────────
