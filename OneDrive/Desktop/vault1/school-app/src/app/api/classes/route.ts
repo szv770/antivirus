@@ -8,7 +8,7 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   // Base columns — teacher contact info excluded for PARENT/STUDENT
-  const canSeeTeacherContact = ["ADMIN", "SUPERDEV", "DEV", "TEACHER"].includes(user.role);
+  const canSeeTeacherContact = ["PRINCIPAL", "ADMIN", "SUPERDEV", "DEV", "TEACHER"].includes(user.role);
 
   const baseSelect = `
     SELECT c.id, c.name, c.gradeId, g.name as gradeName,
@@ -17,7 +17,7 @@ export async function GET() {
            (SELECT u.firstName || ' ' || u.lastName FROM ClassTeacher ct JOIN User u ON ct.teacherId = u.id WHERE ct.classId = c.id LIMIT 1) as teacherName
            ${canSeeTeacherContact ? ", (SELECT u.email FROM ClassTeacher ct JOIN User u ON ct.teacherId = u.id WHERE ct.classId = c.id LIMIT 1) as teacherEmail, (SELECT ct.teacherId FROM ClassTeacher ct WHERE ct.classId = c.id LIMIT 1) as teacherId" : ""}
     FROM Class c
-    LEFT JOIN Grade g ON c.gradeId = g.id
+    LEFT JOIN GradeLevel g ON c.gradeId = g.id
   `;
 
   let classes;
@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
 
   // Validate gradeId unless it's the special "ALL" value
   if (data.gradeId !== "ALL") {
-    const grade = db.prepare("SELECT id FROM Grade WHERE id = ?").get(data.gradeId);
+    const grade = db.prepare("SELECT id FROM GradeLevel WHERE id = ?").get(data.gradeId);
     if (!grade) return NextResponse.json({ error: "Grade not found" }, { status: 404 });
   }
 

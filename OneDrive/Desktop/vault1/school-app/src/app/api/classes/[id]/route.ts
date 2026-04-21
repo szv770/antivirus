@@ -19,7 +19,7 @@ function canViewClass(
 ): boolean {
   const role = requestingUser.role;
 
-  if (["ADMIN", "SUPERDEV", "DEV"].includes(role)) return true;
+  if (["PRINCIPAL", "ADMIN", "SUPERDEV", "DEV"].includes(role)) return true;
 
   if (role === "TEACHER") {
     const link = db.prepare(
@@ -61,7 +61,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 
   const classRow = db.prepare(`
     SELECT c.id, c.name, c.gradeId, g.name as gradeName
-    FROM Class c LEFT JOIN Grade g ON c.gradeId = g.id
+    FROM Class c LEFT JOIN GradeLevel g ON c.gradeId = g.id
     WHERE c.id = ?
   `).get(id) as { id: string; name: string; gradeId: string | null; gradeName: string | null } | undefined;
 

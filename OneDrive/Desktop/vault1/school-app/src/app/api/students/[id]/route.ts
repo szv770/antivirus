@@ -9,8 +9,8 @@ function canViewStudent(
 ): boolean {
   const role = requestingUser.role;
 
-  // Admins and devs always have access
-  if (["ADMIN", "SUPERDEV", "DEV"].includes(role)) return true;
+  // Admins, principals, and devs always have access
+  if (["PRINCIPAL", "ADMIN", "SUPERDEV", "DEV"].includes(role)) return true;
 
   // Teacher must teach at least one class that contains this student
   if (role === "TEACHER") {
@@ -58,7 +58,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const student = db.prepare(`
     SELECT s.*, g.name as gradeName, g.id as gradeId
     FROM Student s
-    LEFT JOIN Grade g ON s.gradeId = g.id
+    LEFT JOIN GradeLevel g ON s.gradeId = g.id
     WHERE s.id = ?
   `).get(id) as Record<string, unknown> | undefined;
 
@@ -69,7 +69,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     SELECT c.id, c.name, g.name as gradeName
     FROM ClassStudent cs
     JOIN Class c ON cs.classId = c.id
-    LEFT JOIN Grade g ON c.gradeId = g.id
+    LEFT JOIN GradeLevel g ON c.gradeId = g.id
     WHERE cs.studentId = ?
   `).all(id);
 
@@ -198,8 +198,8 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     return NextResponse.json({ error: "Teachers cannot edit student profiles" }, { status: 403 });
   }
 
-  // Only ADMIN / SUPERDEV / DEV can directly edit
-  if (user.role !== "ADMIN" && user.role !== "SUPERDEV" && user.role !== "DEV") {
+  // PRINCIPAL / ADMIN / SUPERDEV / DEV can directly edit
+  if (!["PRINCIPAL", "ADMIN", "SUPERDEV", "DEV"].includes(user.role)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
