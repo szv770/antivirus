@@ -70,18 +70,21 @@ model School {
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
-  grades  Grade[]
-  classes Class[]
+  gradeLevels GradeLevel[]
+  classes     Class[]
   periods Period[]
   terms   Term[]
 }
 
-model Grade {
-  id       String @id @default(cuid())
-  name     String // e.g. "9", "10", "Shiur Aleph"
-  nameHe   String? // Hebrew display name, e.g. "שיעור א"
+// GradeLevel = a year-group cohort (e.g. Grade 9, Shiur Aleph).
+// Renamed from Grade in Phase 2 Step 4 (Op A) to resolve the overloaded
+// "Grade" term. GradeEntry (scores) retains its own model name.
+model GradeLevel {
+  id       String  @id @default(cuid())
+  name     String  // English display name: "9", "10", "Senior"
+  nameHe   String? // Hebrew display name: "שיעור א", "שיעור ב"
   schoolId String
-  order    Int    @default(0)
+  order    Int     @default(0)
 
   school   School    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   students Student[]
@@ -180,12 +183,11 @@ model Student {
   userId String? @unique
   user   User?   @relation("StudentUser", fields: [userId], references: [id])
 
-  grade             Grade?             @relation(fields: [gradeId], references: [id])
+  gradeLevel        GradeLevel?        @relation(fields: [gradeId], references: [id])
   parents           ParentStudent[]
   classes           ClassStudent[]
   attendanceRecords AttendanceRecord[]
   gradeEntries      GradeEntry[]
-  remarks           Remark[]
   householdLinks    HouseholdStudent[]
   emergencyMarks    EmergencyMark[]
   incidentStudents  IncidentStudent[]
@@ -375,22 +377,6 @@ model GradeEntry {
   @@unique([assignmentId, studentId])
   @@index([studentId])
   @@index([assignmentId])
-}
-
-// ─── REMARKS & BEHAVIOR (legacy — will be migrated to Incident) ───────────────
-// NOTE: Remark rows will be migrated to Incident in Phase 2 Step 4.
-// This model is kept until the migration is confirmed successful.
-model Remark {
-  id        String   @id @default(cuid())
-  studentId String
-  authorId  String
-  category  String
-  content   String
-  staffOnly Boolean  @default(true)
-  flagged   Boolean  @default(false)
-  createdAt DateTime @default(now())
-
-  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
 }
 
 // ─── INCIDENTS & BEHAVIOR ─────────────────────────────────
