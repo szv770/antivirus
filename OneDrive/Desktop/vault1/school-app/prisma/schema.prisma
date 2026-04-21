@@ -593,3 +593,25 @@ model AuditLog {
   @@index([entity, entityId])
   @@index([schoolId, createdAt])
 }
+
+// ─── ABSENCE REQUEST ──────────────────────────────────────
+model AbsenceRequest {
+  id          String    @id @default(cuid())
+  studentId   String
+  requestedBy String
+  dateStart   DateTime
+  dateEnd     DateTime
+  reason      String?
+  note        String?
+  status      String    @default("PENDING")
+  decidedBy   String?
+  decidedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  student   Student @relation(fields: [studentId], references: [id])
+  requester User    @relation("AbsenceRequestRequester", fields: [requestedBy], references: [id])
+  decider   User?   @relation("AbsenceRequestDecider", fields: [decidedBy], references: [id])
+
+  @@index([studentId])
+  @@index([status])
+}

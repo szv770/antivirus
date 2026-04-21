@@ -10,7 +10,7 @@ function newId() {
   return randomUUID().replace(/-/g, "").slice(0, 25);
 }
 
-function insertNotification(
+export function insertNotification(
   userId: string,
   kind: string,
   title: string,

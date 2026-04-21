@@ -56,6 +56,23 @@ function createDb() {
   // Phase 3A: parentVisible flag on IncidentStudent
   addColumnIfMissing(db, "IncidentStudent", "parentVisible", "INTEGER NOT NULL DEFAULT 0");
 
+  // Phase 3A Step 4: AbsenceRequest table
+  db.prepare(`
+    CREATE TABLE IF NOT EXISTS AbsenceRequest (
+      id          TEXT PRIMARY KEY,
+      studentId   TEXT NOT NULL,
+      requestedBy TEXT NOT NULL,
+      dateStart   TEXT NOT NULL,
+      dateEnd     TEXT NOT NULL,
+      reason      TEXT,
+      note        TEXT,
+      status      TEXT NOT NULL DEFAULT 'PENDING',
+      decidedBy   TEXT,
+      decidedAt   TEXT,
+      createdAt   TEXT NOT NULL DEFAULT (datetime('now'))
+    )
+  `).run();
+
   return db;
 }
 
