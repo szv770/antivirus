@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { notifyIncidentFlagged } from "@/lib/notifications";
 
 const WRITE_ROLES = ["PRINCIPAL", "TEACHER", "ADMIN", "SUPERDEV", "DEV"];
 
@@ -28,6 +29,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       incidentId
     );
 
+    if (flagged) notifyIncidentFlagged(incidentId);
     return NextResponse.json({ flagged });
   } catch (e) {
     console.error(e);

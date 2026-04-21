@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { randomUUID } from "crypto";
+import { notifyAbsence } from "@/lib/notifications";
 
 interface StudentRow {
   id: string; firstName: string; lastName: string; hebrewName: string | null;
@@ -33,7 +34,7 @@ export async function GET(req: NextRequest) {
       SELECT s.id, s.firstName, s.lastName, s.hebrewName, s.studentId, s.dormRoom, s.photoUrl,
              g.name as gradeName
       FROM Student s
-      LEFT JOIN Grade g ON s.gradeId = g.id
+      LEFT JOIN GradeLevel g ON s.gradeId = g.id
       WHERE s.active = 1 AND s.userId = ?
     `).all(user.id) as StudentRow[];
   } else if (user.role === "PARENT") {
@@ -42,7 +43,7 @@ export async function GET(req: NextRequest) {
       SELECT s.id, s.firstName, s.lastName, s.hebrewName, s.studentId, s.dormRoom, s.photoUrl,
              g.name as gradeName
       FROM Student s
-      LEFT JOIN Grade g ON s.gradeId = g.id
+      LEFT JOIN GradeLevel g ON s.gradeId = g.id
       JOIN ParentStudent ps ON ps.studentId = s.id
       WHERE s.active = 1 AND ps.parentId = ?
       ORDER BY s.lastName ASC, s.firstName ASC
@@ -53,7 +54,7 @@ export async function GET(req: NextRequest) {
       SELECT DISTINCT s.id, s.firstName, s.lastName, s.hebrewName, s.studentId, s.dormRoom, s.photoUrl,
              g.name as gradeName
       FROM Student s
-      LEFT JOIN Grade g ON s.gradeId = g.id
+      LEFT JOIN GradeLevel g ON s.gradeId = g.id
       JOIN ClassStudent cs ON cs.studentId = s.id
       JOIN ClassTeacher ct ON ct.classId = cs.classId
       WHERE s.active = 1 AND ct.teacherId = ?
@@ -65,7 +66,7 @@ export async function GET(req: NextRequest) {
       SELECT s.id, s.firstName, s.lastName, s.hebrewName, s.studentId, s.dormRoom, s.photoUrl,
              g.name as gradeName
       FROM Student s
-      LEFT JOIN Grade g ON s.gradeId = g.id
+      LEFT JOIN GradeLevel g ON s.gradeId = g.id
       WHERE s.active = 1
       ORDER BY s.lastName ASC, s.firstName ASC
     `).all() as StudentRow[];
@@ -145,6 +146,7 @@ export async function POST(req: NextRequest) {
         WHERE id = ?
       `).run(status, minutes || null, excused ? 1 : 0, reason || null, note || null, user.id, now, existing.id);
 
+      notifyAbsence(studentId, dateObj, status, existing.id);
       return NextResponse.json({ record: { id: existing.id, status } });
     } else {
       const id = randomUUID().replace(/-/g, "").slice(0, 25);
@@ -153,6 +155,7 @@ export async function POST(req: NextRequest) {
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `).run(id, studentId, pid, dateObj, status, minutes || null, excused ? 1 : 0, reason || null, note || null, user.id, now, now);
 
+      notifyAbsence(studentId, dateObj, status, id);
       return NextResponse.json({ record: { id, status } });
     }
   } catch (e) {

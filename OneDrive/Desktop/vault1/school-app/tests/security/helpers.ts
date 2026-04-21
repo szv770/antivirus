@@ -105,9 +105,10 @@ CREATE TABLE IF NOT EXISTS Assignment (
   maxPoints    REAL NOT NULL DEFAULT 100,
   date         TEXT NOT NULL,
   description  TEXT,
-  publishedToStudents INTEGER NOT NULL DEFAULT 0,
-  includeFinal INTEGER NOT NULL DEFAULT 1,
-  createdAt    TEXT NOT NULL DEFAULT (datetime('now'))
+  publishedToStudents  INTEGER NOT NULL DEFAULT 0,
+  includeFinal         INTEGER NOT NULL DEFAULT 1,
+  parentNotifyBelow    INTEGER,
+  createdAt            TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
 CREATE TABLE IF NOT EXISTS GradeEntry (
@@ -192,14 +193,16 @@ CREATE TABLE IF NOT EXISTS IncidentStudent (
 );
 
 CREATE TABLE IF NOT EXISTS Notification (
-  id        TEXT PRIMARY KEY,
-  userId    TEXT NOT NULL,
-  kind      TEXT NOT NULL,
-  title     TEXT NOT NULL,
-  body      TEXT,
-  entityId  TEXT,
-  read      INTEGER NOT NULL DEFAULT 0,
-  createdAt TEXT NOT NULL DEFAULT (datetime('now'))
+  id         TEXT PRIMARY KEY,
+  userId     TEXT NOT NULL,
+  kind       TEXT NOT NULL,
+  title      TEXT NOT NULL,
+  body       TEXT,
+  entityId   TEXT,
+  entityType TEXT,
+  schoolId   TEXT,
+  read       INTEGER NOT NULL DEFAULT 0,
+  createdAt  TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
 CREATE TABLE IF NOT EXISTS ReportCard (

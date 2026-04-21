@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { randomUUID } from "crypto";
+import { notifyGradeBelowThreshold } from "@/lib/notifications";
 
 interface GradeRow {
   id: string;
@@ -201,6 +202,7 @@ export async function POST(req: NextRequest) {
         existing.id
       );
 
+      if (points != null) notifyGradeBelowThreshold(assignmentId, studentId, points);
       return NextResponse.json({
         grade: { id: existing.id, assignmentId, studentId, points, code, comment },
       });
@@ -220,6 +222,7 @@ export async function POST(req: NextRequest) {
         now
       );
 
+      if (points != null) notifyGradeBelowThreshold(assignmentId, studentId, points);
       return NextResponse.json({
         grade: { id, assignmentId, studentId, points, code, comment },
       }, { status: 201 });
