@@ -95,6 +95,20 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({ grades });
 }
 
+/**
+ * Returns true if the teacher teaches at least one class containing this student.
+ * ADMIN/SUPERDEV/DEV bypass this check — only called for TEACHER role.
+ */
+function teacherOwnsStudent(teacherId: string, studentId: string): boolean {
+  const link = db.prepare(`
+    SELECT 1 FROM ClassTeacher ct
+    JOIN ClassStudent cs ON ct.classId = cs.classId
+    WHERE ct.teacherId = ? AND cs.studentId = ?
+    LIMIT 1
+  `).get(teacherId, studentId);
+  return !!link;
+}
+
 export async function POST(req: NextRequest) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -103,16 +117,25 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
+  const isTeacher = user.role === "TEACHER";
+
   try {
     const { assignmentId, studentId, points, code, comment, bulkGrades } = await req.json();
 
     // Bulk grade entry mode
     if (bulkGrades && Array.isArray(bulkGrades)) {
       const results: { assignmentId: string; studentId: string; points: number | null; code: string | null }[] = [];
+      const skipped: string[] = [];
       const now = new Date().toISOString();
 
       for (const entry of bulkGrades) {
         if (!entry.assignmentId || !entry.studentId) continue;
+
+        // Teacher ownership check — skip unauthorized entries rather than aborting
+        if (isTeacher && !teacherOwnsStudent(user.id, entry.studentId)) {
+          skipped.push(entry.studentId);
+          continue;
+        }
 
         const existing = db.prepare(
           "SELECT id FROM GradeEntry WHERE assignmentId = ? AND studentId = ?"
@@ -140,7 +163,10 @@ export async function POST(req: NextRequest) {
         });
       }
 
-      return NextResponse.json({ grades: results });
+      return NextResponse.json({
+        grades: results,
+        ...(skipped.length > 0 ? { skipped, warning: "Some entries were skipped: not authorized for those students" } : {}),
+      });
     }
 
     if (!assignmentId || !studentId) {
@@ -148,6 +174,11 @@ export async function POST(req: NextRequest) {
         { error: "assignmentId and studentId are required" },
         { status: 400 }
       );
+    }
+
+    // Teacher ownership check for single-grade path
+    if (isTeacher && !teacherOwnsStudent(user.id, studentId)) {
+      return NextResponse.json({ error: "Forbidden: not authorized for this student" }, { status: 403 });
     }
 
     const now = new Date().toISOString();
