@@ -17,7 +17,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import Database from "better-sqlite3";
 import { createTestDb, seedUser } from "./helpers.js";
 
-interface AssignmentRow { id: string; published: number; }
+interface AssignmentRow { id: string; publishedToStudents: number; }
 
 function getAssignments(
   db: Database.Database,
@@ -29,7 +29,7 @@ function getAssignments(
   const params: string[] = [];
 
   if (requestingUser.role === "STUDENT" || requestingUser.role === "PARENT") {
-    conditions.push("a.published = 1");
+    conditions.push("a.publishedToStudents = 1");
   }
 
   if (categoryId) {
@@ -43,7 +43,7 @@ function getAssignments(
   const whereClause = conditions.length > 0 ? "WHERE " + conditions.join(" AND ") : "";
 
   const query = `
-    SELECT a.id, a.published
+    SELECT a.id, a.publishedToStudents
     FROM Assignment a
     JOIN GradeCategory gc ON gc.id = a.categoryId
     ${whereClause}
@@ -59,7 +59,7 @@ function seedSubjectAndCategory(db: Database.Database) {
 }
 
 function seedAssignment(db: Database.Database, id: string, published: 0 | 1) {
-  db.prepare(`INSERT INTO Assignment (id, title, categoryId, date, published) VALUES (?, ?, 'cat1', date('now'), ?)`)
+  db.prepare(`INSERT INTO Assignment (id, title, categoryId, date, publishedToStudents) VALUES (?, ?, 'cat1', date('now'), ?)`)
     .run(id, `Assignment ${id}`, published);
 }
 
@@ -128,8 +128,8 @@ describe("HIGH-06: Assignment list published filter", () => {
     const student = seedUser(db, { role: "STUDENT" });
     // Add another category
     db.prepare(`INSERT INTO GradeCategory (id, name, subjectId) VALUES ('cat2', 'HW', 'sub1')`).run();
-    db.prepare(`INSERT INTO Assignment (id, title, categoryId, date, published) VALUES ('a1-pub', 'A1', 'cat1', date('now'), 1)`).run();
-    db.prepare(`INSERT INTO Assignment (id, title, categoryId, date, published) VALUES ('a2-unpub', 'A2', 'cat1', date('now'), 0)`).run();
+    db.prepare(`INSERT INTO Assignment (id, title, categoryId, date, publishedToStudents) VALUES ('a1-pub', 'A1', 'cat1', date('now'), 1)`).run();
+    db.prepare(`INSERT INTO Assignment (id, title, categoryId, date, publishedToStudents) VALUES ('a2-unpub', 'A2', 'cat1', date('now'), 0)`).run();
 
     const assignments = getAssignments(db, student, { categoryId: "cat1" });
     const ids = assignments.map(a => a.id);

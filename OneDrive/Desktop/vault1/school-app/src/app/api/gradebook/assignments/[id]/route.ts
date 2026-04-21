@@ -9,7 +9,7 @@ interface AssignmentRow {
   maxPoints: number;
   date: string;
   description: string | null;
-  published: number;
+  publishedToStudents: number;
   includeFinal: number;
   createdAt: string;
 }
@@ -30,13 +30,13 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   const { id } = await params;
 
   const assignment = db.prepare(
-    "SELECT id, title, categoryId, maxPoints, date, description, published, includeFinal, createdAt FROM Assignment WHERE id = ?"
+    "SELECT id, title, categoryId, maxPoints, date, description, publishedToStudents, includeFinal, createdAt FROM Assignment WHERE id = ?"
   ).get(id) as AssignmentRow | undefined;
 
   if (!assignment) return NextResponse.json({ error: "Assignment not found" }, { status: 404 });
 
   // STUDENT and PARENT may only see published assignments
-  if ((user.role === "STUDENT" || user.role === "PARENT") && !assignment.published) {
+  if ((user.role === "STUDENT" || user.role === "PARENT") && !assignment.publishedToStudents) {
     return NextResponse.json({ error: "Assignment not found" }, { status: 404 });
   }
 
@@ -123,9 +123,9 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       updates.push("description = ?");
       values.push(data.description || null);
     }
-    if (data.published !== undefined) {
-      updates.push("published = ?");
-      values.push(data.published ? 1 : 0);
+    if (data.publishedToStudents !== undefined) {
+      updates.push("publishedToStudents = ?");
+      values.push(data.publishedToStudents ? 1 : 0);
     }
     if (data.includeFinal !== undefined) {
       updates.push("includeFinal = ?");
@@ -138,7 +138,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     }
 
     const assignment = db.prepare(
-      "SELECT id, title, categoryId, maxPoints, date, description, published, includeFinal, createdAt FROM Assignment WHERE id = ?"
+      "SELECT id, title, categoryId, maxPoints, date, description, publishedToStudents, includeFinal, createdAt FROM Assignment WHERE id = ?"
     ).get(id) as AssignmentRow;
 
     return NextResponse.json({ assignment });

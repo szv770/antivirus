@@ -45,13 +45,13 @@ function getGrades(
 
     conditions.push("ge.studentId = ?");
     params.push(studentRecord.id);
-    conditions.push("a.published = 1");
+    conditions.push("a.publishedToStudents = 1");
   } else if (requestingUser.role === "PARENT") {
     conditions.push(`ge.studentId IN (
       SELECT studentId FROM ParentStudent WHERE parentId = ?
     )`);
     params.push(requestingUser.id);
-    conditions.push("a.published = 1");
+    conditions.push("a.publishedToStudents = 1");
   } else if (requestingUser.role === "TEACHER") {
     conditions.push(`ge.studentId IN (
       SELECT cs.studentId FROM ClassStudent cs
@@ -104,7 +104,7 @@ function seedSubjectAndCategory(db: Database.Database) {
 
 function seedAssignment(db: Database.Database, id: string, published: 0 | 1) {
   db.prepare(`
-    INSERT INTO Assignment (id, title, categoryId, date, published)
+    INSERT INTO Assignment (id, title, categoryId, date, publishedToStudents)
     VALUES (?, ?, 'cat1', date('now'), ?)
   `).run(id, `Assignment ${id}`, published);
 }

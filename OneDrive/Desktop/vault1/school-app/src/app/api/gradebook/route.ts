@@ -24,7 +24,7 @@ interface AssignmentRow {
   maxPoints: number;
   date: string;
   description: string | null;
-  published: number;
+  publishedToStudents: number;
   includeFinal: number;
 }
 
@@ -91,7 +91,7 @@ export async function GET(req: NextRequest) {
   if (categoryIds.length > 0) {
     const assignPlaceholders = categoryIds.map(() => "?").join(",");
     assignments = db.prepare(
-      `SELECT id, title, categoryId, maxPoints, date, description, published, includeFinal
+      `SELECT id, title, categoryId, maxPoints, date, description, publishedToStudents, includeFinal
        FROM Assignment
        WHERE categoryId IN (${assignPlaceholders})
        ORDER BY date ASC`
@@ -100,7 +100,7 @@ export async function GET(req: NextRequest) {
 
   // For parents, only show published assignments
   if (user.role === "PARENT" || user.role === "STUDENT") {
-    assignments = assignments.filter((a) => a.published);
+    assignments = assignments.filter((a) => a.publishedToStudents);
   }
 
   // Get students based on classId

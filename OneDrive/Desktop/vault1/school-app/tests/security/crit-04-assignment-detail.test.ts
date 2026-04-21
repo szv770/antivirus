@@ -22,7 +22,7 @@ import { createTestDb, seedUser, seedStudent } from "./helpers.js";
 
 interface AssignmentRow {
   id: string; title: string; categoryId: string; maxPoints: number;
-  date: string; description: string | null; published: number; includeFinal: number; createdAt: string;
+  date: string; description: string | null; publishedToStudents: number; includeFinal: number; createdAt: string;
 }
 interface GradeRow {
   id: string; assignmentId: string; studentId: string;
@@ -36,12 +36,12 @@ function getAssignmentDetail(
   assignmentId: string
 ): { status: number; data?: { assignment: AssignmentRow; grades: GradeRow[] } } {
   const assignment = db.prepare(
-    "SELECT id, title, categoryId, maxPoints, date, description, published, includeFinal, createdAt FROM Assignment WHERE id = ?"
+    "SELECT id, title, categoryId, maxPoints, date, description, publishedToStudents, includeFinal, createdAt FROM Assignment WHERE id = ?"
   ).get(assignmentId) as AssignmentRow | undefined;
 
   if (!assignment) return { status: 404 };
 
-  if ((requestingUser.role === "STUDENT" || requestingUser.role === "PARENT") && !assignment.published) {
+  if ((requestingUser.role === "STUDENT" || requestingUser.role === "PARENT") && !assignment.publishedToStudents) {
     return { status: 404 };
   }
 
@@ -92,7 +92,7 @@ function setup(db: Database.Database) {
 }
 
 function seedAssignment(db: Database.Database, id: string, published: 0 | 1) {
-  db.prepare(`INSERT INTO Assignment (id, title, categoryId, date, published) VALUES (?, ?, 'cat1', date('now'), ?)`).run(id, `Assignment ${id}`, published);
+  db.prepare(`INSERT INTO Assignment (id, title, categoryId, date, publishedToStudents) VALUES (?, ?, 'cat1', date('now'), ?)`).run(id, `Assignment ${id}`, published);
 }
 
 function seedGrade(db: Database.Database, id: string, aId: string, sId: string, pts: number) {

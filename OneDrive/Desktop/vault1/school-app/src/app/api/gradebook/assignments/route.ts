@@ -10,7 +10,7 @@ interface AssignmentRow {
   maxPoints: number;
   date: string;
   description: string | null;
-  published: number;
+  publishedToStudents: number;
   includeFinal: number;
   createdAt: string;
 }
@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
 
   // STUDENT and PARENT may only see published assignments
   if (user.role === "STUDENT" || user.role === "PARENT") {
-    conditions.push("a.published = 1");
+    conditions.push("a.publishedToStudents = 1");
   }
 
   if (categoryId) {
@@ -41,7 +41,7 @@ export async function GET(req: NextRequest) {
   const whereClause = conditions.length > 0 ? "WHERE " + conditions.join(" AND ") : "";
 
   const query = `
-    SELECT a.id, a.title, a.categoryId, a.maxPoints, a.date, a.description, a.published, a.includeFinal, a.createdAt
+    SELECT a.id, a.title, a.categoryId, a.maxPoints, a.date, a.description, a.publishedToStudents, a.includeFinal, a.createdAt
     FROM Assignment a
     JOIN GradeCategory gc ON gc.id = a.categoryId
     ${whereClause}
@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const { title, categoryId, maxPoints, date, description, published, includeFinal } = await req.json();
+    const { title, categoryId, maxPoints, date, description, publishedToStudents, includeFinal } = await req.json();
 
     if (!title || !categoryId || !date) {
       return NextResponse.json(
@@ -82,7 +82,7 @@ export async function POST(req: NextRequest) {
     const dateISO = new Date(date).toISOString();
 
     db.prepare(`
-      INSERT INTO Assignment (id, title, categoryId, maxPoints, date, description, published, includeFinal, createdAt)
+      INSERT INTO Assignment (id, title, categoryId, maxPoints, date, description, publishedToStudents, includeFinal, createdAt)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       id,
@@ -91,13 +91,13 @@ export async function POST(req: NextRequest) {
       maxPoints ?? 100,
       dateISO,
       description || null,
-      published ? 1 : 0,
+      publishedToStudents ? 1 : 0,
       includeFinal === false ? 0 : 1,
       now
     );
 
     const assignment = db.prepare(
-      "SELECT id, title, categoryId, maxPoints, date, description, published, includeFinal, createdAt FROM Assignment WHERE id = ?"
+      "SELECT id, title, categoryId, maxPoints, date, description, publishedToStudents, includeFinal, createdAt FROM Assignment WHERE id = ?"
     ).get(id) as AssignmentRow;
 
     return NextResponse.json({ assignment }, { status: 201 });

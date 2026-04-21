@@ -52,9 +52,10 @@ CREATE TABLE IF NOT EXISTS ParentStudent (
   UNIQUE(parentId, studentId)
 );
 
-CREATE TABLE IF NOT EXISTS Grade (
+CREATE TABLE IF NOT EXISTS GradeLevel (
   id       TEXT PRIMARY KEY,
   name     TEXT NOT NULL,
+  nameHe   TEXT,
   schoolId TEXT NOT NULL,
   "order"  INTEGER NOT NULL DEFAULT 0
 );
@@ -103,7 +104,7 @@ CREATE TABLE IF NOT EXISTS Assignment (
   maxPoints    REAL NOT NULL DEFAULT 100,
   date         TEXT NOT NULL,
   description  TEXT,
-  published    INTEGER NOT NULL DEFAULT 0,
+  publishedToStudents INTEGER NOT NULL DEFAULT 0,
   includeFinal INTEGER NOT NULL DEFAULT 1,
   createdAt    TEXT NOT NULL DEFAULT (datetime('now'))
 );

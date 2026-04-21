@@ -37,14 +37,14 @@ export async function GET(req: NextRequest) {
     conditions.push("ge.studentId = ?");
     params.push(studentRecord.id);
     // Only published assignments visible to students
-    conditions.push("a.published = 1");
+    conditions.push("a.publishedToStudents = 1");
   } else if (user.role === "PARENT") {
     // Only linked children, only published assignments
     conditions.push(`ge.studentId IN (
       SELECT studentId FROM ParentStudent WHERE parentId = ?
     )`);
     params.push(user.id);
-    conditions.push("a.published = 1");
+    conditions.push("a.publishedToStudents = 1");
   } else if (user.role === "TEACHER") {
     // Teachers see all grades but only for students in their classes
     conditions.push(`ge.studentId IN (
