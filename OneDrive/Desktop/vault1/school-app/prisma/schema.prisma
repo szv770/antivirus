@@ -1,0 +1,605 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// ─── USERS & AUTH ─────────────────────────────────────────
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  firstName    String
+  lastName     String
+  role         String   // ADMIN, PRINCIPAL, TEACHER, PARENT, STUDENT, DEV, SUPERDEV
+  phone        String?
+  avatarUrl    String?
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  teacherClasses            ClassTeacher[]
+  attendanceMarks           AttendanceRecord[]    @relation("MarkedBy")
+  parentStudents            ParentStudent[]       @relation("ParentUser")
+  studentProfile            Student?              @relation("StudentUser")
+  sessions                  Session[]
+  auditLogs                 AuditLog[]
+  guardianProfile           Guardian[]            // when a guardian has a User account
+  createdConversations      Conversation[]        @relation("CreatedConversations")
+  conversationMemberships   ConversationMember[]  @relation("ConversationMemberships")
+  sentMessages              Message[]             @relation("SentMessages")
+  initiatedEmergencySessions EmergencySession[]   @relation("InitiatedSessions")
+  emergencyMarks            EmergencyMark[]       @relation("EmergencyMarks")
+  createdIncidents          Incident[]            @relation("CreatedIncidents")
+  incidentNotes             IncidentNote[]        @relation("AuthoredNotes")
+  notifications             Notification[]        @relation("UserNotifications")
+  publishedReportCards      ReportCard[]          @relation("PublishedReportCards")
+}
+
+model Session {
+  id         String   @id @default(cuid())
+  userId     String
+  token      String   @unique
+  expiresAt  DateTime
+  rememberMe Boolean  @default(false)
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// ─── SCHOOL STRUCTURE ─────────────────────────────────────
+model School {
+  id        String    @id @default(cuid())
+  name      String
+  nameHe    String?
+  address   String?
+  phone     String?
+  logoUrl   String?
+  timezone  String    @default("America/New_York")
+  yearStart DateTime?
+  yearEnd   DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  grades  Grade[]
+  classes Class[]
+  periods Period[]
+  terms   Term[]
+}
+
+model Grade {
+  id       String @id @default(cuid())
+  name     String // e.g. "9", "10", "Shiur Aleph"
+  nameHe   String? // Hebrew display name, e.g. "שיעור א"
+  schoolId String
+  order    Int    @default(0)
+
+  school   School    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  students Student[]
+
+  @@index([schoolId, order])
+}
+
+model Class {
+  id       String @id @default(cuid())
+  name     String
+  schoolId String
+  gradeId  String?
+
+  school             School             @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  teachers           ClassTeacher[]
+  students           ClassStudent[]
+  attendanceRecords  AttendanceRecord[]
+  emergencySessions  EmergencySession[]
+
+  @@index([schoolId])
+  @@index([gradeId])
+}
+
+model ClassTeacher {
+  id        String @id @default(cuid())
+  classId   String
+  teacherId String
+  role      String @default("PRIMARY") // PRIMARY, ASSISTANT
+
+  class   Class @relation(fields: [classId], references: [id], onDelete: Cascade)
+  teacher User  @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@unique([classId, teacherId])
+  @@index([teacherId])
+  @@index([classId])
+}
+
+model ClassStudent {
+  id        String @id @default(cuid())
+  classId   String
+  studentId String
+
+  class   Class   @relation(fields: [classId], references: [id], onDelete: Cascade)
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([classId, studentId])
+  @@index([studentId])
+  @@index([classId])
+}
+
+model Period {
+  id       String  @id @default(cuid())
+  name     String  // e.g. "Shacharis", "Gemara", "Lunch"
+  nameHe   String? // Hebrew display label
+  schoolId String
+  order    Int     @default(0)
+  start    String? // "08:00"
+  end      String? // "09:30"
+  active   Boolean @default(true)
+
+  school            School             @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  attendanceRecords AttendanceRecord[]
+
+  @@index([schoolId, order])
+}
+
+model Term {
+  id        String   @id @default(cuid())
+  name      String
+  schoolId  String
+  startDate DateTime
+  endDate   DateTime
+
+  school      School       @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  reportCards ReportCard[]
+
+  @@index([schoolId])
+}
+
+// ─── STUDENTS & FAMILIES ──────────────────────────────────
+model Student {
+  id          String    @id @default(cuid())
+  firstName   String
+  lastName    String
+  hebrewName  String?
+  dateOfBirth DateTime?
+  gradeId     String?
+  dormRoom    String?
+  studentId   String?
+  photoUrl    String?
+  active      Boolean   @default(true)
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  userId String? @unique
+  user   User?   @relation("StudentUser", fields: [userId], references: [id])
+
+  grade             Grade?             @relation(fields: [gradeId], references: [id])
+  parents           ParentStudent[]
+  classes           ClassStudent[]
+  attendanceRecords AttendanceRecord[]
+  gradeEntries      GradeEntry[]
+  remarks           Remark[]
+  householdLinks    HouseholdStudent[]
+  emergencyMarks    EmergencyMark[]
+  incidentStudents  IncidentStudent[]
+  reportCards       ReportCard[]
+
+  @@index([gradeId])
+  @@index([active])
+}
+
+model ParentStudent {
+  id           String  @id @default(cuid())
+  parentId     String
+  studentId    String
+  relationship String  @default("Parent")
+  isPrimary    Boolean @default(false)
+  createdBy    String?
+  createdAt    String?
+
+  parent  User    @relation("ParentUser", fields: [parentId], references: [id], onDelete: Cascade)
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([parentId, studentId])
+  @@index([parentId])
+  @@index([studentId])
+}
+
+// ─── HOUSEHOLDS & GUARDIANS ───────────────────────────────
+// Canonical family-unit model. One student may belong to multiple Households
+// (e.g. divorced parents). Guardians are individual adults with full contact/
+// custody metadata. The ParentStudent table remains the RBAC link between a
+// parent User account and a student; Guardian is the richer contact record.
+model Household {
+  id            String   @id @default(cuid())
+  familyName    String
+  address1      String?
+  address2      String?
+  city          String?
+  state         String?
+  zip           String?
+  country       String   @default("US")
+  homePhone     String?
+  primaryEmail  String?
+  notes         String?
+  language      String   @default("English")
+  maritalStatus String?
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  guardians         Guardian[]
+  householdStudents HouseholdStudent[]
+}
+
+model Guardian {
+  id                  String   @id @default(cuid())
+  householdId         String
+  userId              String?  // optional link to a User (PARENT role) account
+  firstName           String
+  lastName            String
+  relationship        String   @default("Father")
+  gender              String?
+  email               String?
+  cellPhone           String?
+  workPhone           String?
+  employer            String?
+  occupation          String?
+  isPrimary           Boolean  @default(false)
+  receivesEmail       Boolean  @default(true)
+  receivesSMS         Boolean  @default(true)
+  receivesReportCards Boolean  @default(true)
+  canPickup           Boolean  @default(true)
+  hasLegalCustody     Boolean  @default(true)
+  emergencyContact    Boolean  @default(true)
+  emergencyPriority   Int      @default(1)
+  notes               String?
+  active              Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  user      User?     @relation(fields: [userId], references: [id])
+
+  @@index([householdId])
+  @@index([userId])
+}
+
+model HouseholdStudent {
+  id          String  @id @default(cuid())
+  householdId String
+  studentId   String
+  custody     String  @default("Full") // Full, Joint, None
+  livesHere   Boolean @default(true)
+
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  student   Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([householdId, studentId])
+  @@index([studentId])
+}
+
+// ─── ATTENDANCE ───────────────────────────────────────────
+model AttendanceRecord {
+  id         String   @id @default(cuid())
+  studentId  String
+  classId    String?
+  periodId   String?
+  date       DateTime
+  status     String   // PRESENT, LATE, ABSENT, EXCUSED
+  minutes    Int?
+  excused    Boolean  @default(false)
+  reason     String?
+  note       String?  // student/parent-visible note
+  staffNote  String?  // staff-only note, never shown to parents/students
+  markedById String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  student  Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  class    Class?  @relation(fields: [classId], references: [id])
+  period   Period? @relation(fields: [periodId], references: [id])
+  markedBy User    @relation("MarkedBy", fields: [markedById], references: [id])
+
+  @@unique([studentId, date, periodId])
+  @@index([studentId, date])
+  @@index([classId, date])
+  @@index([date, status])
+  @@index([markedById])
+}
+
+// ─── GRADEBOOK ────────────────────────────────────────────
+model Subject {
+  id       String @id @default(cuid())
+  name     String
+  nameHe   String?
+  order    Int    @default(0)
+  schoolId String? // null = global (legacy); new rows always set schoolId
+
+  categories GradeCategory[]
+
+  @@index([schoolId, order])
+}
+
+model GradeCategory {
+  id        String @id @default(cuid())
+  name      String
+  subjectId String
+  weight    Float  @default(100)
+  order     Int    @default(0)
+
+  subject     Subject      @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  assignments Assignment[]
+
+  @@index([subjectId])
+}
+
+model Assignment {
+  id                String   @id @default(cuid())
+  title             String
+  categoryId        String
+  maxPoints         Float    @default(100)
+  date              DateTime
+  description       String?
+  published         Boolean  @default(false) // Step 4 will rename to publishedToStudents
+  parentNotifyBelow Int?     // nullable %: notify parent if grade falls below this threshold
+  includeFinal      Boolean  @default(true)
+  createdAt         DateTime @default(now())
+
+  category GradeCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  entries  GradeEntry[]
+
+  @@index([categoryId, date])
+}
+
+model GradeEntry {
+  id           String   @id @default(cuid())
+  assignmentId String
+  studentId    String
+  points       Float?
+  code         String? // E=Excused, A=Absent, IV=Integrity Violation
+  comment      String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  assignment Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  student    Student    @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([assignmentId, studentId])
+  @@index([studentId])
+  @@index([assignmentId])
+}
+
+// ─── REMARKS & BEHAVIOR (legacy — will be migrated to Incident) ───────────────
+// NOTE: Remark rows will be migrated to Incident in Phase 2 Step 4.
+// This model is kept until the migration is confirmed successful.
+model Remark {
+  id        String   @id @default(cuid())
+  studentId String
+  authorId  String
+  category  String
+  content   String
+  staffOnly Boolean  @default(true)
+  flagged   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}
+
+// ─── INCIDENTS & BEHAVIOR ─────────────────────────────────
+// Replaces Remark after migration. Richer model: multi-student, lifecycle,
+// severity 1–5, append-only notes, flagged-to-principal routing.
+model Incident {
+  id          String    @id @default(cuid())
+  schoolId    String?
+  severity    Int       @default(2) // 1 (minor) – 5 (critical)
+  flagged     Boolean   @default(false)
+  flaggedAt   DateTime?
+  closed      Boolean   @default(false)
+  closedAt    DateTime?
+  createdById String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  createdBy User              @relation("CreatedIncidents", fields: [createdById], references: [id])
+  notes     IncidentNote[]
+  students  IncidentStudent[]
+
+  @@index([schoolId, closed])
+  @@index([schoolId, flagged])
+  @@index([createdById])
+}
+
+model IncidentNote {
+  id         String   @id @default(cuid())
+  incidentId String
+  authorId   String
+  content    String
+  createdAt  DateTime @default(now())
+
+  incident Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  author   User     @relation("AuthoredNotes", fields: [authorId], references: [id])
+
+  @@index([incidentId])
+}
+
+model IncidentStudent {
+  id         String @id @default(cuid())
+  incidentId String
+  studentId  String
+  role       String @default("SUBJECT") // SUBJECT, INVOLVED
+
+  incident Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  student  Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([incidentId, studentId])
+  @@index([studentId])
+}
+
+// ─── MESSAGING ────────────────────────────────────────────
+// Thread-based model. Direct (2-person) and Group conversations.
+// RBAC: teacher↔parent of their students; teacher↔student in class.
+// Admins/principals can message anyone.
+model Conversation {
+  id          String   @id @default(cuid())
+  type        String   @default("DIRECT") // DIRECT, GROUP
+  name        String?
+  createdById String
+  schoolId    String?
+  isMonitored Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  createdBy User                 @relation("CreatedConversations", fields: [createdById], references: [id])
+  members   ConversationMember[]
+  messages  Message[]
+
+  @@index([schoolId])
+  @@index([createdById])
+}
+
+model ConversationMember {
+  id             String    @id @default(cuid())
+  conversationId String
+  userId         String
+  role           String    @default("MEMBER") // ADMIN, MEMBER
+  lastReadAt     DateTime?
+  muted          Boolean   @default(false)
+  joinedAt       DateTime  @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User         @relation("ConversationMemberships", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, userId])
+  @@index([userId])
+}
+
+model Message {
+  id             String    @id @default(cuid())
+  conversationId String
+  senderId       String
+  content        String
+  refType        String?
+  refId          String?
+  refLabel       String?
+  editedAt       DateTime?
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation("SentMessages", fields: [senderId], references: [id])
+
+  @@index([conversationId, createdAt])
+  @@index([senderId])
+}
+
+model ChatSettings {
+  id           String   @id @default(cuid())
+  schoolId     String?
+  settingKey   String
+  settingValue String
+  updatedAt    DateTime @updatedAt
+
+  @@index([schoolId, settingKey])
+}
+
+// ─── EMERGENCY ROLL CALL ──────────────────────────────────
+model EmergencySession {
+  id            String    @id @default(cuid())
+  initiatedById String
+  classId       String?
+  status        String    @default("ACTIVE") // ACTIVE, ENDED
+  createdAt     DateTime  @default(now())
+  endedAt       DateTime?
+
+  initiatedBy User            @relation("InitiatedSessions", fields: [initiatedById], references: [id])
+  class       Class?          @relation(fields: [classId], references: [id])
+  marks       EmergencyMark[]
+
+  @@index([status])
+  @@index([classId])
+}
+
+model EmergencyMark {
+  id         String   @id @default(cuid())
+  sessionId  String
+  studentId  String
+  status     String   // HERE, LATE, MISSING
+  note       String?
+  markedById String
+  createdAt  DateTime @default(now())
+
+  session  EmergencySession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  student  Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  markedBy User             @relation("EmergencyMarks", fields: [markedById], references: [id])
+
+  @@index([sessionId])
+  @@index([studentId])
+}
+
+// ─── NOTIFICATIONS ────────────────────────────────────────
+// System notifications pushed to parent/student inboxes.
+// Kinds: GRADE (grade below threshold), ABSENCE, INCIDENT, REPORT (report card).
+model Notification {
+  id         String   @id @default(cuid())
+  userId     String
+  kind       String   // GRADE, ABSENCE, INCIDENT, REPORT
+  title      String
+  body       String?
+  read       Boolean  @default(false)
+  entityId   String?
+  entityType String?
+  schoolId   String?
+  createdAt  DateTime @default(now())
+
+  user User @relation("UserNotifications", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read])
+  @@index([schoolId])
+}
+
+// ─── REPORT CARDS ─────────────────────────────────────────
+model ReportCard {
+  id            String    @id @default(cuid())
+  studentId     String
+  termId        String?
+  schoolId      String?
+  published     Boolean   @default(false)
+  publishedAt   DateTime?
+  publishedById String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  student     Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  term        Term?   @relation(fields: [termId], references: [id])
+  publishedBy User?   @relation("PublishedReportCards", fields: [publishedById], references: [id])
+
+  @@index([studentId, termId])
+  @@index([schoolId, published])
+}
+
+// ─── AUDIT LOG ────────────────────────────────────────────
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String
+  action    String
+  entity    String
+  entityId  String?
+  oldValue  String?
+  newValue  String?
+  schoolId  String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([entity, entityId])
+  @@index([schoolId, createdAt])
+}
