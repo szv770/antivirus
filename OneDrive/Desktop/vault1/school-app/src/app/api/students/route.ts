@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
     const myChildren = db.prepare(`
       SELECT s.*, g.name as gradeName
       FROM Student s
-      LEFT JOIN Grade g ON s.gradeId = g.id
+      LEFT JOIN GradeLevel g ON s.gradeId = g.id
       JOIN ParentStudent ps ON ps.studentId = s.id
       WHERE ps.parentId = ? AND s.active = 1
       ORDER BY s.lastName ASC, s.firstName ASC
@@ -52,7 +52,7 @@ export async function GET(req: NextRequest) {
     let query = `
       SELECT DISTINCT s.*, g.name as gradeName
       FROM Student s
-      LEFT JOIN Grade g ON s.gradeId = g.id
+      LEFT JOIN GradeLevel g ON s.gradeId = g.id
       JOIN ClassStudent cs ON cs.studentId = s.id
       JOIN ClassTeacher ct ON ct.classId = cs.classId
       WHERE ct.teacherId = ? AND s.active = 1
@@ -87,7 +87,7 @@ export async function GET(req: NextRequest) {
   let query = `
     SELECT s.*, g.name as gradeName
     FROM Student s
-    LEFT JOIN Grade g ON s.gradeId = g.id
+    LEFT JOIN GradeLevel g ON s.gradeId = g.id
     WHERE s.active = 1
   `;
   const params: string[] = [];
@@ -164,7 +164,7 @@ export async function POST(req: NextRequest) {
       // Get grade number
       let gradeNum = "0";
       if (data.gradeId) {
-        const grade = db.prepare("SELECT name FROM Grade WHERE id = ?").get(data.gradeId) as { name: string } | undefined;
+        const grade = db.prepare("SELECT name FROM GradeLevel WHERE id = ?").get(data.gradeId) as { name: string } | undefined;
         if (grade) {
           const match = grade.name.match(/\d+/);
           gradeNum = match ? match[0] : "0";

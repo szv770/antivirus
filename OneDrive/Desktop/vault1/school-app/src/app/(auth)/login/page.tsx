@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { GraduationCap, Eye, EyeOff, ChevronRight, Loader2 } from "lucide-react";
 
 // ─── Role cards ───────────────────────────────────────────────────────────────
@@ -24,7 +23,6 @@ const ROLES = [
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function LoginPage() {
-  const router = useRouter();
   const [email,        setEmail]        = useState("");
   const [password,     setPassword]     = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -44,16 +42,32 @@ export default function LoginPage() {
       });
       const data = await res.json();
       if (!res.ok) { setError(data.error || "Login failed"); setLoading(false); return; }
-      router.push("/dashboard");
+      // Hard redirect so the browser sends the new auth cookie with the next request
+      window.location.href = "/dashboard";
     } catch {
       setError("Connection error. Please try again.");
       setLoading(false);
     }
   }
 
-  function fillRole(role: typeof ROLES[0]) {
+  async function loginAs(role: typeof ROLES[0]) {
     setEmail(role.email);
     setPassword(role.password);
+    setError("");
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: role.email, password: role.password }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setError(data.error || "Login failed"); setLoading(false); return; }
+      window.location.href = "/dashboard";
+    } catch {
+      setError("Connection error. Please try again.");
+      setLoading(false);
+    }
   }
 
   return (
@@ -273,7 +287,7 @@ export default function LoginPage() {
             {ROLES.map((r) => (
               <button
                 key={r.key}
-                onClick={() => fillRole(r)}
+                onClick={() => loginAs(r)}
                 onMouseEnter={() => setHoverRole(r.key)}
                 onMouseLeave={() => setHoverRole(null)}
                 className="card"
