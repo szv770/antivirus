@@ -3,9 +3,18 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useToast } from "@/components/ui/toast";
-import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { User, GraduationCap, ClipboardCheck, BookOpen, ChevronRight, AlertCircle } from "lucide-react";
+import { CvuiBadge } from "@/components/ui/cvui-badge";
+import {
+  User,
+  GraduationCap,
+  ClipboardCheck,
+  BookOpen,
+  ChevronRight,
+  AlertCircle,
+  Star,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -26,13 +35,32 @@ interface Child {
   recentGrades: {
     title: string; points: number | null; maxPoints: number; date: string; subjectName: string;
   }[];
+  /** Optional — provided by API if messaging is implemented */
+  unreadMessageCount?: number;
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-const STATUS_COLOR: Record<string, string> = {
-  PRESENT: "present", LATE: "late", ABSENT: "absent", EXCUSED: "excused",
-};
+function gradePercent(points: number | null, max: number) {
+  if (points === null) return "—";
+  return `${Math.round((points / max) * 100)}%`;
+}
+
+function todayISO() {
+  return new Date().toISOString().split("T")[0];
+}
+
+function hasAbsenceToday(child: Child): boolean {
+  const today = todayISO();
+  return child.recentAttendance.some(
+    r => r.date.startsWith(today) && r.status === "ABSENT" && !r.excused,
+  );
+}
+
+function hasNewGrade(child: Child): boolean {
+  const cutoff = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString().split("T")[0];
+  return child.recentGrades.some(g => g.date >= cutoff);
+}
 
 function AttendancePill({ status }: { status: string }) {
   const colors: Record<string, string> = {
@@ -48,12 +76,7 @@ function AttendancePill({ status }: { status: string }) {
   );
 }
 
-function gradePercent(points: number | null, max: number) {
-  if (points === null) return "—";
-  return `${Math.round((points / max) * 100)}%`;
-}
-
-// ─── Page ────────────────────────────────────────────────────────────────────
+// ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function ParentHomePage() {
   const [children, setChildren] = useState<Child[]>([]);
@@ -88,9 +111,10 @@ export default function ParentHomePage() {
 
   if (!children.length) {
     return (
-      <div className="flex flex-col items-center justify-center py-24 gap-3 text-[var(--ink-3)]">
-        <AlertCircle size={40} />
-        <p className="text-sm">No children linked to your account. Contact your school admin.</p>
+      <div className="flex flex-col items-center justify-center py-24 gap-2">
+        <AlertCircle size={36} className="opacity-20" style={{ color: "var(--ink)" }} />
+        <p className="text-sm text-[var(--ink-3)]">No children linked to your account.</p>
+        <p className="text-xs text-[var(--ink-3)]">Contact your school admin to link your child.</p>
       </div>
     );
   }
@@ -105,33 +129,70 @@ export default function ParentHomePage() {
         <p className="text-sm text-[var(--ink-3)] mt-1">Overview for your children</p>
       </div>
 
-      {/* Child strip */}
-      <div className="flex gap-3 flex-wrap">
-        {children.map(child => (
-          <button
-            key={child.id}
-            onClick={() => setActiveId(child.id)}
-            className="card flex items-center gap-3 px-4 py-3 text-left transition-colors"
-            style={{
-              borderColor: child.id === activeId ? "var(--accent)" : "var(--line)",
-              background: child.id === activeId ? "var(--accent-soft)" : "var(--bg-2)",
-            }}
-          >
-            <div
-              className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold shrink-0"
-              style={{ background: "var(--accent)", color: "var(--bg)" }}
+      {/* ── Segmented pill child switcher ── */}
+      {children.length > 1 ? (
+        <div className="inline-flex rounded-full border border-[var(--line)] bg-[var(--bg-2)] p-0.5 gap-0.5">
+          {children.map(child => (
+            <button
+              key={child.id}
+              onClick={() => setActiveId(child.id)}
+              className={cn(
+                "rounded-full px-4 py-1.5 text-sm font-medium transition-all",
+                child.id === activeId
+                  ? "bg-[var(--accent)] text-[var(--accent-ink)] shadow-sm"
+                  : "text-[var(--ink-3)] hover:text-[var(--ink)]",
+              )}
             >
-              {child.firstName[0]}{child.lastName[0]}
-            </div>
-            <div>
-              <div className="font-semibold text-sm text-[var(--ink)]">
-                {child.firstName} {child.lastName}
-              </div>
-              <div className="text-xs text-[var(--ink-3)]">{child.gradeName || "—"}</div>
-            </div>
-          </button>
-        ))}
-      </div>
+              {child.firstName} {child.lastName}
+            </button>
+          ))}
+        </div>
+      ) : (
+        // Single child — show name as a label, no switcher needed
+        <div className="flex items-center gap-2">
+          <div
+            className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold shrink-0"
+            style={{ background: "var(--accent)", color: "var(--accent-ink)" }}
+          >
+            {children[0].firstName[0]}{children[0].lastName[0]}
+          </div>
+          <span className="text-sm font-medium text-[var(--ink)]">
+            {children[0].firstName} {children[0].lastName}
+          </span>
+          {children[0].gradeName && (
+            <span className="text-xs text-[var(--ink-3)]">· {children[0].gradeName}</span>
+          )}
+        </div>
+      )}
+
+      {/* ── Per-child alert badges ── */}
+      {active && (() => {
+        const badges: React.ReactNode[] = [];
+        if (hasNewGrade(active)) {
+          badges.push(
+            <CvuiBadge key="grade" variant="success" appearance="subtle" size="sm" icon={<Star size={11} />}>
+              New grade
+            </CvuiBadge>,
+          );
+        }
+        if (hasAbsenceToday(active)) {
+          badges.push(
+            <CvuiBadge key="absent" variant="error" appearance="subtle" size="sm">
+              Absence today
+            </CvuiBadge>,
+          );
+        }
+        if ((active.unreadMessageCount ?? 0) > 0) {
+          badges.push(
+            <CvuiBadge key="msg" variant="primary" appearance="subtle" size="sm">
+              Unread message
+            </CvuiBadge>,
+          );
+        }
+        return badges.length > 0 ? (
+          <div className="flex flex-wrap gap-2">{badges}</div>
+        ) : null;
+      })()}
 
       {active && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -177,7 +238,10 @@ export default function ParentHomePage() {
             <div className="card p-5">
               <h3 className="text-sm font-semibold text-[var(--ink)] mb-3">Recent Attendance</h3>
               {active.recentAttendance.length === 0 ? (
-                <p className="text-sm text-[var(--ink-3)]">No attendance records yet.</p>
+                <div className="flex flex-col items-center py-6 gap-2">
+                  <ClipboardCheck size={28} className="opacity-20" style={{ color: "var(--ink)" }} />
+                  <p className="text-xs text-[var(--ink-3)]">No attendance records this period.</p>
+                </div>
               ) : (
                 <div className="space-y-2">
                   {active.recentAttendance.map((rec, i) => (
@@ -198,7 +262,10 @@ export default function ParentHomePage() {
             <div className="card p-5">
               <h3 className="text-sm font-semibold text-[var(--ink)] mb-3">Recent Grades</h3>
               {active.recentGrades.length === 0 ? (
-                <p className="text-sm text-[var(--ink-3)]">No grades recorded yet.</p>
+                <div className="flex flex-col items-center py-6 gap-2">
+                  <BookOpen size={28} className="opacity-20" style={{ color: "var(--ink)" }} />
+                  <p className="text-xs text-[var(--ink-3)]">No grades published yet this term.</p>
+                </div>
               ) : (
                 <div className="space-y-2">
                   {active.recentGrades.map((g, i) => (

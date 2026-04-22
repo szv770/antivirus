@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
+import { ChevronDown, ChevronUp, ClipboardList } from "lucide-react";
 import { useToast } from "@/components/ui/toast";
 import { Card } from "@/components/ui/card";
 import {
@@ -14,6 +12,7 @@ import {
   TableHeader,
   TableCell,
 } from "@/components/ui/table";
+import { Filters, type FilterDefinition, type ActiveFilter } from "@/components/ui/filters";
 
 interface AuditEntry {
   id: string;
@@ -30,13 +29,94 @@ interface AuditEntry {
 type SortField = "createdAt" | "action" | "actorName";
 type SortDir = "asc" | "desc";
 
-const ACTION_OPTIONS = [
-  { value: "", label: "All Actions" },
-  { value: "PARENT_LINK_CREATED", label: "Parent Link Created" },
-  { value: "LOGIN", label: "Login" },
-  { value: "LOGOUT", label: "Logout" },
-  { value: "IMPERSONATE", label: "Impersonate" },
+// ─── Filter definitions ───────────────────────────────────────────────────────
+
+const AUDIT_FILTERS: FilterDefinition[] = [
+  {
+    id: "actionType",
+    label: "Action type",
+    type: "multiselect",
+    options: [
+      { label: "Parent Link Created", value: "PARENT_LINK_CREATED" },
+      { label: "Login", value: "LOGIN" },
+      { label: "Logout", value: "LOGOUT" },
+      { label: "Impersonate", value: "IMPERSONATE" },
+    ],
+  },
+  {
+    id: "actorRole",
+    label: "Actor role",
+    type: "multiselect",
+    options: [
+      { label: "Admin", value: "ADMIN" },
+      { label: "Teacher", value: "TEACHER" },
+      { label: "Parent", value: "PARENT" },
+      { label: "Dev", value: "DEV" },
+      { label: "Superdev", value: "SUPERDEV" },
+    ],
+  },
+  {
+    id: "dateFrom",
+    label: "From date",
+    type: "date",
+  },
+  {
+    id: "dateTo",
+    label: "To date",
+    type: "date",
+  },
 ];
+
+// ─── URL-synced filter state ──────────────────────────────────────────────────
+
+function useUrlFilters(paramName = "filters"): [ActiveFilter[], (f: ActiveFilter[]) => void] {
+  const [filters, setFilters] = useState<ActiveFilter[]>([]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const raw = params.get(paramName);
+    if (raw) {
+      try { setFilters(JSON.parse(decodeURIComponent(raw))); } catch { /* ignore */ }
+    }
+  }, [paramName]);
+
+  const handleChange = useCallback((next: ActiveFilter[]) => {
+    setFilters(next);
+    const params = new URLSearchParams(window.location.search);
+    if (next.length === 0) params.delete(paramName);
+    else params.set(paramName, encodeURIComponent(JSON.stringify(next)));
+    const qs = params.toString();
+    window.history.replaceState({}, "", qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
+  }, [paramName]);
+
+  return [filters, handleChange];
+}
+
+// ─── Apply audit filter logic ─────────────────────────────────────────────────
+
+function applyAuditFilters(entries: AuditEntry[], filters: ActiveFilter[]): AuditEntry[] {
+  if (filters.length === 0) return entries;
+  return entries.filter(e => {
+    for (const f of filters) {
+      const vals = Array.isArray(f.value) ? f.value : [f.value as string].filter(Boolean);
+      if (f.id === "actionType" && vals.length) {
+        if (!vals.includes(e.action)) return false;
+      }
+      if (f.id === "actorRole" && vals.length) {
+        if (!(e.actorRole && vals.includes(e.actorRole))) return false;
+      }
+      if (f.id === "dateFrom") {
+        const val = f.value as string;
+        if (val && e.createdAt < val) return false;
+      }
+      if (f.id === "dateTo") {
+        const val = f.value as string;
+        if (val && e.createdAt > val + "T23:59:59") return false;
+      }
+    }
+    return true;
+  });
+}
 
 export default function AuditLogPage() {
   const { toast } = useToast();
@@ -44,10 +124,7 @@ export default function AuditLogPage() {
   const [loading, setLoading] = useState(true);
   const [sortField, setSortField] = useState<SortField>("createdAt");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
-  const [actionFilter, setActionFilter] = useState("");
-  const [dateFrom, setDateFrom] = useState("");
-  const [dateTo, setDateTo] = useState("");
-  const [actorSearch, setActorSearch] = useState("");
+  const [auditFilters, setAuditFilters] = useUrlFilters("audit_filters");
 
   const load = useCallback(() => {
     setLoading(true);
@@ -55,7 +132,6 @@ export default function AuditLogPage() {
       .then((r) => r.json())
       .then((d) => {
         if (d.error) {
-          // No /api/dev/audit-log endpoint — show placeholder
           toast("No /api/dev/audit-log endpoint yet — showing placeholder data", "info");
           setEntries([]);
           return;
@@ -63,7 +139,6 @@ export default function AuditLogPage() {
         setEntries(d.entries || []);
       })
       .catch(() => {
-        // Gracefully handle missing endpoint
         setEntries([]);
       })
       .finally(() => setLoading(false));
@@ -76,13 +151,7 @@ export default function AuditLogPage() {
     else { setSortField(field); setSortDir("desc"); }
   }
 
-  const filtered = entries.filter((e) => {
-    if (actionFilter && e.action !== actionFilter) return false;
-    if (actorSearch && !(`${e.actorName || ""} ${e.userId}`).toLowerCase().includes(actorSearch.toLowerCase())) return false;
-    if (dateFrom && e.createdAt < dateFrom) return false;
-    if (dateTo && e.createdAt > dateTo + "T23:59:59") return false;
-    return true;
-  });
+  const filtered = applyAuditFilters(entries, auditFilters);
 
   const sorted = [...filtered].sort((a, b) => {
     const aVal = a[sortField] ?? "";
@@ -104,36 +173,30 @@ export default function AuditLogPage() {
       </div>
 
       {/* Filters */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-        <Input
-          label="Actor search"
-          value={actorSearch}
-          onChange={(e) => setActorSearch(e.target.value)}
-          placeholder="Name or ID..."
-        />
-        <Select
-          label="Action type"
-          value={actionFilter}
-          onChange={(e) => setActionFilter(e.target.value)}
-          options={ACTION_OPTIONS}
-        />
-        <Input label="From date" type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
-        <Input label="To date" type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
-      </div>
+      <Filters
+        definitions={AUDIT_FILTERS}
+        value={auditFilters}
+        onChange={setAuditFilters}
+      />
 
       {loading ? (
         <div className="flex items-center justify-center h-40">
           <div className="w-6 h-6 border-2 border-[var(--accent)] border-t-transparent rounded-full animate-spin" />
         </div>
       ) : entries.length === 0 ? (
-        <Card>
-          <div className="py-10 text-center">
-            <p className="font-medium mb-1" style={{ color: "var(--ink-2)" }}>No audit log entries</p>
-            <p className="text-sm" style={{ color: "var(--ink-3)" }}>
-              API endpoint: <code className="text-xs bg-[var(--bg-3)] px-1 rounded">GET /api/dev/audit-log</code> — not yet implemented.
-            </p>
-          </div>
-        </Card>
+        <div className="rounded-xl border border-[var(--line)] p-14 text-center">
+          <ClipboardList size={36} className="mx-auto mb-3 opacity-20" style={{ color: "var(--ink)" }} />
+          <p className="text-sm text-[var(--ink-3)]">
+            No audit log entries yet. API endpoint{" "}
+            <code className="text-xs bg-[var(--bg-3)] px-1 rounded">GET /api/dev/audit-log</code>{" "}
+            not yet implemented.
+          </p>
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="rounded-xl border border-[var(--line)] p-14 text-center">
+          <ClipboardList size={36} className="mx-auto mb-3 opacity-20" style={{ color: "var(--ink)" }} />
+          <p className="text-sm text-[var(--ink-3)]">No entries match the active filters.</p>
+        </div>
       ) : (
         <Card padding="none">
           <Table>
