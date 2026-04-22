@@ -17,6 +17,7 @@ import {
   BarChart3,
 } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardBody } from "@/components/ui/card";
+import { CvuiBadge } from "@/components/ui/cvui-badge";
 import { useToast } from "@/components/ui/toast";
 
 interface DashStats {
@@ -71,9 +72,27 @@ export default function AdminHomePage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold" style={{ color: "var(--ink)" }}>Admin Portal</h1>
-        <p className="text-sm mt-1" style={{ color: "var(--ink-3)" }}>Manage your school&apos;s configuration and operations</p>
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold" style={{ color: "var(--ink)" }}>Admin Portal</h1>
+          <p className="text-sm mt-1" style={{ color: "var(--ink-3)" }}>Manage your school&apos;s configuration and operations</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {openIncidents > 0 && (
+            <CvuiBadge variant="error" appearance="subtle" icon={<AlertTriangle size={11} />}>
+              {openIncidents} open incident{openIncidents !== 1 ? "s" : ""}
+            </CvuiBadge>
+          )}
+          {stats && (
+            <CvuiBadge
+              variant={stats.attendanceRate >= 95 ? "success" : "warning"}
+              appearance="subtle"
+              icon={<BarChart3 size={11} />}
+            >
+              Attendance {stats.attendanceRate}% today
+            </CvuiBadge>
+          )}
+        </div>
       </div>
 
       {/* Stats strip */}

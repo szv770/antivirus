@@ -9,7 +9,10 @@ import {
   AlertTriangle,
   Loader2,
   ChevronRight,
+  Bell,
+  CheckCircle,
 } from "lucide-react";
+import { CvuiBadge } from "@/components/ui/cvui-badge";
 
 interface ClassInfo {
   id: string;
@@ -115,6 +118,31 @@ export default function TeacherHomePage() {
         </p>
       </div>
 
+      {/* Live badge row */}
+      {attStats && (
+        <div className="flex flex-wrap gap-2">
+          {attStats.absent > 0 ? (
+            <CvuiBadge variant="warning" appearance="subtle" icon={<Bell size={11} />}>
+              {attStats.absent} absence{attStats.absent !== 1 ? "s" : ""} today
+            </CvuiBadge>
+          ) : (
+            <CvuiBadge variant="success" appearance="subtle" icon={<CheckCircle size={11} />}>
+              No absences today
+            </CvuiBadge>
+          )}
+          {incidents.filter(i => !i.closed).length > 0 && (
+            <CvuiBadge variant="error" appearance="subtle" icon={<AlertTriangle size={11} />}>
+              {incidents.filter(i => !i.closed).length} incident{incidents.filter(i => !i.closed).length !== 1 ? "s" : ""} open
+            </CvuiBadge>
+          )}
+          {attStats.unmarked === 0 && attStats.total > 0 && (
+            <CvuiBadge variant="success" appearance="subtle" icon={<CheckCircle size={11} />}>
+              All parents notified ✓
+            </CvuiBadge>
+          )}
+        </div>
+      )}
+
       {/* Quick stats */}
       {attStats && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -192,9 +220,10 @@ export default function TeacherHomePage() {
           </Link>
         </div>
         {classes.length === 0 ? (
-          <p className="text-sm" style={{ color: "var(--ink-3)" }}>
-            No classes assigned
-          </p>
+          <div className="py-10 flex flex-col items-center gap-2">
+            <Users className="w-10 h-10" style={{ color: "var(--ink-3)", opacity: 0.2 }} />
+            <p className="text-sm" style={{ color: "var(--ink-3)" }}>No classes assigned yet</p>
+          </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {classes.slice(0, 6).map((cls) => (

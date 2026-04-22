@@ -1,27 +1,116 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import {
   Building2,
   Plus,
   Users,
   Settings,
   Shield,
-  Globe,
-  Activity,
   GraduationCap,
   Home,
   ChevronRight,
   ArrowLeft,
   Search,
-  Filter,
-  X,
   ClipboardCheck,
   BookOpen,
   FileText,
   MessageSquare,
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  Zap,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Filters, type FilterDefinition, type ActiveFilter } from "@/components/ui/filters";
+import { CvuiBadge } from "@/components/ui/cvui-badge";
+
+// ─── Filter definitions for the schools list ──────────────────────────────────
+
+const SCHOOLS_FILTERS: FilterDefinition[] = [
+  {
+    id: "status",
+    label: "Status",
+    type: "multiselect",
+    options: [
+      { label: "Active", value: "ACTIVE" },
+      { label: "Suspended", value: "SUSPENDED" },
+      { label: "Trial", value: "TRIAL" },
+    ],
+  },
+  {
+    id: "tier",
+    label: "Tier",
+    type: "multiselect",
+    options: [
+      { label: "Starter", value: "STARTER" },
+      { label: "School", value: "SCHOOL" },
+      { label: "District", value: "DISTRICT" },
+    ],
+  },
+  {
+    id: "studentCountMin",
+    label: "Min students",
+    type: "number",
+  },
+  {
+    id: "studentCountMax",
+    label: "Max students",
+    type: "number",
+  },
+];
+
+// ─── URL-synced filter state (client-only, no Suspense needed) ────────────────
+
+function useUrlFilters(paramName = "filters"): [ActiveFilter[], (f: ActiveFilter[]) => void] {
+  const [filters, setFilters] = useState<ActiveFilter[]>([]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const raw = params.get(paramName);
+    if (raw) {
+      try { setFilters(JSON.parse(decodeURIComponent(raw))); } catch { /* ignore */ }
+    }
+  }, [paramName]);
+
+  const handleChange = useCallback((next: ActiveFilter[]) => {
+    setFilters(next);
+    const params = new URLSearchParams(window.location.search);
+    if (next.length === 0) params.delete(paramName);
+    else params.set(paramName, encodeURIComponent(JSON.stringify(next)));
+    const qs = params.toString();
+    window.history.replaceState({}, "", qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
+  }, [paramName]);
+
+  return [filters, handleChange];
+}
+
+// ─── Apply schools filter logic ───────────────────────────────────────────────
+
+function applySchoolFilters(schools: SchoolInfo[], filters: ActiveFilter[]): SchoolInfo[] {
+  if (filters.length === 0) return schools;
+  return schools.filter(school => {
+    for (const f of filters) {
+      const vals = Array.isArray(f.value) ? f.value : [f.value as string].filter(Boolean);
+      if (f.id === "status" && vals.length) {
+        if (!vals.includes(school.status)) return false;
+      }
+      if (f.id === "tier" && vals.length) {
+        const tier = (school as SchoolInfo & { tier?: string }).tier ?? "";
+        if (!vals.includes(tier)) return false;
+      }
+      if (f.id === "studentCountMin") {
+        const min = parseInt(f.value as string, 10);
+        if (!isNaN(min) && school.studentCount < min) return false;
+      }
+      if (f.id === "studentCountMax") {
+        const max = parseInt(f.value as string, 10);
+        if (!isNaN(max) && school.studentCount > max) return false;
+      }
+    }
+    return true;
+  });
+}
 
 interface SchoolInfo {
   id: string;
@@ -69,6 +158,20 @@ export default function DevDashboardPage() {
   const [userSearch, setUserSearch] = useState("");
   const [usersLoading, setUsersLoading] = useState(false);
   const [schoolTab, setSchoolTab] = useState<"users" | "attendance" | "grades" | "reports" | "messages">("users");
+  const [schoolFilters, setSchoolFilters] = useUrlFilters("school_filters");
+
+  // ── Ops signal badges computed from school data ──
+  const trialSchools = useMemo(() => schools.filter(s => s.status === "TRIAL"), [schools]);
+  const nearCapacitySchools = useMemo(() =>
+    schools.filter(s => s.studentCount >= 285), // 95% of 300 (School tier cap)
+  [schools]);
+  const billingHealthy = trialSchools.length === 0 && nearCapacitySchools.length === 0;
+
+  // ── Filtered schools list ──
+  const filteredSchools = useMemo(
+    () => applySchoolFilters(schools, schoolFilters),
+    [schools, schoolFilters],
+  );
 
   useEffect(() => {
     Promise.all([
@@ -359,6 +462,25 @@ export default function DevDashboardPage() {
         </button>
       </div>
 
+      {/* Ops signal badges */}
+      <div className="flex flex-wrap gap-2">
+        {trialSchools.length > 0 && (
+          <CvuiBadge variant="warning" appearance="subtle" icon={<Clock size={12} />}>
+            {trialSchools.length} trial{trialSchools.length > 1 ? "s" : ""} expiring
+          </CvuiBadge>
+        )}
+        {nearCapacitySchools.length > 0 && (
+          <CvuiBadge variant="warning" appearance="subtle" icon={<AlertTriangle size={12} />}>
+            {nearCapacitySchools.length} school{nearCapacitySchools.length > 1 ? "s" : ""} near capacity
+          </CvuiBadge>
+        )}
+        {billingHealthy && (
+          <CvuiBadge variant="success" appearance="subtle" icon={<CheckCircle2 size={12} />}>
+            Billing healthy
+          </CvuiBadge>
+        )}
+      </div>
+
       {/* Platform-wide stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="bg-white rounded-2xl border border-slate-200/60 p-5">
@@ -401,16 +523,35 @@ export default function DevDashboardPage() {
 
       {/* Schools — click to drill down */}
       <div>
-        <h2 className="text-lg font-semibold text-slate-800 mb-4">Schools</h2>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-lg font-semibold text-slate-800">Schools</h2>
+          {filteredSchools.length !== schools.length && (
+            <span className="text-xs text-[var(--ink-3)]">{filteredSchools.length} of {schools.length}</span>
+          )}
+        </div>
+
+        {/* Schools filter bar */}
+        <div className="mb-4">
+          <Filters
+            definitions={SCHOOLS_FILTERS}
+            value={schoolFilters}
+            onChange={setSchoolFilters}
+          />
+        </div>
+
         {schools.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center">
-            <Building2 className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-            <p className="text-lg font-medium text-slate-500">No schools yet</p>
-            <p className="text-sm text-slate-400 mt-1">Add your first school to get started</p>
+          <div className="rounded-2xl border border-dashed border-[var(--line)] p-12 text-center">
+            <Building2 className="w-10 h-10 opacity-20 mx-auto mb-3" style={{ color: "var(--ink)" }} />
+            <p className="text-sm text-[var(--ink-3)]">No schools on the platform yet.</p>
+          </div>
+        ) : filteredSchools.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-[var(--line)] p-12 text-center">
+            <Building2 className="w-10 h-10 opacity-20 mx-auto mb-3" style={{ color: "var(--ink)" }} />
+            <p className="text-sm text-[var(--ink-3)]">No schools match the active filters.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {schools.map((school) => (
+            {filteredSchools.map((school) => (
               <button
                 key={school.id}
                 onClick={() => openSchool(school)}

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   CheckCircle2,
   Clock,
@@ -17,6 +18,33 @@ import {
   Shield,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Filters, type ActiveFilter, type FilterDefinition } from "@/components/ui/filters";
+
+/* ─── Attendance filter definitions ─────────────────────────── */
+
+const ATTENDANCE_FILTER_DEFS: FilterDefinition[] = [
+  {
+    id: "status",
+    label: "Status",
+    type: "multiselect",
+    options: [
+      { label: "Present",  value: "PRESENT" },
+      { label: "Late",     value: "LATE" },
+      { label: "Absent",   value: "ABSENT" },
+      { label: "Unmarked", value: "UNMARKED" },
+    ],
+  },
+  {
+    id: "excused",
+    label: "Excused",
+    type: "boolean",
+  },
+  {
+    id: "date",
+    label: "Date",
+    type: "date",
+  },
+];
 
 type Status = "PRESENT" | "LATE" | "ABSENT" | "UNMARKED";
 
@@ -229,13 +257,15 @@ function NotePopup({
   );
 }
 
-export default function AttendancePage() {
+function AttendancePageContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [students, setStudents] = useState<StudentWithAttendance[]>([]);
   const [periods, setPeriods] = useState<Period[]>([]);
   const [classes, setClasses] = useState<ClassInfo[]>([]);
-  const [selectedClass, setSelectedClass] = useState<string>("");
-  const [selectedPeriod, setSelectedPeriod] = useState<string>("");
-  const [date, setDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [selectedClass, setSelectedClass] = useState<string>(() => searchParams.get("classId") || "");
+  const [selectedPeriod, setSelectedPeriod] = useState<string>(() => searchParams.get("periodId") || "");
+  const [date, setDate] = useState(() => searchParams.get("date") || new Date().toISOString().split("T")[0]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Status | "ALL">("ALL");
   const [viewMode, setViewMode] = useState<"cards" | "compact">("cards");
@@ -245,6 +275,22 @@ export default function AttendancePage() {
   const [notePopup, setNotePopup] = useState<{ student: StudentWithAttendance; status: "LATE" | "ABSENT" } | null>(null);
   const [bulkStatus, setBulkStatus] = useState<Status>("PRESENT");
   const [selectedStudents, setSelectedStudents] = useState<Set<string>>(new Set());
+
+  // Advanced filters with URL-param sync
+  const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>(() => {
+    const raw = searchParams.get("filters");
+    try { return raw ? JSON.parse(atob(raw)) : []; } catch { return []; }
+  });
+
+  // Sync URL when selectors or filters change
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (selectedClass) params.set("classId", selectedClass);
+    if (selectedPeriod) params.set("periodId", selectedPeriod);
+    params.set("date", date);
+    if (activeFilters.length > 0) params.set("filters", btoa(JSON.stringify(activeFilters)));
+    router.replace(`?${params.toString()}`, { scroll: false });
+  }, [selectedClass, selectedPeriod, date, activeFilters]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Fetch classes on mount
   useEffect(() => {
@@ -408,15 +454,30 @@ export default function AttendancePage() {
     setDate(d.toISOString().split("T")[0]);
   }
 
-  const filteredStudents = students.filter((s) => {
+  const filteredStudents = useMemo(() => students.filter((s) => {
     const matchSearch =
       !search ||
       `${s.firstName} ${s.lastName}`.toLowerCase().includes(search.toLowerCase()) ||
       s.studentId?.includes(search);
     const status = getStudentStatus(s);
     const matchFilter = filter === "ALL" || status === filter;
+
+    // Apply advanced filters
+    for (const f of activeFilters) {
+      if (f.id === "status") {
+        const vals = Array.isArray(f.value) ? f.value : [f.value];
+        if (vals.length > 0 && !vals.includes(status)) return false;
+      }
+      if (f.id === "excused") {
+        const record = s.attendanceRecords[0];
+        const isExcused = !!record?.excused;
+        if (f.operator === "true" && !isExcused) return false;
+        if (f.operator === "false" && isExcused) return false;
+      }
+    }
+
     return matchSearch && matchFilter;
-  });
+  }), [students, search, filter, activeFilters]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const counts = {
     total: students.length,
@@ -549,6 +610,13 @@ export default function AttendancePage() {
         })}
       </div>
 
+      {/* Advanced filters */}
+      <Filters
+        definitions={ATTENDANCE_FILTER_DEFS}
+        value={activeFilters}
+        onChange={setActiveFilters}
+      />
+
       {/* Controls row */}
       <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
         <div className="relative flex-1 w-full sm:w-auto">
@@ -633,9 +701,9 @@ export default function AttendancePage() {
           <div className="w-8 h-8 border-3 border-blue-500 border-t-transparent rounded-full animate-spin" />
         </div>
       ) : filteredStudents.length === 0 ? (
-        <div className="text-center py-16 text-slate-400">
-          <Search className="w-12 h-12 mx-auto mb-3 opacity-40" />
-          <p className="text-lg font-medium">No students match your filter</p>
+        <div className="py-16 flex flex-col items-center gap-2" style={{ color: "var(--ink-3)" }}>
+          <Search className="w-10 h-10" style={{ opacity: 0.2 }} />
+          <p className="text-sm">No students match your filter</p>
         </div>
       ) : viewMode === "cards" ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
@@ -861,5 +929,13 @@ export default function AttendancePage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function AttendancePage() {
+  return (
+    <Suspense>
+      <AttendancePageContent />
+    </Suspense>
   );
 }

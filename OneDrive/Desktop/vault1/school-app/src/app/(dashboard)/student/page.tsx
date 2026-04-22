@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useToast } from "@/components/ui/toast";
 import { Loader2, TrendingUp, BookOpen, Calendar, ClipboardList } from "lucide-react";
+import { CvuiBadge } from "@/components/ui/cvui-badge";
 
 interface GradeEntry {
   title: string; points: number | null; maxPoints: number; date: string;
@@ -124,13 +125,20 @@ export default function StudentTodayPage() {
 
   return (
     <div className="space-y-6">
-      <div>
+      <div className="space-y-2">
         <h1 className="text-2xl font-semibold text-[var(--ink)]" style={{ fontFamily: "var(--serif)" }}>
           {user ? `Good morning, ${user.firstName}.` : "Today"}
         </h1>
-        <p className="text-sm text-[var(--ink-3)] mt-1">
+        <p className="text-sm text-[var(--ink-3)]">
           {new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
         </p>
+        {upcoming.length > 0 && (
+          <div>
+            <CvuiBadge variant="warning" appearance="subtle" size="sm">
+              {upcoming.length} assignment{upcoming.length !== 1 ? "s" : ""} due
+            </CvuiBadge>
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

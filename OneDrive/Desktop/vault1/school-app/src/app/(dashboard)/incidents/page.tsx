@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useRef, useMemo, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
   Plus,
@@ -14,6 +15,7 @@ import {
 import { useToast } from "@/components/ui/toast";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
+import { Filters, type ActiveFilter, type FilterDefinition } from "@/components/ui/filters";
 
 /* ─── Types ──────────────────────────────────────────────────── */
 
@@ -55,6 +57,46 @@ interface StudentSearchResult {
 }
 
 type FilterKey = "ALL" | "OPEN" | "FLAGGED" | "CLOSED";
+
+/* ─── Filter definitions ─────────────────────────────────────── */
+
+const INCIDENT_FILTER_DEFS: FilterDefinition[] = [
+  {
+    id: "severity",
+    label: "Severity",
+    type: "multiselect",
+    options: [
+      { label: "Low (1)",      value: "1" },
+      { label: "Medium (2)",   value: "2" },
+      { label: "High (3)",     value: "3" },
+      { label: "Critical (4)", value: "4" },
+    ],
+  },
+  {
+    id: "status",
+    label: "Status",
+    type: "select",
+    options: [
+      { label: "Open",   value: "open" },
+      { label: "Closed", value: "closed" },
+    ],
+  },
+  {
+    id: "student",
+    label: "Student",
+    type: "text",
+  },
+  {
+    id: "teacher",
+    label: "Reported by",
+    type: "text",
+  },
+  {
+    id: "date",
+    label: "Date",
+    type: "date",
+  },
+];
 
 /* ─── Severity config ────────────────────────────────────────── */
 
@@ -624,13 +666,32 @@ function IncidentDetailPanel({ incidentId, onClose, onUpdated }: IncidentDetailP
 
 /* ─── Main Page ──────────────────────────────────────────────── */
 
-export default function IncidentsPage() {
+function IncidentsPageContent() {
   const { toast } = useToast();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<FilterKey>("ALL");
   const [showCreate, setShowCreate] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  // Advanced filters with URL-param sync
+  const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>(() => {
+    const raw = searchParams.get("filters");
+    try { return raw ? JSON.parse(atob(raw)) : []; } catch { return []; }
+  });
+
+  // Sync filter changes back to URL
+  useEffect(() => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (activeFilters.length > 0) {
+      params.set("filters", btoa(JSON.stringify(activeFilters)));
+    } else {
+      params.delete("filters");
+    }
+    router.replace(`?${params.toString()}`, { scroll: false });
+  }, [activeFilters]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const fetchIncidents = useCallback(async (f: FilterKey = "ALL") => {
     setLoading(true);
@@ -654,6 +715,41 @@ export default function IncidentsPage() {
   }, [toast]);
 
   useEffect(() => { fetchIncidents(filter); }, [filter, fetchIncidents]);
+
+  // Apply advanced filters client-side
+  const displayedIncidents = useMemo(() => {
+    if (activeFilters.length === 0) return incidents;
+    return incidents.filter(inc => {
+      for (const f of activeFilters) {
+        if (f.id === "severity") {
+          const vals = Array.isArray(f.value) ? f.value : [f.value];
+          if (vals.length > 0 && !vals.includes(String(inc.severity))) return false;
+        }
+        if (f.id === "status") {
+          const v = Array.isArray(f.value) ? f.value[0] : f.value;
+          if (v === "open" && inc.closed) return false;
+          if (v === "closed" && !inc.closed) return false;
+        }
+        if (f.id === "student" && f.value) {
+          const q = (Array.isArray(f.value) ? f.value[0] : f.value).toLowerCase();
+          const names = inc.students.map(s => `${s.firstName} ${s.lastName}`.toLowerCase()).join(" ");
+          if (!names.includes(q)) return false;
+        }
+        if (f.id === "teacher" && f.value) {
+          const q = (Array.isArray(f.value) ? f.value[0] : f.value).toLowerCase();
+          if (!inc.createdByName?.toLowerCase().includes(q)) return false;
+        }
+        if (f.id === "date" && f.value) {
+          const v = Array.isArray(f.value) ? f.value[0] : f.value;
+          const incDate = inc.createdAt.split("T")[0];
+          if (f.operator === "is" && incDate !== v) return false;
+          if (f.operator === "before" && incDate >= v) return false;
+          if (f.operator === "after" && incDate <= v) return false;
+        }
+      }
+      return true;
+    });
+  }, [incidents, activeFilters]);
 
   const FILTERS: { key: FilterKey; label: string }[] = [
     { key: "ALL",     label: "All" },
@@ -685,21 +781,28 @@ export default function IncidentsPage() {
       </div>
 
       {/* Filter chips */}
-      <div className="flex gap-2 flex-wrap">
-        {FILTERS.map((f) => (
-          <button
-            key={f.key}
-            onClick={() => setFilter(f.key)}
-            className="chip transition-all"
-            style={
-              filter === f.key
-                ? { background: "var(--accent-soft)", color: "var(--accent)", fontWeight: 600 }
-                : {}
-            }
-          >
-            {f.label}
-          </button>
-        ))}
+      <div className="flex flex-col gap-3">
+        <div className="flex gap-2 flex-wrap">
+          {FILTERS.map((f) => (
+            <button
+              key={f.key}
+              onClick={() => setFilter(f.key)}
+              className="chip transition-all"
+              style={
+                filter === f.key
+                  ? { background: "var(--accent-soft)", color: "var(--accent)", fontWeight: 600 }
+                  : {}
+              }
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+        <Filters
+          definitions={INCIDENT_FILTER_DEFS}
+          value={activeFilters}
+          onChange={setActiveFilters}
+        />
       </div>
 
       {/* Incident list */}
@@ -707,17 +810,19 @@ export default function IncidentsPage() {
         <div className="flex items-center justify-center h-40">
           <Loader2 className="w-6 h-6 animate-spin" style={{ color: "var(--ink-3)" }} />
         </div>
-      ) : incidents.length === 0 ? (
-        <div className="text-center py-16" style={{ color: "var(--ink-3)" }}>
-          <AlertTriangle className="w-10 h-10 mx-auto mb-3 opacity-40" />
-          <p className="text-sm">No incidents found</p>
+      ) : displayedIncidents.length === 0 ? (
+        <div className="py-16 flex flex-col items-center gap-2" style={{ color: "var(--ink-3)" }}>
+          <AlertTriangle className="w-10 h-10" style={{ opacity: 0.2 }} />
+          <p className="text-sm">
+            {activeFilters.length > 0 ? "No incidents match your filters" : "No incidents logged this week"}
+          </p>
         </div>
       ) : (
         <div
           className="rounded-xl overflow-hidden border"
           style={{ borderColor: "var(--line)", background: "var(--bg-2)" }}
         >
-          {incidents.map((inc) => {
+          {displayedIncidents.map((inc) => {
             const sev = SEVERITY_CONFIG[inc.severity] || SEVERITY_CONFIG[2];
             const names = inc.students
               .map((s) => `${s.firstName} ${s.lastName}`)
@@ -794,5 +899,13 @@ export default function IncidentsPage() {
         }}
       />
     </div>
+  );
+}
+
+export default function IncidentsPage() {
+  return (
+    <Suspense>
+      <IncidentsPageContent />
+    </Suspense>
   );
 }
