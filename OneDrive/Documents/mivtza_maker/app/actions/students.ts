@@ -15,20 +15,21 @@ import { nanoid } from 'nanoid'
 import { auditLog } from '@/lib/db/schema'
 
 /**
- * Returns the tenant-scoped db and the authenticated Clerk userId.
- * Throws if there is no active org or no authenticated user.
+ * Returns the tenant-scoped db, the authenticated Clerk userId, and the
+ * caller's org role. Throws if there is no active org or no authenticated user.
  */
 async function getContext() {
-  const { orgId, userId } = await auth()
+  const { orgId, userId, orgRole } = await auth()
   if (!orgId) throw new Error('No active organization in session')
   if (!userId) throw new Error('No authenticated user in session')
   const db = withTenant(getDb(), orgId)
-  return { db, userId }
+  return { db, userId, orgRole: orgRole ?? 'member' }
 }
 
 async function writeAudit(
   db: ReturnType<typeof withTenant>,
   actorId: string,
+  actorRole: string,
   action: string,
   targetId?: string,
   payload?: unknown,
@@ -37,7 +38,7 @@ async function writeAudit(
     id:          nanoid(),
     moisedId:    db.moisedId,
     actorId,
-    actorRole:   'staff',
+    actorRole,
     action,
     targetId:    targetId ?? null,
     payloadJson: payload ? JSON.stringify(payload) : null,
@@ -52,11 +53,16 @@ export async function createStudentAction(data: {
   bunk?: string | null
   nameHeb?: string | null
 }) {
-  const { db, userId } = await getContext()
-  const student = await createStudent(db, data)
-  await writeAudit(db, userId, 'student.create', student.id, { code: student.code })
-  revalidatePath('/students')
-  return student
+  try {
+    const { db, userId, orgRole } = await getContext()
+    const student = await createStudent(db, data)
+    await writeAudit(db, userId, orgRole, 'student.create', student.id, { code: student.code })
+    revalidatePath('/students')
+    return student
+  } catch (err) {
+    console.error('[createStudentAction]', err)
+    throw new Error('Failed to create student. Please try again.')
+  }
 }
 
 export async function updateStudentAction(
@@ -69,24 +75,39 @@ export async function updateStudentAction(
     nameHeb: string | null
   }>,
 ) {
-  const { db, userId } = await getContext()
-  await updateStudent(db, id, patch)
-  await writeAudit(db, userId, 'student.update', id, patch)
-  revalidatePath('/students')
+  try {
+    const { db, userId, orgRole } = await getContext()
+    await updateStudent(db, id, patch)
+    await writeAudit(db, userId, orgRole, 'student.update', id, patch)
+    revalidatePath('/students')
+  } catch (err) {
+    console.error('[updateStudentAction]', err)
+    throw new Error('Failed to update student. Please try again.')
+  }
 }
 
 export async function deleteStudentsAction(ids: string[]) {
   if (ids.length === 0) return
-  const { db, userId } = await getContext()
-  await deleteStudents(db, ids)
-  await writeAudit(db, userId, 'student.delete', undefined, { ids })
-  revalidatePath('/students')
+  try {
+    const { db, userId, orgRole } = await getContext()
+    await deleteStudents(db, ids)
+    await writeAudit(db, userId, orgRole, 'student.delete', undefined, { ids })
+    revalidatePath('/students')
+  } catch (err) {
+    console.error('[deleteStudentsAction]', err)
+    throw new Error('Failed to delete students. Please try again.')
+  }
 }
 
 export async function importStudentsAction(rows: ValidatedStudent[]) {
-  const { db, userId } = await getContext()
-  const result = await importStudents(db, rows)
-  await writeAudit(db, userId, 'student.import', undefined, result)
-  revalidatePath('/students')
-  return result
+  try {
+    const { db, userId, orgRole } = await getContext()
+    const result = await importStudents(db, rows)
+    await writeAudit(db, userId, orgRole, 'student.import', undefined, result)
+    revalidatePath('/students')
+    return result
+  } catch (err) {
+    console.error('[importStudentsAction]', err)
+    throw new Error('Failed to import students. Please try again.')
+  }
 }
