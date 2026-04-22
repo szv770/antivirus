@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+/* ── Google Fonts ── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Frank+Ruhl+Libre:wght@700;900&family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* ══════════════════════════════════════
+   DESIGN TOKENS — "Sinai OS"
+   Dark is default. Light via [data-theme="light"]
+══════════════════════════════════════ */
+
+:root,
+[data-theme="dark"] {
+  --bg:           #09090b;
+  --bg-2:         #0c0c0e;
+  --border:       #1c1c1f;
+  --border-hi:    #27272a;   /* bevel — top border of cards */
+  --text:         #fafafa;
+  --text-2:       #71717a;
+  --text-3:       #3f3f46;
+
+  /* Accents — strict usage rules (see design spec §7) */
+  --accent-gold:    #d4aa32;   /* achievements, streaks only */
+  --accent-em:      #10b981;   /* completions only */
+  --accent-blue:    #60a5fa;   /* standard data points */
+  --accent-active:  #d4aa32;   /* sidebar active line */
+
+  /* Sidebar active accent line */
+  --sidebar-accent: #d4aa32;
+
+  /* Level colors */
+  --level-alef:   #d4aa32;
+  --level-bet:    #60a5fa;
+  --level-gimel:  #c084fc;
+  --level-dalet:  #f472b6;
+  --level-hey:    #34d399;
+}
+
+[data-theme="light"] {
+  --bg:           #fafafa;
+  --bg-2:         #ffffff;
+  --border:       #e4e4e7;
+  --border-hi:    #f4f4f5;
+  --text:         #09090b;
+  --text-2:       #71717a;
+  --text-3:       #a1a1aa;
+
+  --accent-gold:    #b45309;
+  --accent-em:      #059669;
+  --accent-blue:    #2563eb;
+  --accent-active:  #4f46e5;   /* indigo in light mode */
+  --sidebar-accent: #4f46e5;
+
+  --level-alef:   #b45309;
+  --level-bet:    #2563eb;
+  --level-gimel:  #7c3aed;
+  --level-dalet:  #be185d;
+  --level-hey:    #059669;
+}
+
+/* ── Base resets ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* Hebrew text — always RTL, always muted */
+.heb {
+  font-family: 'Frank Ruhl Libre', serif;
+  direction: rtl;
+  color: var(--text-3);
+}
+
+/* Monospace data (timestamps, codes) */
+.mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tabular numbers on all stat values */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Bento card base ── */
+.bento-card {
+  background: var(--bg-2);
+  border: 0.5px solid var(--border);
+  border-top-color: var(--border-hi);   /* bevel effect */
+  border-radius: 10px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Card shimmer overlay — set --shimmer-x and --shimmer-y per card */
+.bento-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--shimmer-x, 50%) var(--shimmer-y, 0%),
+    rgba(255, 255, 255, 0.025) 0%,
+    transparent 55%
+  );
+}
+
+[data-theme="light"] .bento-card::after {
+  background: radial-gradient(
+    circle at var(--shimmer-x, 50%) var(--shimmer-y, 0%),
+    rgba(0, 0, 0, 0.015) 0%,
+    transparent 55%
+  );
+}
