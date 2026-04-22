@@ -16,7 +16,7 @@ export default async function AppLayout({
     <div className="flex min-h-screen" style={{ background: 'var(--bg)' }}>
       <Sidebar orgNameHeb={null} />
       <div className="flex flex-col flex-1 min-w-0">
-        <TopBar orgName={orgSlug ?? orgId ?? undefined} />
+        <TopBar orgName={orgSlug ?? orgId ?? null} />
         <main className="flex-1 p-0">
           {children}
         </main>
