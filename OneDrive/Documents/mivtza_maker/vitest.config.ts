@@ -1,12 +1,16 @@
 import { defineConfig } from 'vitest/config'
-import tsconfigPaths from 'vite-tsconfig-paths'
 import react from '@vitejs/plugin-react'
 
 export default defineConfig({
-  plugins: [tsconfigPaths(), react()],
+  plugins: [react()],
   test: {
     environment: 'node',
     include: ['**/*.test.ts', '**/*.test.tsx'],
     exclude: ['node_modules', '.next'],
+  },
+  resolve: {
+    alias: {
+      '@': new URL('.', import.meta.url).pathname.replace(/\/$/, ''),
+    },
   },
 })

@@ -1,9 +1,8 @@
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
-  experimental: {
-    typedRoutes: true,
-  },
+  // typedRoutes: enabled in Plan 2 once all route files are created
 }
+
 
 export default nextConfig
