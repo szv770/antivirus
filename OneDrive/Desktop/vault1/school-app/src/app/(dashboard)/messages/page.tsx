@@ -1,11 +1,33 @@
 "use client";
 
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useState, useRef, useCallback, useMemo, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   MessageSquare, Send, Search, Plus, ArrowLeft,
   Loader2, Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Filters, type ActiveFilter, type FilterDefinition } from "@/components/ui/filters";
+
+/* ─── Messages filter definitions ───────────────────────────── */
+
+const MESSAGES_FILTER_DEFS: FilterDefinition[] = [
+  {
+    id: "role",
+    label: "Role",
+    type: "multiselect",
+    options: [
+      { label: "Teacher", value: "TEACHER" },
+      { label: "Parent",  value: "PARENT" },
+      { label: "Admin",   value: "ADMIN" },
+    ],
+  },
+  {
+    id: "unread",
+    label: "Unread",
+    type: "boolean",
+  },
+];
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -280,7 +302,9 @@ function ReferenceCard({ refType, refLabel }: { refType: string; refLabel: strin
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
-export default function MessagesPage() {
+function MessagesPageContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [currentUser,       setCurrentUser]       = useState<CurrentUser | null>(null);
   const [conversations,     setConversations]     = useState<Conversation[]>([]);
   const [activeConvId,      setActiveConvId]      = useState<string | null>(null);
@@ -295,6 +319,22 @@ export default function MessagesPage() {
   const [showMobileChat,    setShowMobileChat]    = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef       = useRef<HTMLInputElement>(null);
+
+  // Advanced filters with URL-param sync
+  const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>(() => {
+    const raw = searchParams.get("filters");
+    try { return raw ? JSON.parse(atob(raw)) : []; } catch { return []; }
+  });
+
+  useEffect(() => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (activeFilters.length > 0) {
+      params.set("filters", btoa(JSON.stringify(activeFilters)));
+    } else {
+      params.delete("filters");
+    }
+    router.replace(`?${params.toString()}`, { scroll: false });
+  }, [activeFilters]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     fetch("/api/auth/me").then(r => r.json()).then(d => { if (d.user) setCurrentUser(d.user); }).catch(() => {});
@@ -357,12 +397,34 @@ export default function MessagesPage() {
     fetchMessages(convId);
   }
 
-  const filteredConvs = searchQuery
-    ? conversations.filter(c =>
-        (c.name || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
-        c.members.some(m => `${m.firstName} ${m.lastName}`.toLowerCase().includes(searchQuery.toLowerCase()))
-      )
-    : conversations;
+  const filteredConvs = useMemo(() => {
+    let convs = conversations;
+
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      convs = convs.filter(c =>
+        (c.name || "").toLowerCase().includes(q) ||
+        c.members.some(m => `${m.firstName} ${m.lastName}`.toLowerCase().includes(q))
+      );
+    }
+
+    for (const f of activeFilters) {
+      if (f.id === "role") {
+        const roles = Array.isArray(f.value) ? f.value : [f.value];
+        if (roles.length > 0) {
+          convs = convs.filter(c =>
+            c.members.some(m => m.userId !== currentUser?.id && roles.includes(m.role))
+          );
+        }
+      }
+      if (f.id === "unread") {
+        if (f.operator === "true") convs = convs.filter(c => c.unreadCount > 0);
+        if (f.operator === "false") convs = convs.filter(c => c.unreadCount === 0);
+      }
+    }
+
+    return convs;
+  }, [conversations, searchQuery, activeFilters, currentUser?.id]);
 
   // ─── Right panel content ────────────────────────────────────────────────────
 
@@ -551,6 +613,15 @@ export default function MessagesPage() {
             </div>
           </div>
 
+          {/* Advanced filters */}
+          <div className="px-3 pb-2 border-b border-slate-100">
+            <Filters
+              definitions={MESSAGES_FILTER_DEFS}
+              value={activeFilters}
+              onChange={setActiveFilters}
+            />
+          </div>
+
           {/* Conversation list */}
           <div className="flex-1 overflow-y-auto">
             {loading ? (
@@ -558,18 +629,13 @@ export default function MessagesPage() {
                 <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
               </div>
             ) : filteredConvs.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
-                <div className="w-14 h-14 bg-slate-100 rounded-2xl flex items-center justify-center mb-4">
-                  <MessageSquare className="w-7 h-7 text-slate-400" />
-                </div>
-                <p className="text-sm font-medium text-slate-700 mb-1">No conversations yet</p>
-                <p className="text-xs text-slate-500">Start a new message to begin</p>
-                <button
-                  onClick={() => { setShowNewMessage(true); setShowMobileChat(true); }}
-                  className="mt-4 px-4 py-2 bg-blue-600 text-white text-sm rounded-xl hover:bg-blue-700 transition-colors"
-                >
-                  New Message
-                </button>
+              <div className="py-14 flex flex-col items-center gap-2" style={{ color: "var(--ink-3)" }}>
+                <MessageSquare className="w-10 h-10" style={{ opacity: 0.2 }} />
+                <p className="text-sm">
+                  {activeFilters.length > 0 || searchQuery
+                    ? "No conversations match your filters"
+                    : "No conversations yet"}
+                </p>
               </div>
             ) : (
               filteredConvs.map(conv => {
@@ -631,5 +697,13 @@ export default function MessagesPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function MessagesPage() {
+  return (
+    <Suspense>
+      <MessagesPageContent />
+    </Suspense>
   );
 }

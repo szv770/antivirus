@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   BookOpen,
   Plus,
@@ -24,6 +25,38 @@ import {
   ToggleRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Filters, type ActiveFilter, type FilterDefinition } from "@/components/ui/filters";
+
+/* ─── Gradebook filter definitions ──────────────────────────── */
+
+const GRADEBOOK_FILTER_DEFS: FilterDefinition[] = [
+  {
+    id: "gradeRange",
+    label: "Grade range",
+    type: "select",
+    options: [
+      { label: "0–59 (F)", value: "0-59" },
+      { label: "60–69 (D)", value: "60-69" },
+      { label: "70–79 (C)", value: "70-79" },
+      { label: "80–89 (B)", value: "80-89" },
+      { label: "90–100 (A)", value: "90-100" },
+    ],
+  },
+  {
+    id: "status",
+    label: "Status",
+    type: "select",
+    options: [
+      { label: "Published", value: "published" },
+      { label: "Draft", value: "draft" },
+    ],
+  },
+  {
+    id: "student",
+    label: "Student",
+    type: "text",
+  },
+];
 
 /* ─── Types ──────────────────────────────────────────────── */
 
@@ -1122,12 +1155,14 @@ function exportCSV(
 
 /* ─── Main Page ──────────────────────────────────────────── */
 
-export default function GradebookPage() {
+function GradebookPageContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [user, setUser] = useState<UserInfo | null>(null);
   const [classes, setClasses] = useState<ClassInfo[]>([]);
-  const [selectedClassId, setSelectedClassId] = useState<string>("");
+  const [selectedClassId, setSelectedClassId] = useState<string>(() => searchParams.get("classId") || "");
   const [subjects, setSubjects] = useState<Subject[]>([]);
-  const [selectedSubjectId, setSelectedSubjectId] = useState<string>("");
+  const [selectedSubjectId, setSelectedSubjectId] = useState<string>(() => searchParams.get("subjectId") || "");
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("__all__");
   const [assignments, setAssignments] = useState<Assignment[]>([]);
@@ -1142,6 +1177,21 @@ export default function GradebookPage() {
   const [studentDetailId, setStudentDetailId] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<"name" | "avg">("name");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+
+  // Advanced filters with URL-param sync
+  const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>(() => {
+    const raw = searchParams.get("filters");
+    try { return raw ? JSON.parse(atob(raw)) : []; } catch { return []; }
+  });
+
+  // Sync URL params when filters or selectors change
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (selectedClassId) params.set("classId", selectedClassId);
+    if (selectedSubjectId) params.set("subjectId", selectedSubjectId);
+    if (activeFilters.length > 0) params.set("filters", btoa(JSON.stringify(activeFilters)));
+    router.replace(`?${params.toString()}`, { scroll: false });
+  }, [selectedClassId, selectedSubjectId, activeFilters]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Build a map for fast grade lookup: "assignmentId:studentId" -> GradeEntry
   const gradeMap = useMemo(() => {
@@ -1407,6 +1457,41 @@ export default function GradebookPage() {
     user?.role === "SUPERDEV" ||
     user?.role === "DEV";
 
+  // Apply advanced filters on top of the base data
+  const { displayedStudents, displayedAssignments } = useMemo(() => {
+    let studs = sortedStudents;
+    let assigns = filteredAssignments;
+
+    for (const f of activeFilters) {
+      if (f.id === "student" && f.value) {
+        const q = (Array.isArray(f.value) ? f.value[0] : f.value).toLowerCase();
+        studs = studs.filter(s =>
+          `${s.firstName} ${s.lastName}`.toLowerCase().includes(q) ||
+          `${s.lastName} ${s.firstName}`.toLowerCase().includes(q)
+        );
+      }
+      if (f.id === "gradeRange" && f.value) {
+        const range = Array.isArray(f.value) ? f.value[0] : f.value;
+        const [lo, hi] = range.split("-").map(Number);
+        studs = studs.filter(s => {
+          const avg = studentAvg.get(s.id);
+          if (avg === null || avg === undefined) return false;
+          return avg >= lo && avg <= hi;
+        });
+      }
+      if (f.id === "status" && f.value) {
+        const v = Array.isArray(f.value) ? f.value[0] : f.value;
+        assigns = assigns.filter(a => {
+          if (v === "published") return !!a.published;
+          if (v === "draft") return !a.published;
+          return true;
+        });
+      }
+    }
+
+    return { displayedStudents: studs, displayedAssignments: assigns };
+  }, [sortedStudents, filteredAssignments, activeFilters, studentAvg]);
+
   // Student for detail modal
   const detailStudent = studentDetailId ? students.find((s) => s.id === studentDetailId) : null;
 
@@ -1427,12 +1512,9 @@ export default function GradebookPage() {
 
   if (subjects.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center h-64 text-slate-400 animate-fade-in">
-        <div className="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center mb-4">
-          <BookOpen className="w-8 h-8 text-blue-400" />
-        </div>
-        <h2 className="text-xl font-semibold text-slate-600">Gradebook</h2>
-        <p className="text-sm mt-1">No subjects configured yet</p>
+      <div className="py-20 flex flex-col items-center gap-2 animate-fade-in" style={{ color: "var(--ink-3)" }}>
+        <BookOpen className="w-12 h-12" style={{ opacity: 0.2 }} />
+        <p className="text-sm">No subjects configured yet</p>
       </div>
     );
   }
@@ -1615,11 +1697,27 @@ export default function GradebookPage() {
         )}
       </div>
 
+      {/* Advanced Filters */}
+      <Filters
+        definitions={GRADEBOOK_FILTER_DEFS}
+        value={activeFilters}
+        onChange={setActiveFilters}
+      />
+
       {/* Grade Grid --- Desktop */}
-      {filteredAssignments.length === 0 ? (
-        <div className="text-center py-12 text-slate-400">
-          <BookOpen className="w-8 h-8 mx-auto mb-2 opacity-50" />
-          <p className="text-sm">No assignments in this category yet</p>
+      {displayedAssignments.length === 0 ? (
+        <div className="py-14 flex flex-col items-center gap-2" style={{ color: "var(--ink-3)" }}>
+          <BookOpen className="w-10 h-10" style={{ opacity: 0.2 }} />
+          <p className="text-sm">
+            {activeFilters.length > 0
+              ? "No assignments match your filters"
+              : "No assignments in this category yet"}
+          </p>
+        </div>
+      ) : displayedStudents.length === 0 ? (
+        <div className="py-14 flex flex-col items-center gap-2" style={{ color: "var(--ink-3)" }}>
+          <BookOpen className="w-10 h-10" style={{ opacity: 0.2 }} />
+          <p className="text-sm">No students match your filters</p>
         </div>
       ) : (
         <>
@@ -1680,7 +1778,7 @@ export default function GradebookPage() {
                   {/* Assignment header row */}
                   <tr className="bg-white">
                     <th className="sticky left-0 z-20 bg-white border-b border-r border-slate-200 px-3 py-1" />
-                    {filteredAssignments.map((a) => (
+                    {displayedAssignments.map((a) => (
                       <th
                         key={a.id}
                         className={cn(
@@ -1713,7 +1811,7 @@ export default function GradebookPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {sortedStudents.map((s, si) => {
+                  {displayedStudents.map((s, si) => {
                     const avg = studentAvg.get(s.id) ?? null;
                     return (
                       <tr
@@ -1730,7 +1828,7 @@ export default function GradebookPage() {
                         >
                           {s.lastName}, {s.firstName}
                         </td>
-                        {filteredAssignments.map((a, ai) => {
+                        {displayedAssignments.map((a, ai) => {
                           const key = `${a.id}:${s.id}`;
                           return (
                             <GradeCell
@@ -1770,7 +1868,7 @@ export default function GradebookPage() {
                     <td className="sticky left-0 z-10 bg-slate-100 border-r border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 uppercase">
                       Class Avg
                     </td>
-                    {filteredAssignments.map((a) => {
+                    {displayedAssignments.map((a) => {
                       const avg = classAvg.get(a.id) ?? null;
                       return (
                         <td
@@ -1812,11 +1910,11 @@ export default function GradebookPage() {
 
           {/* Mobile: Card view */}
           <div className="md:hidden space-y-3">
-            {sortedStudents.map((s) => (
+            {displayedStudents.map((s) => (
               <StudentCard
                 key={s.id}
                 student={s}
-                assignments={filteredAssignments}
+                assignments={displayedAssignments}
                 categories={subjectCategories}
                 gradeMap={gradeMap}
                 readOnly={!!isReadOnly}
@@ -1924,5 +2022,13 @@ export default function GradebookPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function GradebookPage() {
+  return (
+    <Suspense>
+      <GradebookPageContent />
+    </Suspense>
   );
 }

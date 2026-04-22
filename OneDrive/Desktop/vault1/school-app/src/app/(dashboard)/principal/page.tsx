@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Users, AlertTriangle, BarChart3, GraduationCap, TrendingUp } from "lucide-react";
+import { Users, AlertTriangle, BarChart3, GraduationCap, TrendingUp, Clock } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardBody } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { CvuiBadge } from "@/components/ui/cvui-badge";
 import { useToast } from "@/components/ui/toast";
 
 interface DashStats {
@@ -104,6 +105,28 @@ export default function PrincipalDashboardPage() {
         <p className="text-sm mt-1" style={{ color: "var(--ink-3)" }}>School-wide overview</p>
       </div>
 
+      {/* Live badge row */}
+      {stats && (
+        <div className="flex flex-wrap gap-2">
+          <CvuiBadge
+            variant={stats.attendanceRate > 97 ? "success" : stats.attendanceRate >= 95 ? "warning" : "error"}
+            appearance="subtle"
+            icon={<BarChart3 size={11} />}
+          >
+            School-wide attendance {stats.attendanceRate}%
+          </CvuiBadge>
+          {flaggedIncidents.length > 0 && (
+            <CvuiBadge variant="error" appearance="subtle" icon={<AlertTriangle size={11} />}>
+              {flaggedIncidents.length} flagged incident{flaggedIncidents.length !== 1 ? "s" : ""}
+            </CvuiBadge>
+          )}
+          <CvuiBadge variant="secondary" appearance="subtle" icon={<Clock size={11} />}>
+            {/* TODO: wire to real term dates */}
+            Term 2 in progress
+          </CvuiBadge>
+        </div>
+      )}
+
       {/* Stats strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {[
@@ -137,7 +160,10 @@ export default function PrincipalDashboardPage() {
           </CardHeader>
           <CardBody>
             {gradeAttendance.length === 0 ? (
-              <p className="text-sm text-center py-4" style={{ color: "var(--ink-3)" }}>No grade data available</p>
+              <div className="py-8 flex flex-col items-center gap-2">
+                <GraduationCap className="w-8 h-8" style={{ color: "var(--ink-3)", opacity: 0.2 }} />
+                <p className="text-sm" style={{ color: "var(--ink-3)" }}>No grade data available yet</p>
+              </div>
             ) : (
               <div className="space-y-3">
                 {gradeAttendance.map((g) => (
@@ -175,7 +201,10 @@ export default function PrincipalDashboardPage() {
           </CardHeader>
           <CardBody>
             {flaggedIncidents.length === 0 ? (
-              <p className="text-sm text-center py-4" style={{ color: "var(--ink-3)" }}>No flagged incidents</p>
+              <div className="py-8 flex flex-col items-center gap-2">
+                <AlertTriangle className="w-8 h-8" style={{ color: "var(--ink-3)", opacity: 0.2 }} />
+                <p className="text-sm" style={{ color: "var(--ink-3)" }}>No flagged incidents this week</p>
+              </div>
             ) : (
               <div className="space-y-2">
                 {flaggedIncidents.slice(0, 5).map((inc) => (
