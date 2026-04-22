@@ -3,7 +3,7 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   test: {
     environment: 'node',
-    include: ['lib/db/schema.test.ts'],
+    include: ['lib/db/schema.test.ts', 'lib/db/tenant.test.ts', 'lib/auth/session.test.ts'],
   },
   resolve: {
     alias: {
