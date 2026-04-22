@@ -4,7 +4,6 @@ import { SignOutButton } from '@clerk/nextjs'
 
 export default async function PendingPage() {
   const { userId } = await auth()
-  // Not signed in at all — send to sign-in
   if (!userId) redirect('/sign-in')
 
   return (
@@ -38,25 +37,38 @@ export default async function PendingPage() {
             className="text-[12px] leading-relaxed"
             style={{ color: 'var(--text-2)' }}
           >
-            Your account is set up but hasn&apos;t been added to a school
-            organization yet. Ask your administrator to invite you.
+            Your account hasn&apos;t been added to a school organization yet.
           </p>
         </div>
 
+        {/* Dev instructions */}
         <div
-          className="rounded-lg px-3 py-2.5 text-[11px] leading-relaxed"
+          className="rounded-lg px-3 py-3 flex flex-col gap-2"
           style={{
             background: 'var(--bg-3)',
             border: '0.5px solid var(--border)',
-            color: 'var(--text-3)',
           }}
         >
-          Once you&apos;re added, refresh this page or sign out and back in.
+          <p className="text-[11px] font-semibold uppercase tracking-[0.07em]" style={{ color: 'var(--text-3)' }}>
+            Developer access
+          </p>
+          <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-2)' }}>
+            In the Clerk dashboard, open your user&apos;s <strong>Public Metadata</strong> and set:
+          </p>
+          <code
+            className="text-[11px] rounded px-2 py-1.5 block"
+            style={{ background: 'var(--bg)', color: 'var(--accent-gold)', border: '0.5px solid var(--border)' }}
+          >
+            {`{ "role": "superdev" }`}
+          </code>
+          <p className="text-[11px]" style={{ color: 'var(--text-3)' }}>
+            Then sign out and back in.
+          </p>
         </div>
 
         <SignOutButton redirectUrl="/sign-in">
           <button
-            className="w-full h-8 rounded-md text-[12px] font-medium transition-colors"
+            className="w-full h-9 rounded-md text-[13px] font-medium transition-colors cursor-pointer"
             style={{
               background: 'var(--bg-3)',
               border: '0.5px solid var(--border)',

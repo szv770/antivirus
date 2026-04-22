@@ -8,11 +8,17 @@ export default async function AppLayout({
 }: {
   children: React.ReactNode
 }) {
-  const { userId, orgId, orgSlug } = await auth()
+  const { userId, orgId, orgSlug, sessionClaims } = await auth()
 
   if (!userId) redirect('/sign-in')
+
+  // Superdevs can access the app shell without an org (for setup / god mode)
+  const isSuperDev =
+    !!process.env.SUPERDEV_ROLE &&
+    (sessionClaims?.metadata as Record<string, unknown>)?.role === process.env.SUPERDEV_ROLE
+
   // Signed in but not part of any school organization yet
-  if (!orgId) redirect('/pending')
+  if (!orgId && !isSuperDev) redirect('/pending')
 
   return (
     <div className="flex min-h-screen" style={{ background: 'var(--bg)' }}>

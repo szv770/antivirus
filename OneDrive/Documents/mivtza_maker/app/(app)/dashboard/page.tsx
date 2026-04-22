@@ -1,7 +1,16 @@
-import { requireAuth } from '@/lib/auth/session'
+import { getMoisedId, isSuperDev } from '@/lib/auth/session'
+import { redirect } from 'next/navigation'
 
 export default async function DashboardPage() {
-  const moisedId = await requireAuth()
+  const moisedId = await getMoisedId()
+  const superDev = await isSuperDev()
+
+  // Regular user with no org — layout should have already redirected,
+  // but guard here too for safety
+  if (!moisedId && !superDev) redirect('/pending')
+
+  // Superdev without an org — send them to god mode
+  if (!moisedId && superDev) redirect('/god-mode')
 
   return (
     <div className="p-8">
