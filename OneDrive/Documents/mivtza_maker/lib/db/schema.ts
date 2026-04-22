@@ -19,6 +19,8 @@ export const students = sqliteTable('students', {
   nameHeb:     text('name_heb'),
   code:        text('code').notNull(),
   grade:       text('grade'),
+  bunk:        text('bunk'),
+  metadata:    text('metadata'),
   createdAt:   integer('created_at', { mode: 'timestamp' }).notNull(),
 }, (t) => ({
   uniqueCode: uniqueIndex('students_moised_code_idx').on(t.moisedId, t.code),
