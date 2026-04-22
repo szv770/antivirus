@@ -1,0 +1,5 @@
+PLACEHOLDER — marketing asset needed
+Filename: shot-attendance.png
+Size: 1280×960 px
+Content: Screenshot of the attendance swipe view (teacher marking students present/absent/late)
+Owner: marketing team
