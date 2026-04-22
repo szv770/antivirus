@@ -1,4 +1,4 @@
-export interface EntryCreatedEvent {
+interface EntryCreatedEvent {
   type: 'entry.created'
   moisedId: string
   studentId: string
@@ -11,7 +11,7 @@ export interface EntryCreatedEvent {
   loggedAt: string
 }
 
-export interface LevelUpEvent {
+interface LevelUpEvent {
   type: 'student.level_up'
   moisedId: string
   studentId: string
@@ -21,7 +21,7 @@ export interface LevelUpEvent {
   loggedAt: string
 }
 
-export interface MissionCompletedEvent {
+interface MissionCompletedEvent {
   type: 'mission.completed'
   moisedId: string
   mivtzaId: string
@@ -29,7 +29,7 @@ export interface MissionCompletedEvent {
   completedAt: string
 }
 
-export interface ThresholdTriggeredEvent {
+interface ThresholdTriggeredEvent {
   type: 'threshold.triggered'
   moisedId: string
   studentId: string
