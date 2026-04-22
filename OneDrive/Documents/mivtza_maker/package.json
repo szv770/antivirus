@@ -38,5 +38,9 @@
     "typescript": "^5.7.0",
     "vite-tsconfig-paths": "^5.1.0",
     "vitest": "^2.1.0"
+  },
+  "overrides": {
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
   }
 }
