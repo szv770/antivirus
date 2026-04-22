@@ -1,0 +1,26 @@
+import { auth } from '@clerk/nextjs/server'
+import { redirect } from 'next/navigation'
+import { Sidebar } from '@/components/layout/Sidebar'
+import { TopBar } from '@/components/layout/TopBar'
+
+export default async function AppLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  const { userId, orgId, orgSlug } = await auth()
+
+  if (!userId) redirect('/sign-in')
+
+  return (
+    <div className="flex min-h-screen" style={{ background: 'var(--bg)' }}>
+      <Sidebar orgNameHeb={null} />
+      <div className="flex flex-col flex-1 min-w-0">
+        <TopBar orgName={orgSlug ?? orgId ?? undefined} />
+        <main className="flex-1 p-0">
+          {children}
+        </main>
+      </div>
+    </div>
+  )
+}
