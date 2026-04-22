@@ -56,8 +56,7 @@ export function validateRows(
     return col ? row[col]?.trim() || null : null
   }
 
-  for (let i = 0; i < rows.length; i++) {
-    const r = rows[i]
+  for (const [i, r] of rows.entries()) {
     const firstName = (mapping.firstName ? r[mapping.firstName] ?? '' : '').trim()
     const lastName  = (mapping.lastName  ? r[mapping.lastName]  ?? '' : '').trim()
 
