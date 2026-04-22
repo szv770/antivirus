@@ -1,4 +1,4 @@
-import { auth } from '@clerk/nextjs/server'
+import { auth, currentUser } from '@clerk/nextjs/server'
 
 /**
  * Returns the Clerk organizationId for the current request.
@@ -22,9 +22,12 @@ export async function requireAuth(): Promise<string> {
 
 /**
  * Returns true if the current user has the superdev role.
- * Reads from Clerk publicMetadata — set this in the Clerk dashboard.
+ * Reads from Clerk publicMetadata via currentUser() — sessionClaims.metadata
+ * is only populated when a custom JWT template is configured in Clerk, so we
+ * use the full user object instead.
  */
 export async function isSuperDev(): Promise<boolean> {
-  const { sessionClaims } = await auth()
-  return (sessionClaims?.metadata as any)?.role === process.env.SUPERDEV_ROLE
+  if (!process.env.SUPERDEV_ROLE) return false
+  const user = await currentUser()
+  return (user?.publicMetadata?.role as string | undefined) === process.env.SUPERDEV_ROLE
 }

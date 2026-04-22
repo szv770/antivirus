@@ -25,13 +25,10 @@ export default clerkMiddleware(async (auth, req) => {
     return NextResponse.redirect(signIn)
   }
 
-  // God Mode: require superdev role
-  if (isGodMode(req)) {
-    const role = (sessionClaims?.metadata as any)?.role
-    if (role !== process.env.SUPERDEV_ROLE) {
-      return NextResponse.redirect(new URL('/dashboard', req.url))
-    }
-  }
+  // God Mode: require superdev role.
+  // publicMetadata is not in session claims without a custom JWT template,
+  // so we skip the role gate here and let the god-mode page handle it server-side.
+  // (Middleware runs on Edge — currentUser() is not available there.)
 
   return NextResponse.next()
 })
