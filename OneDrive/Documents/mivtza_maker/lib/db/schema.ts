@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core'
+import { sqliteTable, text, integer, uniqueIndex } from 'drizzle-orm/sqlite-core'
 
 export const moisdos = sqliteTable('moisdos', {
   id:          text('id').primaryKey(),
@@ -20,7 +20,9 @@ export const students = sqliteTable('students', {
   code:        text('code').notNull(),
   grade:       text('grade'),
   createdAt:   integer('created_at', { mode: 'timestamp' }).notNull(),
-})
+}, (t) => ({
+  uniqueCode: uniqueIndex('students_moised_code_idx').on(t.moisedId, t.code),
+}))
 
 export const mivtzas = sqliteTable('mivtzas', {
   id:          text('id').primaryKey(),
@@ -35,6 +37,8 @@ export const mivtzas = sqliteTable('mivtzas', {
   createdAt:   integer('created_at', { mode: 'timestamp' }).notNull(),
 })
 
+// NOTE: levels does not carry moised_id — tenant isolation is via mivtza_id → mivtzas.moised_id join.
+// This is deliberate: levels are always queried through their parent mivtza.
 export const levels = sqliteTable('levels', {
   id:          text('id').primaryKey(),
   mivtzaId:    text('mivtza_id').notNull().references(() => mivtzas.id),
@@ -43,7 +47,9 @@ export const levels = sqliteTable('levels', {
   minPoints:   integer('min_points').notNull(),
   maxPoints:   integer('max_points'),
   color:       text('color', { enum: ['gold', 'blue', 'violet', 'pink', 'emerald'] }).notNull(),
-})
+}, (t) => ({
+  uniqueLetter: uniqueIndex('levels_mivtza_letter_idx').on(t.mivtzaId, t.letter),
+}))
 
 export const missionEntries = sqliteTable('mission_entries', {
   id:          text('id').primaryKey(),
@@ -57,6 +63,7 @@ export const missionEntries = sqliteTable('mission_entries', {
   note:        text('note'),
 })
 
+// NOTE: thresholdRules does not carry moised_id — tenant isolation is via mivtza_id → mivtzas.moised_id.
 export const thresholdRules = sqliteTable('threshold_rules', {
   id:             text('id').primaryKey(),
   mivtzaId:       text('mivtza_id').notNull().references(() => mivtzas.id),
@@ -77,7 +84,7 @@ export const badges = sqliteTable('badges', {
 
 export const auditLog = sqliteTable('audit_log', {
   id:          text('id').primaryKey(),
-  moisedId:    text('moised_id').references(() => moisdos.id),
+  moisedId:    text('moised_id').references(() => moisdos.id), // null = god-mode system events (e.g., org creation, impersonation) that have no tenant scope
   actorId:     text('actor_id').notNull(),
   actorRole:   text('actor_role').notNull(),
   action:      text('action').notNull(),
