@@ -1,4 +1,4 @@
-import { eq, asc } from 'drizzle-orm'
+import { eq, asc, and, inArray } from 'drizzle-orm'
 import { students } from '@/lib/db/schema'
 import type { TenantDb } from '@/lib/db/tenant'
 import type { ValidatedStudent } from '@/lib/students/csv-parse'
@@ -17,7 +17,11 @@ export async function getStudents(db: TenantDb): Promise<StudentRow[]> {
 
 export async function createStudent(
   db: TenantDb,
-  data: { firstName: string; lastName: string; grade?: string | null; bunk?: string | null; nameHeb?: string | null },
+  data: Pick<StudentRow, 'firstName' | 'lastName'> & {
+    grade?: string | null
+    bunk?: string | null
+    nameHeb?: string | null
+  },
 ): Promise<StudentRow> {
   const existing = await db
     .select({ code: students.code })
@@ -40,7 +44,12 @@ export async function createStudent(
     createdAt: new Date(),
   }
   await db.insert(students).values(row)
-  return row
+  const [inserted] = await db
+    .select()
+    .from(students)
+    .where(and(eq(students.id, row.id), eq(students.moisedId, db.moisedId)))
+  if (!inserted) throw new Error(`createStudent: insert succeeded but row not found (id=${row.id})`)
+  return inserted
 }
 
 export async function updateStudent(
@@ -51,14 +60,14 @@ export async function updateStudent(
   await db
     .update(students)
     .set(patch)
-    .where(eq(students.id, id))
+    .where(and(eq(students.id, id), eq(students.moisedId, db.moisedId)))
 }
 
 export async function deleteStudents(db: TenantDb, ids: string[]): Promise<void> {
   if (ids.length === 0) return
-  for (const id of ids) {
-    await db.delete(students).where(eq(students.id, id))
-  }
+  await db
+    .delete(students)
+    .where(and(inArray(students.id, ids), eq(students.moisedId, db.moisedId)))
 }
 
 export async function importStudents(
@@ -92,8 +101,13 @@ export async function importStudents(
         createdAt: new Date(),
       })
       created++
-    } catch {
-      skipped++
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err)
+      if (message.includes('UNIQUE constraint failed')) {
+        skipped++
+      } else {
+        throw err
+      }
     }
   }
 
