@@ -20,7 +20,7 @@ export const students = sqliteTable('students', {
   code:        text('code').notNull(),
   grade:       text('grade'),
   bunk:        text('bunk'),
-  metadata:    text('metadata'),
+  metadata:    text('metadata'),             // arbitrary JSON blob — parse before use
   createdAt:   integer('created_at', { mode: 'timestamp' }).notNull(),
 }, (t) => ({
   uniqueCode: uniqueIndex('students_moised_code_idx').on(t.moisedId, t.code),
