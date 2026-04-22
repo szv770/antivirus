@@ -10,14 +10,14 @@
 
 :root,
 [data-theme="dark"] {
-  --bg:           #09090b;
-  --bg-2:         #0c0c0e;
-  --bg-3:         #121214;   /* elevated surfaces, info boxes */
-  --border:       #1c1c1f;
-  --border-hi:    #27272a;   /* bevel — top border of cards */
-  --text:         #fafafa;
-  --text-2:       #71717a;
-  --text-3:       #3f3f46;
+  --bg:           #09090b;   /* zinc-950 */
+  --bg-2:         #111113;   /* raised surfaces — cards, sidebar */
+  --bg-3:         #1c1c1f;   /* further raised — inputs, hover, info boxes */
+  --border:       #27272a;   /* zinc-800 — clearly visible borders */
+  --border-hi:    #3f3f46;   /* zinc-700 — bevel top edge */
+  --text:         #fafafa;   /* zinc-50 */
+  --text-2:       #a1a1aa;   /* zinc-400 — secondary labels, readable */
+  --text-3:       #71717a;   /* zinc-500 — tertiary / muted */
 
   /* Accents — strict usage rules (see design spec §7) */
   --accent-gold:    #d4aa32;   /* achievements, streaks only */
