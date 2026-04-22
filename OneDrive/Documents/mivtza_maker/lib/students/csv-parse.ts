@@ -17,6 +17,7 @@ export interface ValidatedStudent {
 }
 
 export interface RowError {
+  /** 0-based index into the data rows array (excludes the header row). Add 2 for the 1-based CSV line number. */
   row: number
   field: string
   message: string
@@ -33,7 +34,7 @@ const ALIASES: Record<keyof ColumnMapping, string[]> = {
 export function detectMapping(headers: string[]): ColumnMapping {
   const mapping: ColumnMapping = {}
   for (const header of headers) {
-    const lower = header.toLowerCase().trim()
+    const lower = header.toLowerCase().replace(/^\uFEFF/, '').trim()
     for (const [field, aliases] of Object.entries(ALIASES) as [keyof ColumnMapping, string[]][]) {
       if (!mapping[field] && aliases.includes(lower)) {
         mapping[field] = header
@@ -50,10 +51,15 @@ export function validateRows(
   const valid: ValidatedStudent[] = []
   const errors: RowError[] = []
 
+  const optional = (row: CsvRow, key: keyof ColumnMapping): string | null => {
+    const col = mapping[key]
+    return col ? row[col]?.trim() || null : null
+  }
+
   for (let i = 0; i < rows.length; i++) {
-    const row = rows[i]
-    const firstName = (mapping.firstName ? row[mapping.firstName] ?? '' : '').trim()
-    const lastName  = (mapping.lastName  ? row[mapping.lastName]  ?? '' : '').trim()
+    const r = rows[i]
+    const firstName = (mapping.firstName ? r[mapping.firstName] ?? '' : '').trim()
+    const lastName  = (mapping.lastName  ? r[mapping.lastName]  ?? '' : '').trim()
 
     if (!firstName) {
       errors.push({ row: i, field: 'firstName', message: 'First name is required' })
@@ -64,18 +70,12 @@ export function validateRows(
       continue
     }
 
-    const optional = (key: keyof ColumnMapping): string | null => {
-      if (!mapping[key]) return null
-      const val = (row[mapping[key]!] ?? '').trim()
-      return val || null
-    }
-
     valid.push({
       firstName,
       lastName,
-      grade:   optional('grade'),
-      bunk:    optional('bunk'),
-      nameHeb: optional('nameHeb'),
+      grade:   optional(r, 'grade'),
+      bunk:    optional(r, 'bunk'),
+      nameHeb: optional(r, 'nameHeb'),
     })
   }
 

@@ -25,6 +25,11 @@ describe('detectMapping', () => {
     expect(m.firstName).toBe('שם פרטי')
     expect(m.lastName).toBe('שם משפחה')
   })
+  it('trims whitespace from headers', () => {
+    const m = detectMapping([' first name ', ' last name '])
+    expect(m.firstName).toBe(' first name ')
+    expect(m.lastName).toBe(' last name ')
+  })
 })
 
 describe('validateRows', () => {
@@ -67,5 +72,21 @@ describe('validateRows', () => {
     expect(valid[0].grade).toBeNull()
     expect(valid[0].bunk).toBeNull()
     expect(valid[0].nameHeb).toBeNull()
+  })
+  it('reports only firstName error when both names are missing', () => {
+    const rows: CsvRow[] = [{ 'First Name': '', 'Last Name': '' }]
+    const { errors } = validateRows(rows, { firstName: 'First Name', lastName: 'Last Name' })
+    expect(errors).toHaveLength(1)
+    expect(errors[0].field).toBe('firstName')
+  })
+  it('returns null for optional field when cell is blank', () => {
+    const rows: CsvRow[] = [{ 'First Name': 'Yosef', 'Last Name': 'Levi', 'Grade': '' }]
+    const { valid } = validateRows(rows, { firstName: 'First Name', lastName: 'Last Name', grade: 'Grade' })
+    expect(valid[0].grade).toBeNull()
+  })
+  it('maps nameHeb field through validateRows', () => {
+    const rows: CsvRow[] = [{ 'First Name': 'Yosef', 'Last Name': 'Levi', 'Hebrew Name': 'יוסף' }]
+    const { valid } = validateRows(rows, { firstName: 'First Name', lastName: 'Last Name', nameHeb: 'Hebrew Name' })
+    expect(valid[0].nameHeb).toBe('יוסף')
   })
 })
