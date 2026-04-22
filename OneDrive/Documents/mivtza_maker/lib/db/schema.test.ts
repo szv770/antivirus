@@ -43,14 +43,9 @@ describe('Drizzle schema', () => {
     expect(cols).toContain('studentId')
   })
 
-  it('students has composite unique index on (moised_id, code)', () => {
-    // Verify the uniqueIndex was registered
-    const tableConfig = students[Symbol.for('drizzle:SQLiteTableConfig') as unknown as string] as { indexes?: Record<string, unknown> } | undefined
-    // If drizzle table config is accessible, verify it — otherwise verify column notNull as proxy
-    const cols = Object.keys(students)
-    expect(cols).toContain('moisedId')
-    expect(cols).toContain('code')
-    // Both columns must exist for the composite index to be meaningful
+  it('students moisedId and code columns are non-null (required for unique-per-tenant)', () => {
+    expect((students.moisedId as unknown as { notNull: boolean }).notNull).toBe(true)
+    expect((students.code as unknown as { notNull: boolean }).notNull).toBe(true)
   })
 
   it('mivtzas type column has correct enum values', () => {
