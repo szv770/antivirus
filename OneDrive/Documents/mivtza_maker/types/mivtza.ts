@@ -48,11 +48,9 @@ export type ThresholdField =
   | 'entry_count'
   | 'level'
 
-export interface ThresholdCondition {
-  field: ThresholdField
-  operator: ThresholdOperator
-  value: number
-}
+export type ThresholdCondition =
+  | { field: Exclude<ThresholdField, 'level'>; operator: ThresholdOperator; value: number }
+  | { field: 'level'; operator: ThresholdOperator; value: LevelLetter }
 
 export interface ThresholdRule {
   id: string
@@ -64,6 +62,7 @@ export interface ThresholdRule {
 }
 
 export interface ParsedCommand {
+  moisedId: string
   studentCode: string
   missionCode: string
   points: number
