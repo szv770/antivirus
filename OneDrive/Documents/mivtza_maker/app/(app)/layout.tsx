@@ -11,6 +11,8 @@ export default async function AppLayout({
   const { userId, orgId, orgSlug } = await auth()
 
   if (!userId) redirect('/sign-in')
+  // Signed in but not part of any school organization yet
+  if (!orgId) redirect('/pending')
 
   return (
     <div className="flex min-h-screen" style={{ background: 'var(--bg)' }}>
