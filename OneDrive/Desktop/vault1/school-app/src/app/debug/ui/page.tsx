@@ -6,7 +6,7 @@
  * Delete or gate behind `process.env.NODE_ENV === 'development'` before production.
  */
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   Plus, ClipboardList, GraduationCap, MessageSquare,
   Zap, Star, Bell, AlertTriangle, Bookmark, Settings,
@@ -17,7 +17,7 @@ import { Filters, type ActiveFilter, type FilterDefinition } from "@/components/
 import { FloatingActionMenu, type FABAction } from "@/components/ui/floating-action-menu";
 import { AnimatedCardStack, type StackCard } from "@/components/ui/animated-card-stack";
 import { CvuiBadge } from "@/components/ui/cvui-badge";
-import { CommandPalette, type PaletteCommand } from "@/components/ui/command-palette";
+import { CommandPaletteRoot, useCommandPalette } from "@/components/ui/command-palette";
 
 // ─── Demo data ────────────────────────────────────────────────────────────────
 
@@ -115,23 +115,34 @@ const STACK_CARDS: StackCard[] = [
   },
 ];
 
-const PALETTE_COMMANDS: PaletteCommand[] = [
-  { id: "att",  label: "Mark Attendance",    icon: <ClipboardList size={14} />, group: "Navigate", onSelect: () => {}, keywords: ["attendance", "mark"] },
-  { id: "grad", label: "Open Gradebook",     icon: <GraduationCap size={14} />, group: "Navigate", onSelect: () => {}, keywords: ["grades", "gradebook"] },
-  { id: "msg",  label: "Message Parent",     icon: <MessageSquare size={14} />, group: "Actions",  onSelect: () => {}, keywords: ["message", "parent"] },
-  { id: "inc",  label: "Log Incident",       icon: <AlertTriangle size={14} />, group: "Actions",  onSelect: () => {}, keywords: ["incident", "log"] },
-  { id: "cal",  label: "View Calendar",      icon: <Calendar size={14} />,      group: "Navigate", onSelect: () => {} },
-  { id: "pref", label: "Toggle Dark Mode",   icon: <Settings size={14} />,      group: "Preferences", shortcut: ["⌘", "D"], onSelect: () => {} },
-  { id: "ana",  label: "Analytics",          icon: <BarChart3 size={14} />,     group: "Navigate", onSelect: () => {}, roles: ["ADMIN", "PRINCIPAL"] },
-];
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
+function PaletteSection() {
+  const { setOpen } = useCommandPalette();
+  return (
+    <Section title="5. Command Palette" description="⌘K palette using cmdk. Commands wired by A5. Cmd+K works globally.">
+      <button
+        onClick={() => setOpen(true)}
+        className="inline-flex items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--bg-2)] px-4 py-2 text-sm text-[var(--ink-3)] hover:border-[var(--accent)] hover:text-[var(--ink)] transition-colors"
+      >
+        <span>Open palette</span>
+        <kbd className="inline-flex h-5 items-center gap-0.5 rounded border border-[var(--line)] bg-[var(--bg-3)] px-1 font-mono text-[10px]">
+          ⌘K
+        </kbd>
+      </button>
+      <p className="mt-2 text-xs text-[var(--ink-3)]">
+        Press Cmd+K anywhere. Role-aware commands load dynamically from /api/auth/me.
+      </p>
+    </Section>
+  );
+}
+
 export default function DebugUIPage() {
   const [filters, setFilters] = useState<ActiveFilter[]>([]);
-  const [paletteOpen, setPaletteOpen] = useState(false);
 
   return (
+    <CommandPaletteRoot>
     <div className="min-h-screen bg-[var(--bg)] p-8 space-y-16">
       <div>
         <h1 className="text-3xl font-semibold text-[var(--ink)]" style={{ fontFamily: "var(--serif)" }}>
@@ -217,26 +228,7 @@ export default function DebugUIPage() {
       </Section>
 
       {/* ── 5. Command Palette ──────────────────────────────────────────── */}
-      <Section title="5. Command Palette" description="⌘K palette using cmdk. Commands wired by A5. Cmd+K works globally on this page.">
-        <button
-          onClick={() => setPaletteOpen(true)}
-          className="inline-flex items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--bg-2)] px-4 py-2 text-sm text-[var(--ink-3)] hover:border-[var(--accent)] hover:text-[var(--ink)] transition-colors"
-        >
-          <span>Open palette</span>
-          <kbd className="inline-flex h-5 items-center gap-0.5 rounded border border-[var(--line)] bg-[var(--bg-3)] px-1 font-mono text-[10px]">
-            ⌘K
-          </kbd>
-        </button>
-        <p className="mt-2 text-xs text-[var(--ink-3)]">
-          Press Cmd+K anywhere on this page. Commands are demo data — A5 will wire real commands.
-        </p>
-        <CommandPalette
-          open={paletteOpen}
-          onOpenChange={setPaletteOpen}
-          commands={PALETTE_COMMANDS}
-          userRole="TEACHER"
-        />
-      </Section>
+      <PaletteSection />
 
       {/* Fixed FAB demo */}
       <FloatingActionMenu
@@ -245,9 +237,8 @@ export default function DebugUIPage() {
         label="Quick actions demo"
       />
 
-      {/* Global Cmd+K */}
-      <CmdKListener onOpen={() => setPaletteOpen(true)} />
     </div>
+    </CommandPaletteRoot>
   );
 }
 
@@ -265,16 +256,3 @@ function Section({ title, description, children }: { title: string; description:
   );
 }
 
-function CmdKListener({ onOpen }: { onOpen: () => void }) {
-  useEffect(() => {
-    function handler(e: KeyboardEvent) {
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
-        e.preventDefault();
-        onOpen();
-      }
-    }
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [onOpen]);
-  return null;
-}
