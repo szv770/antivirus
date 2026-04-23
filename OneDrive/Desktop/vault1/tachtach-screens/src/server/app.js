@@ -1,0 +1,94 @@
+import 'dotenv/config';
+import express from 'express';
+import cookieParser from 'cookie-parser';
+import rateLimit from 'express-rate-limit';
+import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
+import { setupCheck, requireAuth, localhostOnly, csrfProtection } from './middleware.js';
+import authRouter from './routes/auth.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const PROJECT_ROOT = path.resolve(__dirname, '../..');
+const DIST_DIR = path.join(PROJECT_ROOT, 'dist');
+
+/**
+ * Create and configure the Express application.
+ * @returns {import('express').Express}
+ */
+export function createApp() {
+  const app = express();
+
+  // ── 1. Body parsing ──────────────────────────────────────────────────
+  app.use(express.json());
+
+  // ── 2. Cookie parsing ────────────────────────────────────────────────
+  app.use(cookieParser());
+
+  // ── 3. Setup check (reject requests if setup.js hasn't been run) ───
+  app.use(setupCheck);
+
+  // ── 4. Rate limiter on POST /login ────────────────────────────────
+  const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 5,                    // 5 requests per window per IP
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: 'Too many login attempts. Try again in 15 minutes.' },
+  });
+  app.post('/login', loginLimiter);
+
+  // ── 5. Auth routes (GET/POST /login, POST /logout) — before requireAuth ─
+  app.use(authRouter);
+
+  // ── 6. Localhost-only guard on kiosk routes ──────────────────────────
+  app.use('/screen', localhostOnly);
+  app.use('/stream', localhostOnly);
+
+  // ── 7. Static files & SPA serving ────────────────────────────────────
+  const hasDist = fs.existsSync(DIST_DIR);
+
+  if (hasDist) {
+    // Serve built assets
+    app.use('/assets', express.static(path.join(DIST_DIR, 'assets'), {
+      maxAge: '1y',
+      immutable: true,
+    }));
+
+    // Kiosk screen SPA
+    app.get('/screen', (_req, res) => {
+      res.sendFile(path.join(DIST_DIR, 'src/screen/index.html'));
+    });
+
+    // Admin SPA (behind auth, mounted below)
+    app.get('/admin', requireAuth, (_req, res) => {
+      res.sendFile(path.join(DIST_DIR, 'src/admin/index.html'));
+    });
+  } else {
+    // Development — no built files
+    const devMsg = 'Run `npm run build` first, or use the Vite dev server on port 5173.';
+
+    app.get('/screen', (_req, res) => {
+      res.status(503).json({ error: devMsg });
+    });
+
+    app.get('/admin', (_req, res) => {
+      res.status(503).json({ error: devMsg });
+    });
+  }
+
+  // ── 8. Auth + CSRF on /admin and /api/* ──────────────────────────────
+  app.use('/api', requireAuth, csrfProtection);
+
+  // ── 9. API routes ────────────────────────────────────────────────────
+  // (API route modules will be mounted here as they are created)
+  // e.g. app.use('/api/settings', settingsRouter);
+
+  // ── 10. 404 handler ──────────────────────────────────────────────────
+  app.use((_req, res) => {
+    res.status(404).json({ error: 'Not found' });
+  });
+
+  return app;
+}
