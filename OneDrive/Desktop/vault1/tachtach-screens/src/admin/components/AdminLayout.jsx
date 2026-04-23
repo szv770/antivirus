@@ -6,6 +6,7 @@ const navItems = [
   { key: 'messages', he: '\u05D4\u05D5\u05D3\u05E2\u05D5\u05EA', en: 'Messages' },
   { key: 'pinned', he: '\u05D4\u05E6\u05DE\u05D3\u05D5\u05EA', en: 'Pinned' },
   { key: 'custom-days', he: '\u05D9\u05DE\u05D9\u05DD \u05DE\u05D9\u05D5\u05D7\u05D3\u05D9\u05DD', en: 'Custom Days' },
+  { key: 'images', he: '\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA', en: 'Images' },
   { key: 'settings', he: '\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA', en: 'Settings' },
 ];
 

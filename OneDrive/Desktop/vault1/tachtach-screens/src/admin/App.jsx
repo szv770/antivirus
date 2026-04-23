@@ -8,6 +8,7 @@ import MessageComposer from './components/MessageComposer.jsx';
 import PinnedManager from './components/PinnedManager.jsx';
 import CustomDaysEditor from './components/CustomDaysEditor.jsx';
 import SettingsPanel from './components/SettingsPanel.jsx';
+import ImageUploader from './components/ImageUploader.jsx';
 import { colors, adminFonts, buttonPrimary } from './styles/admin-tokens.js';
 
 export default function App() {
@@ -100,6 +101,12 @@ export default function App() {
             customDays={state?.customDays || []}
             onCreate={createCustomDay}
             onDelete={deleteCustomDay}
+          />
+        );
+      case 'images':
+        return (
+          <ImageUploader
+            onSlideCreated={createSlide}
           />
         );
       case 'settings':

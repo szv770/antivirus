@@ -77,6 +77,30 @@ export function createApp() {
   // ── 6b. SSE stream route (before static serving) ────────────────────
   app.use('/stream', screenRouter);
 
+  // ── 6c. Localhost-only state endpoint (kiosk needs data without auth) ─
+  app.get('/api/state', localhostOnly, async (_req, res) => {
+    try {
+      const [cache, settings, slides, messages, pinned, customDays] = await Promise.all([
+        readJSON('cache.json'),
+        readJSON('settings.json'),
+        readJSON('slides.json'),
+        readJSON('messages.json'),
+        readJSON('pinned.json'),
+        readJSON('custom-days.json'),
+      ]);
+      res.json({
+        cache: cache ?? {},
+        settings: settings ?? {},
+        slides: slides ?? [],
+        messages: messages ?? [],
+        pinned: pinned ?? [],
+        customDays: customDays ?? [],
+      });
+    } catch (err) {
+      res.status(500).json({ error: 'Failed to read state' });
+    }
+  });
+
   // ── 7. Static files & SPA serving ────────────────────────────────────
   const hasDist = fs.existsSync(DIST_DIR);
 
@@ -86,6 +110,9 @@ export function createApp() {
       maxAge: '1y',
       immutable: true,
     }));
+
+    // Serve uploaded images
+    app.use('/uploads', express.static(path.join(PROJECT_ROOT, 'data/uploads'), { maxAge: '7d' }));
 
     // Kiosk screen SPA
     app.get('/screen', (_req, res) => {
@@ -97,6 +124,9 @@ export function createApp() {
       res.sendFile(path.join(DIST_DIR, 'src/admin/index.html'));
     });
   } else {
+    // Serve uploaded images (dev mode)
+    app.use('/uploads', express.static(path.join(PROJECT_ROOT, 'data/uploads'), { maxAge: '7d' }));
+
     // Development — no built files
     const devMsg = 'Run `npm run build` first, or use the Vite dev server on port 5173.';
 

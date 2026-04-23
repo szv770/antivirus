@@ -3,6 +3,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { readJSON, writeJSON } from '../storage.js';
 import { broadcast, broadcastToAll } from '../sse.js';
 import { setupTrackA, setupTrackB, manualRefresh } from '../scheduler.js';
+import { upload, processImage, deleteImage } from '../upload.js';
 
 const router = Router();
 
@@ -286,6 +287,28 @@ router.post('/screen/advance', (_req, res) => {
 router.post('/preview', (req, res) => {
   broadcastToAll('preview', req.body);
   res.json({ success: true });
+});
+
+// ── Image upload ──────────────────────────────────────────────────────────
+
+router.post('/upload', upload.single('image'), async (req, res) => {
+  try {
+    if (!req.file) return res.status(400).json({ error: 'No image file provided' });
+    const result = await processImage(req.file.buffer, req.file.mimetype);
+    res.status(201).json(result);
+  } catch (err) {
+    console.error('[api] POST /upload error:', err.message);
+    res.status(500).json({ error: err.message || 'Upload failed' });
+  }
+});
+
+router.delete('/images/:id', async (req, res) => {
+  try {
+    await deleteImage(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to delete image' });
+  }
 });
 
 export default router;
