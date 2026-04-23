@@ -11,7 +11,7 @@ import {
   type SortingState,
   type RowSelectionState,
 } from '@tanstack/react-table'
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useMemo } from 'react'
 import { ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react'
 import { InlineCell } from './InlineCell'
 import { updateStudentAction } from '@/app/actions/students'
@@ -45,7 +45,7 @@ export function RosterTable({
     [],
   )
 
-  const columns = [
+  const columns = useMemo(() => [
     col.display({
       id: 'select',
       size: 32,
@@ -123,7 +123,7 @@ export function RosterTable({
         />
       ),
     }),
-  ]
+  ], [handleUpdate])
 
   const table = useReactTable({
     data: students,
@@ -172,13 +172,13 @@ export function RosterTable({
                       cursor: header.column.getCanSort() ? 'pointer' : 'default',
                       whiteSpace: 'nowrap',
                     }}
-                    onClick={header.column.getToggleSortingHandler()}
+                    onClick={header.column.getCanSort() ? header.column.getToggleSortingHandler() : undefined}
                   >
                     <span className="inline-flex items-center gap-1">
                       {flexRender(header.column.columnDef.header, header.getContext())}
                       {header.column.getCanSort() && (
-                        sorted === 'asc'  ? <ChevronUp  size={11} strokeWidth={2} /> :
-                        sorted === 'desc' ? <ChevronDown size={11} strokeWidth={2} /> :
+                        sorted === 'asc'  ? <ChevronUp  size={11} strokeWidth={1.5} /> :
+                        sorted === 'desc' ? <ChevronDown size={11} strokeWidth={1.5} /> :
                         <ChevronsUpDown size={11} strokeWidth={1.5} style={{ opacity: 0.3 }} />
                       )}
                     </span>

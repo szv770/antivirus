@@ -3,8 +3,14 @@
 import { useState, useTransition } from 'react'
 import { Check, X } from 'lucide-react'
 import { createStudentAction } from '@/app/actions/students'
+import type { RosterOptimisticAction } from './types'
 
-export function AddStudentRow({ onDone }: { onDone: () => void }) {
+interface AddStudentRowProps {
+  onDone: () => void
+  applyOptimistic: (action: RosterOptimisticAction) => void
+}
+
+export function AddStudentRow({ onDone, applyOptimistic }: AddStudentRowProps) {
   const [firstName, setFirstName] = useState('')
   const [lastName,  setLastName]  = useState('')
   const [grade,     setGrade]     = useState('')
@@ -17,12 +23,13 @@ export function AddStudentRow({ onDone }: { onDone: () => void }) {
     if (!lastName.trim())  { setError('Last name required');  return }
     setError('')
     startTransition(async () => {
-      await createStudentAction({
+      const student = await createStudentAction({
         firstName: firstName.trim(),
         lastName:  lastName.trim(),
         grade:     grade.trim() || null,
         bunk:      bunk.trim()  || null,
       })
+      applyOptimistic({ type: 'add', student })
       onDone()
     })
   }

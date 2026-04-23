@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, useTransition } from 'react'
+import { useState, useCallback, useTransition, useRef } from 'react'
 import Papa from 'papaparse'
 import { X, Upload, ChevronRight, AlertCircle, CheckCircle2 } from 'lucide-react'
 import {
@@ -11,6 +11,7 @@ import {
   type ValidatedStudent,
 } from '@/lib/students/csv-parse'
 import { importStudentsAction } from '@/app/actions/students'
+import type { RosterOptimisticAction } from './types'
 
 type Step = 'upload' | 'map' | 'preview'
 
@@ -22,7 +23,12 @@ const DB_FIELDS = [
   { key: 'nameHeb'   as const, label: 'Hebrew Name' },
 ]
 
-export function ImportWizard({ onClose }: { onClose: () => void }) {
+interface ImportWizardProps {
+  onClose: () => void
+  applyOptimistic: (action: RosterOptimisticAction) => void
+}
+
+export function ImportWizard({ onClose, applyOptimistic }: ImportWizardProps) {
   const [step, setStep]           = useState<Step>('upload')
   const [rawRows, setRawRows]     = useState<CsvRow[]>([])
   const [headers, setHeaders]     = useState<string[]>([])
@@ -30,7 +36,11 @@ export function ImportWizard({ onClose }: { onClose: () => void }) {
   const [valid, setValid]         = useState<ValidatedStudent[]>([])
   const [rowErrors, setRowErrors] = useState<{ row: number; field: string; message: string }[]>([])
   const [result, setResult]       = useState<{ created: number; skipped: number } | null>(null)
+  const [importError, setImportError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
+
+  // Fix 2: ref'd hidden file input instead of document.createElement
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   const handleFile = useCallback((file: File) => {
     Papa.parse<CsvRow>(file, {
@@ -60,9 +70,29 @@ export function ImportWizard({ onClose }: { onClose: () => void }) {
   }
 
   function handleImport() {
+    setImportError(null)
     startTransition(async () => {
-      const r = await importStudentsAction(valid)
-      setResult(r)
+      try {
+        applyOptimistic({
+          type: 'import',
+          students: valid.map((r) => ({
+            id: crypto.randomUUID(),
+            moisedId: '',  // placeholder — will be corrected by RSC re-render
+            firstName: r.firstName,
+            lastName: r.lastName,
+            nameHeb: r.nameHeb ?? null,
+            grade: r.grade ?? null,
+            bunk: r.bunk ?? null,
+            code: '????',  // placeholder
+            metadata: null,
+            createdAt: new Date(),
+          })),
+        })
+        const r = await importStudentsAction(valid)
+        setResult(r)
+      } catch {
+        setImportError('Import failed. Please try again.')
+      }
     })
   }
 
@@ -81,6 +111,21 @@ export function ImportWizard({ onClose }: { onClose: () => void }) {
           maxHeight: '80vh',
         }}
       >
+        {/* Fix 2: hidden file input rendered in JSX, controlled via ref */}
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".csv"
+          className="sr-only"
+          onChange={(e) => {
+            const file = e.target.files?.[0]
+            if (file) {
+              handleFile(file)
+              e.target.value = '' // reset so same file can be re-selected
+            }
+          }}
+        />
+
         {/* Header */}
         <div
           className="flex items-center justify-between px-5 py-3 flex-shrink-0"
@@ -107,16 +152,7 @@ export function ImportWizard({ onClose }: { onClose: () => void }) {
               onDragOver={(e) => e.preventDefault()}
               className="rounded-lg flex flex-col items-center justify-center gap-3 py-12 cursor-pointer"
               style={{ border: '1px dashed var(--border)', background: 'var(--bg-3)' }}
-              onClick={() => {
-                const input = document.createElement('input')
-                input.type = 'file'
-                input.accept = '.csv'
-                input.onchange = (e) => {
-                  const file = (e.target as HTMLInputElement).files?.[0]
-                  if (file) handleFile(file)
-                }
-                input.click()
-              }}
+              onClick={() => fileInputRef.current?.click()}
             >
               <Upload size={20} strokeWidth={1.5} style={{ color: 'var(--text-3)' }} />
               <p className="text-[13px]" style={{ color: 'var(--text-2)' }}>
@@ -163,6 +199,10 @@ export function ImportWizard({ onClose }: { onClose: () => void }) {
                   {rowErrors.length > 0 && `, ${rowErrors.length} error${rowErrors.length > 1 ? 's' : ''} will be skipped`}
                 </p>
               </div>
+              {/* Fix 5: import error state */}
+              {importError && (
+                <p className="text-[12px]" style={{ color: '#f87171' }}>{importError}</p>
+              )}
               <div className="rounded-lg overflow-hidden" style={{ border: '0.5px solid var(--border)' }}>
                 <table className="w-full text-[12px]">
                   <thead>

@@ -46,7 +46,15 @@ export function InlineCell({ value, onCommit, className = '', mono = false }: In
 
   return (
     <span
+      role="button"
+      tabIndex={0}
       onClick={() => setEditing(true)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          setEditing(true)
+        }
+      }}
       title="Click to edit"
       className={`block w-full cursor-text truncate ${mono ? 'mono' : ''} ${className}`}
       style={{ color: value ? 'var(--text)' : 'var(--text-3)' }}

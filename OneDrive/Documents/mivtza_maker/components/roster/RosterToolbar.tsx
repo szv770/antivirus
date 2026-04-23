@@ -3,6 +3,7 @@
 import { useTransition } from 'react'
 import { Search, Upload, UserPlus, Trash2, X } from 'lucide-react'
 import { deleteStudentsAction } from '@/app/actions/students'
+import type { RosterOptimisticAction } from './types'
 
 interface RosterToolbarProps {
   studentCount: number
@@ -15,6 +16,7 @@ interface RosterToolbarProps {
   onClearSelection: () => void
   onImport: () => void
   onAdd: () => void
+  applyOptimistic: (action: RosterOptimisticAction) => void
 }
 
 export function RosterToolbar({
@@ -28,12 +30,14 @@ export function RosterToolbar({
   onClearSelection,
   onImport,
   onAdd,
+  applyOptimistic,
 }: RosterToolbarProps) {
   const [pending, startTransition] = useTransition()
 
   function handleDelete() {
     if (!confirm(`Delete ${selectedCount} student${selectedCount > 1 ? 's' : ''}? This cannot be undone.`)) return
     startTransition(async () => {
+      applyOptimistic({ type: 'delete', ids: selectedIds })
       await deleteStudentsAction(selectedIds)
       onClearSelection()
     })
