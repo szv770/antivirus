@@ -7,6 +7,11 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { setupCheck, requireAuth, localhostOnly, csrfProtection } from './middleware.js';
 import authRouter from './routes/auth.js';
+import apiRouter from './routes/api.js';
+import screenRouter from './routes/screen.js';
+import { initScheduler, setupTrackA, setupTrackB } from './scheduler.js';
+import { fetchAll, fetchZmanimOnly } from '../fetchers/index.js';
+import { readJSON } from './storage.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -19,6 +24,29 @@ const DIST_DIR = path.join(PROJECT_ROOT, 'dist');
  */
 export function createApp() {
   const app = express();
+
+  // Initialize scheduler with fetch functions
+  initScheduler({ fetchZmanimOnly, fetchAll });
+
+  // Start scheduler after a short delay (allow server to be ready)
+  setTimeout(async () => {
+    try {
+      const settings = await readJSON('settings.json');
+      if (settings?.location) {
+        const config = settings.location;
+        if (settings.scheduler?.trackA !== false) {
+          await setupTrackA(config);
+          console.log('[scheduler] Track A started');
+        }
+        if (settings.scheduler?.trackBTime) {
+          setupTrackB(config, settings.scheduler.trackBTime);
+          console.log(`[scheduler] Track B started at ${settings.scheduler.trackBTime}`);
+        }
+      }
+    } catch (err) {
+      console.error('[scheduler] Startup error:', err.message);
+    }
+  }, 2000);
 
   // ── 1. Body parsing ──────────────────────────────────────────────────
   app.use(express.json());
@@ -45,6 +73,9 @@ export function createApp() {
   // ── 6. Localhost-only guard on kiosk routes ──────────────────────────
   app.use('/screen', localhostOnly);
   app.use('/stream', localhostOnly);
+
+  // ── 6b. SSE stream route (before static serving) ────────────────────
+  app.use('/stream', screenRouter);
 
   // ── 7. Static files & SPA serving ────────────────────────────────────
   const hasDist = fs.existsSync(DIST_DIR);
@@ -82,8 +113,7 @@ export function createApp() {
   app.use('/api', requireAuth, csrfProtection);
 
   // ── 9. API routes ────────────────────────────────────────────────────
-  // (API route modules will be mounted here as they are created)
-  // e.g. app.use('/api/settings', settingsRouter);
+  app.use('/api', apiRouter);
 
   // ── 10. 404 handler ──────────────────────────────────────────────────
   app.use((_req, res) => {
