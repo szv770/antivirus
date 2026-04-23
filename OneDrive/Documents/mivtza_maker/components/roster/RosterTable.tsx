@@ -7,6 +7,7 @@ import {
   getFilteredRowModel,
   flexRender,
   createColumnHelper,
+  functionalUpdate,
   type SortingState,
   type RowSelectionState,
 } from '@tanstack/react-table'
@@ -134,7 +135,8 @@ export function RosterTable({
       rowSelection,
     },
     onSortingChange: setSorting,
-    onRowSelectionChange,
+    onRowSelectionChange: (updater) =>
+      onRowSelectionChange(functionalUpdate(updater, rowSelection)),
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
