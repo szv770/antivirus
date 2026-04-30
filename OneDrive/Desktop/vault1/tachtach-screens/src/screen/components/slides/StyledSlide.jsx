@@ -514,6 +514,10 @@ const SLIDE_STYLES = {
         ? (slide?.bodyEn || slide?.bodyHe || slide?.attribution || null)
         : (slide?.bodyHe || slide?.bodyEn || slide?.attribution || null);
 
+      const sleekBodyEn = slide?.bodyEn || slide?.attribution || null;
+      const sleekBodyHe = slide?.bodyHe || null;
+      const isBilingual = Boolean(data.secondary);
+
       const secondaryDelay = data.primary ? 500 + data.primary.length * 60 + 300 : 500;
 
       return (
@@ -546,72 +550,89 @@ const SLIDE_STYLES = {
             }}
           />
 
-          {/* Fix 4: constrain title/body to same max-width so they align */}
-          <div style={{ position: 'relative', zIndex: 2, textAlign: 'center', width: '70%', maxWidth: '700px' }}>
-            {data.primary && (
-              <div style={{ marginBottom: '20px', width: '100%' }}>
-                <TypewriterText
-                  text={data.primary}
-                  delay={500}
-                  speed={60}
-                  fontStyle={{
-                    fontFamily: data.primaryIsHe ? fonts.hebrewDisplay : fonts.englishDisplay,
-                    fontSize: '44px', fontWeight: 200,
-                    color: '#FFFFFF', textAlign: 'center', lineHeight: 1.3,
-                    letterSpacing: '-1px',
-                    direction: data.primaryIsHe ? 'rtl' : 'ltr',
-                  }}
-                />
-              </div>
-            )}
+          {isBilingual ? (
+            <div style={{ display: 'flex', width: '90%', maxWidth: '900px', alignItems: 'center', gap: 0, zIndex: 1, position: 'relative' }}>
+              {/* English column — LEFT */}
+              <motion.div
+                style={{ flex: 1, direction: 'ltr', textAlign: 'left', padding: '0 32px 0 0' }}
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.9 }}
+              >
+                <div style={{ fontFamily: fonts.englishDisplay, fontSize: '32px', fontWeight: 300, color: '#FFFFFF', lineHeight: 1.3, letterSpacing: '-0.5px', marginBottom: sleekBodyEn ? '14px' : 0 }}>
+                  {data.primaryIsHe ? data.secondary : data.primary}
+                </div>
+                {sleekBodyEn && (
+                  <div style={{ fontFamily: fonts.englishBody, fontSize: '19px', fontWeight: 300, color: 'rgba(255,255,255,0.8)', lineHeight: 1.5 }}>
+                    {sleekBodyEn}
+                  </div>
+                )}
+              </motion.div>
 
-            {/* Fix 1: secondary opacity raised from 0.4 → 0.75 so both titles are readable */}
-            {data.secondary && (
-              <div style={{ marginTop: '12px', width: '100%' }}>
-                <TypewriterText
-                  text={data.secondary}
-                  delay={secondaryDelay}
-                  speed={40}
-                  fontStyle={{
-                    fontFamily: data.primaryIsHe ? fonts.englishDisplay : fonts.hebrewDisplay,
-                    fontSize: '22px', fontWeight: 200,
-                    color: 'rgba(255,255,255,0.75)', textAlign: 'center',
+              {/* Center divider */}
+              <div style={{ width: '1px', height: '120px', background: 'rgba(212,168,75,0.4)', flexShrink: 0 }} />
+
+              {/* Hebrew column — RIGHT */}
+              <motion.div
+                style={{ flex: 1, direction: 'rtl', textAlign: 'right', padding: '0 0 0 32px' }}
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.9, delay: 0.3 }}
+              >
+                <div style={{ fontFamily: fonts.hebrewDisplay, fontSize: '36px', fontWeight: 300, color: '#FFFFFF', lineHeight: 1.3, marginBottom: sleekBodyHe ? '14px' : 0 }}>
+                  {data.primaryIsHe ? data.primary : data.secondary}
+                </div>
+                {sleekBodyHe && (
+                  <div style={{ fontFamily: fonts.hebrewPrimary, fontSize: '22px', fontWeight: 300, color: 'rgba(255,255,255,0.8)', lineHeight: 1.5 }}>
+                    {sleekBodyHe}
+                  </div>
+                )}
+              </motion.div>
+            </div>
+          ) : (
+            /* Single-language layout */
+            <div style={{ position: 'relative', zIndex: 2, textAlign: 'center', width: '70%', maxWidth: '700px' }}>
+              {data.primary && (
+                <div style={{ marginBottom: '20px', width: '100%' }}>
+                  <TypewriterText
+                    text={data.primary}
+                    delay={500}
+                    speed={60}
+                    fontStyle={{
+                      fontFamily: data.primaryIsHe ? fonts.hebrewDisplay : fonts.englishDisplay,
+                      fontSize: '44px', fontWeight: 200,
+                      color: '#FFFFFF', textAlign: 'center', lineHeight: 1.3,
+                      letterSpacing: '-1px',
+                      direction: data.primaryIsHe ? 'rtl' : 'ltr',
+                    }}
+                  />
+                </div>
+              )}
+
+              {sleekTarget && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 3, duration: 0.8 }}
+                  style={{
+                    fontFamily: data.primaryIsHe ? fonts.englishBody : fonts.hebrewDisplay,
+                    fontSize: '18px', fontWeight: 300,
+                    color: 'rgba(255,255,255,0.65)', marginTop: '32px',
+                    lineHeight: 1.6, textAlign: 'center', width: '100%',
                     direction: data.primaryIsHe ? 'ltr' : 'rtl',
-                    lineHeight: 1.5, letterSpacing: '2px',
                   }}
-                />
-              </div>
-            )}
+                >{sleekTarget}</motion.div>
+              )}
+            </div>
+          )}
 
-            {sleekTarget && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 3, duration: 0.8 }}
-                style={{
-                  fontFamily: data.primaryIsHe ? fonts.englishBody : fonts.hebrewDisplay,
-                  fontSize: '18px', fontWeight: 300,
-                  color: 'rgba(255,255,255,0.65)', marginTop: '32px',
-                  lineHeight: 1.6, textAlign: 'center', width: '100%',
-                  direction: data.primaryIsHe ? 'ltr' : 'rtl',
-                }}
-              >{sleekTarget}</motion.div>
-            )}
-
-            {/* Fix 2: subtitle moved below body content */}
-            {data.subtitle && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 3.5, duration: 0.8 }}
-                style={{
-                  fontFamily: fonts.englishDisplay, fontSize: '18px', fontWeight: 200,
-                  color: 'rgba(255,255,255,0.5)', marginTop: '20px',
-                  letterSpacing: '1px', fontStyle: 'italic', textAlign: 'center',
-                }}
-              >{data.subtitle}</motion.div>
-            )}
-          </div>
+          {data.subtitle && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: isBilingual ? 1.2 : 3.5, duration: 0.8 }}
+              style={{
+                marginTop: '20px', fontFamily: fonts.englishBody, fontSize: '16px', fontStyle: 'italic',
+                color: 'rgba(255,255,255,0.5)', textAlign: 'center', zIndex: 1, position: 'relative',
+              }}
+            >{data.subtitle}</motion.div>
+          )}
 
           {/* Bottom line */}
           <motion.div

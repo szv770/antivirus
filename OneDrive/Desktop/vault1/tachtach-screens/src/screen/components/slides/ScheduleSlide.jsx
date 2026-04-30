@@ -86,7 +86,7 @@ function buildCategoryMap(categories) {
 
 // ── Entry Row ─────────────────────────────────────────────────────────────
 
-function EntryRow({ entry, state, isNext, categoryData, tokens, lang, compact }) {
+function EntryRow({ entry, state, isNext, categoryData, tokens, lang, compact, scale = 1.0 }) {
   const isPast = state === 'past';
   const isCurrent = state === 'current';
   const isHighlighted = isNext || isCurrent;
@@ -101,21 +101,24 @@ function EntryRow({ entry, state, isNext, categoryData, tokens, lang, compact })
   const icon = entry.icon || categoryData?.icon || null;
 
   // Sizing — compact mode uses slightly smaller text for two-column layout
-  const timeSize = compact ? (isHighlighted ? '22px' : '19px') : (isHighlighted ? '28px' : '24px');
-  const nameSize = compact ? (isHighlighted ? '20px' : '18px') : (isHighlighted ? '26px' : '23px');
-  const subSize = compact ? '12px' : '14px';
-  const iconSize = compact ? (isHighlighted ? 18 : 16) : (isHighlighted ? 22 : 20);
-  const timeColWidth = compact ? '100px' : '130px';
-  const vPad = compact
-    ? (isHighlighted ? '10px' : '8px')
-    : (isHighlighted ? '14px' : '11px');
+  // scale multiplier applied for shrink-to-fit full-day mode
+  const timeSize = compact ? (isHighlighted ? `${Math.round(22 * scale)}px` : `${Math.round(19 * scale)}px`) : (isHighlighted ? `${Math.round(28 * scale)}px` : `${Math.round(24 * scale)}px`);
+  const nameSize = compact ? (isHighlighted ? `${Math.round(20 * scale)}px` : `${Math.round(18 * scale)}px`) : (isHighlighted ? `${Math.round(26 * scale)}px` : `${Math.round(23 * scale)}px`);
+  const subSize = compact ? `${Math.round(12 * scale)}px` : `${Math.round(14 * scale)}px`;
+  const iconSize = compact ? (isHighlighted ? Math.round(18 * scale) : Math.round(16 * scale)) : (isHighlighted ? Math.round(22 * scale) : Math.round(20 * scale));
+  const timeColWidth = compact ? `${Math.round(100 * scale)}px` : `${Math.round(130 * scale)}px`;
+  const vPadN = compact
+    ? (isHighlighted ? Math.round(10 * scale) : Math.round(8 * scale))
+    : (isHighlighted ? Math.round(14 * scale) : Math.round(11 * scale));
+  const hPadR = compact ? Math.round(14 * scale) : Math.round(24 * scale);
+  const hPadL = compact ? Math.round(11 * scale) : Math.round(21 * scale);
 
   return (
     <div
       style={{
         display: 'flex',
         alignItems: 'center',
-        padding: `${vPad} ${compact ? '14px' : '24px'} ${vPad} ${compact ? '11px' : '21px'}`,
+        padding: `${vPadN}px ${hPadR}px ${vPadN}px ${hPadL}px`,
         borderRadius: isHighlighted ? '6px' : '0',
         position: 'relative',
         opacity: isPast ? 0.55 : 1,
@@ -135,7 +138,7 @@ function EntryRow({ entry, state, isNext, categoryData, tokens, lang, compact })
         width: timeColWidth,
         flexShrink: 0,
         textAlign: 'right',
-        paddingRight: compact ? '12px' : '20px',
+        paddingRight: compact ? `${Math.round(12 * scale)}px` : `${Math.round(20 * scale)}px`,
       }}>
         <div style={{
           fontFamily: fonts.englishDisplay,
@@ -153,7 +156,7 @@ function EntryRow({ entry, state, isNext, categoryData, tokens, lang, compact })
         {entry.endTime && (
           <div style={{
             fontFamily: fonts.englishDisplay,
-            fontSize: compact ? '11px' : '13px',
+            fontSize: compact ? `${Math.round(11 * scale)}px` : `${Math.round(13 * scale)}px`,
             fontWeight: 300,
             color: isHighlighted ? `${tokens.gold}88` : tokens.muted,
             direction: 'ltr',
@@ -169,12 +172,12 @@ function EntryRow({ entry, state, isNext, categoryData, tokens, lang, compact })
       {/* Icon column */}
       {icon && (
         <div style={{
-          width: compact ? '24px' : '30px',
+          width: compact ? `${Math.round(24 * scale)}px` : `${Math.round(30 * scale)}px`,
           flexShrink: 0,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          marginRight: compact ? '6px' : '10px',
+          marginRight: compact ? `${Math.round(6 * scale)}px` : `${Math.round(10 * scale)}px`,
           opacity: isPast ? 0.55 : 0.9,
           transition: 'opacity 0.5s ease',
         }}>
@@ -290,72 +293,47 @@ function FullDayMode({ entries, now, nextIdx, categoryMap, tokens, lang }) {
   const containerRef = useRef(null);
   const [containerHeight, setContainerHeight] = useState(0);
 
-  // Measure container height via ResizeObserver
   useEffect(() => {
     if (!containerRef.current) return;
-    const ro = new ResizeObserver(entries => {
-      const h = entries[0]?.contentRect?.height ?? 0;
+    const ro = new ResizeObserver(obs => {
+      const h = obs[0]?.contentRect?.height ?? 0;
       if (h > 0) setContainerHeight(h);
     });
     ro.observe(containerRef.current);
     return () => ro.disconnect();
   }, []);
 
-  // Compute the visible window of entries centered on nextIdx
-  const ROW_HEIGHT = 52; // px — approximate height of one EntryRow including gap
-  const visibleCount = containerHeight > 0 ? Math.max(1, Math.floor((containerHeight - 8) / ROW_HEIGHT)) : entries.length;
-  const windowStart = Math.max(0, nextIdx - Math.floor(visibleCount * 0.28));
-  const adjustedStart = Math.max(0, Math.min(windowStart, entries.length - visibleCount));
-  const adjustedEnd = Math.min(entries.length, adjustedStart + visibleCount);
-  const displayEntries = entries.slice(adjustedStart, adjustedEnd);
-
-  const hasBefore = adjustedStart > 0;
-  const hasAfter = adjustedEnd < entries.length;
+  const NATURAL_ROW_HEIGHT = 54;
+  const MIN_SCALE = 0.45;
+  const scale = containerHeight > 0
+    ? Math.max(MIN_SCALE, Math.min(1.0, containerHeight / (entries.length * NATURAL_ROW_HEIGHT + 8)))
+    : 1.0;
+  const gap = Math.round(3 * scale);
 
   return (
     <div
       ref={containerRef}
-      style={{
-        flex: 1,
-        overflow: 'hidden',
-        padding: '4px 0',
-        position: 'relative',
-      }}
+      style={{ flex: 1, overflow: 'hidden', padding: '4px 0' }}
     >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-        {displayEntries.map((entry, i) => {
-          const entryIdx = adjustedStart + i;
+      <div style={{ display: 'flex', flexDirection: 'column', gap: `${gap}px` }}>
+        {entries.map((entry, i) => {
           const state = getEntryState(entry, now);
-          const isNext = entryIdx === nextIdx;
+          const isNext = i === nextIdx;
           const catData = categoryMap[entry.category] || null;
           return (
             <EntryRow
-              key={entry.id || entryIdx}
+              key={entry.id || i}
               entry={entry}
               state={isNext ? 'next' : state}
               isNext={isNext}
               categoryData={catData}
               tokens={tokens}
               lang={lang}
+              scale={scale}
             />
           );
         })}
       </div>
-      {/* Fade indicators for hidden entries above/below */}
-      {hasBefore && (
-        <div style={{
-          position: 'absolute', top: 0, left: 0, right: 0, height: '32px',
-          background: `linear-gradient(to bottom, ${tokens.surface || 'rgba(0,0,0,0.7)'}, transparent)`,
-          pointerEvents: 'none',
-        }} />
-      )}
-      {hasAfter && (
-        <div style={{
-          position: 'absolute', bottom: 0, left: 0, right: 0, height: '32px',
-          background: `linear-gradient(to top, ${tokens.surface || 'rgba(0,0,0,0.7)'}, transparent)`,
-          pointerEvents: 'none',
-        }} />
-      )}
     </div>
   );
 }
