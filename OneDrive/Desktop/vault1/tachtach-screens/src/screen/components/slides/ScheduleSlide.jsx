@@ -305,7 +305,6 @@ function FullDayMode({ entries, now, nextIdx, categoryMap, tokens, lang }) {
   const ROW_HEIGHT = 52; // px — approximate height of one EntryRow including gap
   const visibleCount = containerHeight > 0 ? Math.max(1, Math.floor((containerHeight - 8) / ROW_HEIGHT)) : entries.length;
   const windowStart = Math.max(0, nextIdx - Math.floor(visibleCount * 0.28));
-  const windowEnd = Math.min(entries.length, windowStart + visibleCount);
   const adjustedStart = Math.max(0, Math.min(windowStart, entries.length - visibleCount));
   const adjustedEnd = Math.min(entries.length, adjustedStart + visibleCount);
   const displayEntries = entries.slice(adjustedStart, adjustedEnd);
