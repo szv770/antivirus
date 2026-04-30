@@ -222,6 +222,8 @@ export function parseDailyStudyRSS(xml) {
     return item ? (typeof item.description === 'string' ? item.description : String(item.description || '')) : '';
   };
 
+  let seferHamitzvot = null;
+
   // Scan all items for Rambam entries
   for (const item of items) {
     const titleText = (typeof item.title === 'string' ? item.title : '').trim();
@@ -233,6 +235,12 @@ export function parseDailyStudyRSS(xml) {
       } else if (titleText.includes('3 Chapter')) {
         rambam3 = { displayEn: parsed.displayText, chaptersArabic: parsed.chaptersArabic };
       }
+    }
+    const titleLower = titleText.toLowerCase();
+    if (titleLower.includes('daily mitzvah') || titleLower.includes('sefer')) {
+      const rawDesc = (typeof item.description === 'string' ? item.description : String(item.description || ''));
+      const parsed = parseRambamDescription(rawDesc);
+      seferHamitzvot = { displayEn: parsed.displayText };
     }
   }
 
@@ -272,7 +280,7 @@ export function parseDailyStudyRSS(xml) {
     }
   );
 
-  return { chumash, tehillim, tanya, rambam1, rambam3 };
+  return { chumash, tehillim, tanya, rambam1, rambam3, seferHamitzvot };
 }
 
 /**
@@ -371,6 +379,7 @@ export function parseDailyStudyHebrewRSS(xml) {
 
   let rambam1He = null;
   let rambam3He = null;
+  let seferHamitzvotHe = null;
 
   // Scan all items for Hebrew Rambam entries
   for (const item of items) {
@@ -382,6 +391,13 @@ export function parseDailyStudyHebrewRSS(xml) {
       if (titleText.includes('1 Chapter')) rambam1He = rawDesc;
       else if (titleText.includes('3 Chapter')) rambam3He = rawDesc;
     }
+    const titleLower = titleText.toLowerCase();
+    if (titleLower.includes('daily mitzvah') || titleLower.includes('sefer')) {
+      let rawDesc = (typeof item.description === 'string' ? item.description : String(item.description || ''));
+      rawDesc = rawDesc.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      rawDesc = rawDesc.replace(/^today's lesson:\s*/i, '').trim();
+      seferHamitzvotHe = rawDesc;
+    }
   }
 
   return {
@@ -390,6 +406,7 @@ export function parseDailyStudyHebrewRSS(xml) {
     tanyaHe: clean(findItem('Daily Tanya')),
     rambam1He,
     rambam3He,
+    seferHamitzvotHe,
   };
 }
 

@@ -110,6 +110,14 @@ export async function fetchAll(config) {
       ? { displayEn: r3?.displayEn || '', displayHe: r3He || '', chapters: r3Chapters, chaptersArabic: r3?.chaptersArabic || [], fetchedAt: now }
       : existing.rambam3 || { displayEn: '', displayHe: '', chapters: [], chaptersArabic: [], fetchedAt: null },
 
+    seferHamitzvot: (dailyStudyRSS?.seferHamitzvot || dailyStudyHebrewRSS?.seferHamitzvotHe)
+      ? {
+          displayEn: dailyStudyRSS?.seferHamitzvot?.displayEn || '',
+          displayHe: dailyStudyHebrewRSS?.seferHamitzvotHe || '',
+          fetchedAt: now,
+        }
+      : existing.seferHamitzvot || { displayEn: '', displayHe: '', fetchedAt: null },
+
     tanyaYomi: dailyStudy?.tanyaYomi
       ? { ref: dailyStudy.tanyaYomi.ref, heRef: dailyStudy.tanyaYomi.heRef, description: dailyStudy.tanyaYomi.description, fetchedAt: now }
       : existing.tanyaYomi || { ref: "", heRef: "", description: "", fetchedAt: null },

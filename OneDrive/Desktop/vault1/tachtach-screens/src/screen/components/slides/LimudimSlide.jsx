@@ -476,6 +476,7 @@ export default function LimudimSlide({ cache, tokens, settings, portrait = false
   const limudim = cache?.limudim || {};
   const rambam1 = cache?.rambam1;
   const rambam3 = cache?.rambam3;
+  const seferHamitzvot = cache?.seferHamitzvot;
   const tanyaYomi = cache?.tanyaYomi;
   const lang = settings?.limudimLang || 'both';
   const compact = portrait && portraitLayout !== 'scroll';
@@ -486,7 +487,8 @@ export default function LimudimSlide({ cache, tokens, settings, portrait = false
   const isStale = cache?.fetchedDate && cache.fetchedDate !== today;
 
   const hasChitas = limudim.chumash || limudim.chumashHe || limudim.tehillim || limudim.tehillimHe || limudim.tanya || limudim.tanyaHe;
-  const hasRambam = rambam1 || rambam3;
+  const hasSefer = Boolean(seferHamitzvot?.displayEn || seferHamitzvot?.displayHe);
+  const hasRambam = rambam1 || rambam3 || hasSefer;
   const hasTanyaYomi = Boolean(tanyaYomi?.description || tanyaYomi?.heRef);
 
   return (
@@ -511,6 +513,20 @@ export default function LimudimSlide({ cache, tokens, settings, portrait = false
         <>
           <RambamRow labelHe="רמב״ם פרק אחד" labelEn="Rambam 1 Chapter" data={rambam1} tokens={tokens} lang={lang} compact={compact} heScale={heScale} headScale={headScale} index={3} />
           <RambamRow labelHe="רמב״ם ג׳ פרקים" labelEn="Rambam 3 Chapters" data={rambam3} tokens={tokens} lang={lang} compact={compact} heScale={heScale} headScale={headScale} index={4} />
+          {hasSefer && (
+            <StudyRow
+              labelHe="ספר המצות"
+              labelEn="Sefer HaMitzvot"
+              value={seferHamitzvot.displayEn}
+              valueHe={seferHamitzvot.displayHe}
+              tokens={tokens}
+              lang={lang}
+              compact={compact}
+              heScale={heScale}
+              headScale={headScale}
+              index={5}
+            />
+          )}
         </>
       )}
 
