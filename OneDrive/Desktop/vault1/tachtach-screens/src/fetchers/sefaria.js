@@ -5,8 +5,8 @@ const UA = "Mozilla/5.0 (compatible; TachTach-Screens/1.0)";
 
 /**
  * Fetch daily study calendar from Sefaria.
- * Extracts Daily Rambam (1ch), Daily Rambam (3ch), and Tanya Yomi.
- * @returns {Promise<{rambam1: object, rambam3: object, tanyaYomi: object}|null>}
+ * Extracts Daily Rambam (1ch), Daily Rambam (3ch), Tanya Yomi, and Parsha.
+ * @returns {Promise<{rambam1: object, rambam3: object, tanyaYomi: object, parsha: object|null}|null>}
  */
 export async function fetchDailyStudy() {
   try {
@@ -21,6 +21,7 @@ export async function fetchDailyStudy() {
     const r1 = find("Daily Rambam");
     const r3 = find("Daily Rambam (3 Chapters)");
     const ty = find("Tanya Yomi");
+    const parshaItem = find("Parashat Hashavua");
 
     const extract = (item) => {
       if (!item) return null;
@@ -32,15 +33,47 @@ export async function fetchDailyStudy() {
       };
     };
 
+    // Extract parsha from Sefaria
+    let parsha = null;
+    if (parshaItem) {
+      parsha = {
+        name: parshaItem.displayValue?.en || "",
+        hebrew: parshaItem.displayValue?.he || "",
+        date: parshaItem.date || "",
+      };
+    }
+
     return {
       rambam1: extract(r1),
       rambam3: extract(r3),
       tanyaYomi: extract(ty),
+      parsha,
     };
   } catch (err) {
     console.error("[sefaria] fetchDailyStudy failed:", err.message);
     return null;
   }
+}
+
+/**
+ * Parse all chapter numbers from a Sefaria Mishneh Torah ref string.
+ * Handles single-tractate ("Mishneh Torah, Sotah 4") and
+ * multi-tractate ("Mishneh Torah, Sotah 4, Forbidden Intercourse 1-2") refs.
+ * Returns an array of chapter numbers in reading order.
+ */
+function parseChaptersFromRef(ref) {
+  const body = ref.replace(/^Mishneh Torah,\s*/i, '');
+  const segments = body.split(/,\s*/);
+  const chapNums = [];
+  for (const seg of segments) {
+    const match = seg.match(/(\d+)(?:[–\-](\d+))?$/);
+    if (match) {
+      const from = parseInt(match[1]);
+      const to = match[2] ? parseInt(match[2]) : from;
+      for (let i = from; i <= to; i++) chapNums.push(i);
+    }
+  }
+  return chapNums;
 }
 
 /**
@@ -61,21 +94,10 @@ export async function fetchRambamDetails(ref) {
     const hilchos = data.book || "";
     const heRef = data.heRef || "";
 
-    const sections = data.sections || [];
-    const toSections = data.toSections || [];
-    const from = sections[0];
-    const to = toSections[0];
+    const chaptersArabic = parseChaptersFromRef(ref);
+    const chapters = chaptersArabic.map(hNum);
 
-    const chapters = [];
-    if (from && to) {
-      for (let i = from; i <= to; i++) {
-        chapters.push(hNum(i));
-      }
-    } else if (from) {
-      chapters.push(hNum(from));
-    }
-
-    return { sefer: seferName, seferHe, hilchos, heRef, chapters };
+    return { sefer: seferName, seferHe, hilchos, heRef, chapters, chaptersArabic };
   } catch (err) {
     console.error("[sefaria] fetchRambamDetails failed:", err.message);
     return null;
