@@ -1,6 +1,5 @@
 import { fetchZmanim, fetchHayomYom, fetchDailyStudyRSS, fetchDailyStudyHebrewRSS, fetchDailyQuote, fetchParshaTidbits, fetchTanyaExcerpt } from "./chabad.js";
 import { fetchHebrewDate, fetchParsha, fetchOmer } from "./hebcal.js";
-import { fetchDailyStudy } from "./sefaria.js";
 import { hNum } from "../shared/constants.js";
 import { fetchTorahCalc } from "./torahcalc.js";
 import { readJSON, writeJSON } from "../server/storage.js";
@@ -29,7 +28,6 @@ export async function fetchAll(config) {
     hebrewDateResult,
     parshaResult,
     omerResult,
-    dailyStudyResult,
     torahCalcResult,
     dailyQuoteResult,
     parshaTidbitsResult,
@@ -42,7 +40,6 @@ export async function fetchAll(config) {
     fetchHebrewDate(),
     fetchParsha(zip),
     fetchOmer(),
-    fetchDailyStudy(),
     fetchTorahCalc(),
     fetchDailyQuote(),
     fetchParshaTidbits(),
@@ -58,14 +55,19 @@ export async function fetchAll(config) {
   const hebrewDate = val(hebrewDateResult);
   const hebcalParsha = val(parshaResult);
   const omer = val(omerResult);
-  const dailyStudy = val(dailyStudyResult);
   const torahCalc = val(torahCalcResult);
   const dailyQuote = val(dailyQuoteResult);
   const parshaTidbits = val(parshaTidbitsResult);
   const tanyaExcerpt = val(tanyaExcerptResult);
 
-  // Use Sefaria parsha as fallback when Hebcal parsha fails
-  const parsha = hebcalParsha || dailyStudy?.parsha || null;
+  // Extract parsha from Chabad chumash as fallback when Hebcal fails
+  const chabadParsha = (() => {
+    const c = dailyStudyRSS?.chumash;
+    if (!c) return null;
+    const m = c.match(/^Parshat\s+(.+?)\s*[·\n]/);
+    return m ? { name: m[1], hebrew: '', date: '' } : null;
+  })();
+  const parsha = hebcalParsha || chabadParsha || null;
 
   // Build Rambam from Chabad RSS data
   const r1 = dailyStudyRSS?.rambam1 || null;
@@ -118,9 +120,10 @@ export async function fetchAll(config) {
         }
       : existing.seferHamitzvot || { displayEn: '', displayHe: '', fetchedAt: null },
 
-    tanyaYomi: dailyStudy?.tanyaYomi
-      ? { ref: dailyStudy.tanyaYomi.ref, heRef: dailyStudy.tanyaYomi.heRef, description: dailyStudy.tanyaYomi.description, fetchedAt: now }
-      : existing.tanyaYomi || { ref: "", heRef: "", description: "", fetchedAt: null },
+    // Tanya Yomi sourced from Chabad.org Daily Study RSS ("Daily Tanya" item)
+    tanyaYomi: (dailyStudyRSS?.tanya || dailyStudyHebrewRSS?.tanyaHe)
+      ? { description: dailyStudyRSS?.tanya || '', heRef: dailyStudyHebrewRSS?.tanyaHe || '', ref: '', fetchedAt: now }
+      : existing.tanyaYomi || { ref: '', heRef: '', description: '', fetchedAt: null },
 
     hebrewDate: hebrewDate
       ? { hebrew: hebrewDate.hebrew, hebrewYear: hebrewDate.hebrewYear, hebrewMonth: hebrewDate.hebrewMonth, hebrewDay: hebrewDate.hebrewDay, fetchedAt: now }
