@@ -1,6 +1,7 @@
 import { fetchZmanim, fetchHayomYom, fetchDailyStudyRSS, fetchDailyStudyHebrewRSS, fetchDailyQuote, fetchParshaTidbits, fetchTanyaExcerpt } from "./chabad.js";
 import { fetchHebrewDate, fetchParsha, fetchOmer } from "./hebcal.js";
-import { fetchDailyStudy, fetchRambamDetails } from "./sefaria.js";
+import { fetchDailyStudy } from "./sefaria.js";
+import { hNum } from "../shared/constants.js";
 import { fetchTorahCalc } from "./torahcalc.js";
 import { readJSON, writeJSON } from "../server/storage.js";
 
@@ -66,18 +67,13 @@ export async function fetchAll(config) {
   // Use Sefaria parsha as fallback when Hebcal parsha fails
   const parsha = hebcalParsha || dailyStudy?.parsha || null;
 
-  // Fetch Rambam details if daily study succeeded
-  let rambam1Details = null;
-  let rambam3Details = null;
-
-  if (dailyStudy) {
-    const [r1Result, r3Result] = await Promise.allSettled([
-      dailyStudy.rambam1?.ref ? fetchRambamDetails(dailyStudy.rambam1.ref) : Promise.resolve(null),
-      dailyStudy.rambam3?.ref ? fetchRambamDetails(dailyStudy.rambam3.ref) : Promise.resolve(null),
-    ]);
-    rambam1Details = val(r1Result);
-    rambam3Details = val(r3Result);
-  }
+  // Build Rambam from Chabad RSS data
+  const r1 = dailyStudyRSS?.rambam1 || null;
+  const r3 = dailyStudyRSS?.rambam3 || null;
+  const r1He = dailyStudyHebrewRSS?.rambam1He || null;
+  const r3He = dailyStudyHebrewRSS?.rambam3He || null;
+  const r1Chapters = (r1?.chaptersArabic || []).map(n => hNum(n));
+  const r3Chapters = (r3?.chaptersArabic || []).map(n => hNum(n));
 
   // Build cache, preserving existing values on failure
   const cache = {
@@ -106,25 +102,13 @@ export async function fetchAll(config) {
         }
       : existing.limudim || { chumash: "", tehillim: "", tanya: "", chumashHe: "", tehillimHe: "", tanyaHe: "", tanyaFirstWords: "", tanyaLastWords: "", fetchedAt: null },
 
-    rambam1: rambam1Details
-      ? {
-          ...rambam1Details,
-          ref: dailyStudy.rambam1.ref,
-          description: dailyStudy.rambam1?.description || '',
-          heRef: dailyStudy.rambam1?.heRef || rambam1Details.heRef,
-          fetchedAt: now,
-        }
-      : existing.rambam1 || { sefer: '', seferHe: '', hilchos: '', heRef: '', chapters: [], chaptersArabic: [], description: '', ref: '', fetchedAt: null },
+    rambam1: (r1 || r1He)
+      ? { displayEn: r1?.displayEn || '', displayHe: r1He || '', chapters: r1Chapters, chaptersArabic: r1?.chaptersArabic || [], fetchedAt: now }
+      : existing.rambam1 || { displayEn: '', displayHe: '', chapters: [], chaptersArabic: [], fetchedAt: null },
 
-    rambam3: rambam3Details
-      ? {
-          ...rambam3Details,
-          ref: dailyStudy.rambam3.ref,
-          description: dailyStudy.rambam3?.description || '',
-          heRef: dailyStudy.rambam3?.heRef || rambam3Details.heRef,
-          fetchedAt: now,
-        }
-      : existing.rambam3 || { sefer: '', seferHe: '', hilchos: '', heRef: '', chapters: [], chaptersArabic: [], description: '', ref: '', fetchedAt: null },
+    rambam3: (r3 || r3He)
+      ? { displayEn: r3?.displayEn || '', displayHe: r3He || '', chapters: r3Chapters, chaptersArabic: r3?.chaptersArabic || [], fetchedAt: now }
+      : existing.rambam3 || { displayEn: '', displayHe: '', chapters: [], chaptersArabic: [], fetchedAt: null },
 
     tanyaYomi: dailyStudy?.tanyaYomi
       ? { ref: dailyStudy.tanyaYomi.ref, heRef: dailyStudy.tanyaYomi.heRef, description: dailyStudy.tanyaYomi.description, fetchedAt: now }

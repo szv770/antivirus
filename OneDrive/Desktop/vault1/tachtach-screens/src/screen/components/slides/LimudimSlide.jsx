@@ -306,8 +306,8 @@ function RambamRow({ labelHe, labelEn, data, tokens, lang, compact = false, heSc
   const chips = data.chapters?.length > 0 ? data.chapters : [];
   const chaptersArabic = data.chaptersArabic?.length > 0 ? data.chaptersArabic : [];
 
-  const heText = stripTrailingChapterRef(stripMishnehPrefix(data.heRef || '', true));
-  const enText = stripMishnehPrefix(data.description || data.hilchos || '', false);
+  const heText = data.displayHe || stripTrailingChapterRef(stripMishnehPrefix(data.heRef || '', true));
+  const enText = data.displayEn || stripMishnehPrefix(data.description || data.hilchos || '', false);
   const mb = compact ? '10px' : '14px';
 
   const cardStyle = {
