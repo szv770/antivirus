@@ -6,3 +6,5 @@ data/uploads/
 data/*.bak
 .env
 *.log
+.worktrees/
+.superpowers/
