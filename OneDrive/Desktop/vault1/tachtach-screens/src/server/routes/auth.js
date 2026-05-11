@@ -8,6 +8,7 @@ import {
   recordFailedLogin,
   clearLockout,
 } from '../auth.js';
+import { csrfProtection } from '../middleware.js';
 
 const router = Router();
 
@@ -26,37 +27,43 @@ router.get('/login', async (req, res) => {
 // ─── POST /login ─────────────────────────────────────────────────────────────
 
 router.post('/login', async (req, res) => {
-  const ip = req.ip;
+  try {
+    const ip = req.ip;
 
-  // Check lockout
-  if (await checkLockout(ip)) {
-    return res.status(429).json({ error: 'Too many failed attempts. Please try again later.' });
+    // Check lockout
+    if (await checkLockout(ip)) {
+      return res.status(429).json({ error: 'Too many failed attempts. Please try again later.' });
+    }
+
+    const { password } = req.body || {};
+
+    if (!password || !(await verifyPassword(password))) {
+      await recordFailedLogin(ip);
+      return res.status(401).json({ error: 'Invalid credentials' });
+    }
+
+    // Success
+    await clearLockout(ip);
+    const sessionToken = await createSession();
+
+    res.cookie('tachtach_session', sessionToken, {
+      httpOnly: true,
+      sameSite: 'strict',
+      secure: process.env.NODE_ENV === 'production' || req.protocol === 'https',
+      maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
+      path: '/',
+    });
+
+    return res.status(200).json({ success: true });
+  } catch (err) {
+    console.error('[auth] POST /login error:', err.message);
+    return res.status(500).json({ error: 'Server error' });
   }
-
-  const { password } = req.body || {};
-
-  if (!password || !(await verifyPassword(password))) {
-    await recordFailedLogin(ip);
-    return res.status(401).json({ error: 'Invalid credentials' });
-  }
-
-  // Success
-  await clearLockout(ip);
-  const sessionToken = await createSession();
-
-  res.cookie('tachtach_session', sessionToken, {
-    httpOnly: true,
-    sameSite: 'strict',
-    maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
-    path: '/',
-  });
-
-  return res.status(200).json({ success: true });
 });
 
-// ─── POST /logout ────────────────────────────────────────────────────────────
+// ─── POST /logout (POST-only with CSRF check to prevent CSRF logout) ────────
 
-router.post('/logout', async (_req, res) => {
+router.post('/logout', csrfProtection, async (_req, res) => {
   await destroySession();
   res.clearCookie('tachtach_session', { path: '/' });
   return res.redirect('/login');

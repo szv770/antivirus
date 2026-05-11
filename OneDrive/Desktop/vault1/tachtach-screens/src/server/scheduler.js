@@ -1,8 +1,10 @@
 import schedule from 'node-schedule';
 import { readJSON } from './storage.js';
+import { broadcast } from './sse.js';
 
 let trackAJobs = [];
 let trackBJob = null;
+let trackCJob = null;
 
 // Will be set via initScheduler()
 let _fetchZmanimOnly = null;
@@ -113,11 +115,13 @@ export async function setupTrackA(config) {
     const job = schedule.scheduleJob(fireAt, async () => {
       try {
         if (_fetchZmanimOnly) {
-          await _fetchZmanimOnly(config);
+          const result = await _fetchZmanimOnly(config);
+          broadcast('cache-refresh', result);
 
           // After sunset, also pre-fetch tomorrow's zmanim
           if (isSunset) {
-            await _fetchZmanimOnly(config, tomorrowDateStr());
+            const result2 = await _fetchZmanimOnly(config, tomorrowDateStr());
+            broadcast('cache-refresh', result2);
           }
         }
       } catch (err) {
@@ -183,7 +187,8 @@ export function setupTrackB(config, time) {
   trackBJob = schedule.scheduleJob(rule, async () => {
     try {
       if (_fetchAll) {
-        await _fetchAll(config);
+        const result = await _fetchAll(config);
+        broadcast('cache-refresh', result);
       }
     } catch (err) {
       console.error('[scheduler] Track B error:', err.message);
@@ -191,14 +196,43 @@ export function setupTrackB(config, time) {
   });
 }
 
+// ── Track C — Rolling 30-minute full refresh ───────────────────────────────
+
+function cancelTrackC() {
+  if (trackCJob) {
+    clearInterval(trackCJob);
+    trackCJob = null;
+  }
+}
+
+/**
+ * Set up Track C: a full refresh every 30 minutes.
+ *
+ * @param {object} config — user location settings
+ */
+export function setupTrackC(config) {
+  cancelTrackC();
+  trackCJob = setInterval(async () => {
+    try {
+      if (_fetchAll) {
+        const result = await _fetchAll(config);
+        broadcast('cache-refresh', result);
+      }
+    } catch (err) {
+      console.error('[scheduler] Track C error:', err.message);
+    }
+  }, 30 * 60 * 1000);
+}
+
 // ── Public API ─────────────────────────────────────────────────────────────
 
 /**
- * Cancel all scheduled jobs (Track A + Track B).
+ * Cancel all scheduled jobs (Track A + Track B + Track C).
  */
 export function cancelAll() {
   cancelTrackA();
   cancelTrackB();
+  cancelTrackC();
 }
 
 /**

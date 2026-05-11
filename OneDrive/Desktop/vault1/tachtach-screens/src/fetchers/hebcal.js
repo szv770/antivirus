@@ -19,12 +19,19 @@ export async function fetchHebrewDate(date) {
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const data = await resp.json();
 
+    // Remove the "ב" prefix from the month name in the Hebrew date string
+    // e.g. "ו׳ בְּאִיָיר" → "ו׳ אִיָיר"
+    // The ב may carry niqqud marks (shva, dagesh, etc.) in the range U+0590–U+05CF
+    let hebrew = data.hebrew || "";
+    hebrew = hebrew.replace(/\s+ב[\u0590-\u05CF]*(?=[א-ת])/, ' ');
+
     return {
-      hebrew: data.hebrew || "",
+      hebrew,
       hebrewYear: data.hy || 0,
       hebrewMonth: data.hm || "",
       hebrewDay: data.hd || 0,
       events: data.events || [],
+      omer: typeof data.omer === 'number' ? data.omer : null,
     };
   } catch (err) {
     console.error("[hebcal] fetchHebrewDate failed:", err.message);
@@ -37,9 +44,9 @@ export async function fetchHebrewDate(date) {
  * @param {string} zip — US ZIP code
  * @returns {Promise<{name: string, hebrew: string, date: string}|null>}
  */
-export async function fetchParsha(zip) {
+export async function fetchParsha(zip, date) {
   try {
-    const now = new Date();
+    const now = date || new Date();
     const nextWeekDate = new Date(now);
     nextWeekDate.setDate(nextWeekDate.getDate() + 7);
 
@@ -47,7 +54,7 @@ export async function fetchParsha(zip) {
     const today = fmt(now);
     const nextWeek = fmt(nextWeekDate);
 
-    const url = `https://www.hebcal.com/hebcal?v=1&cfg=json&maj=on&min=off&nx=on&ss=off&mf=off&c=off&geo=zip&zip=${zip}&M=on&s=off&start=${today}&end=${nextWeek}`;
+    const url = `https://www.hebcal.com/hebcal?v=1&cfg=json&maj=on&min=off&nx=on&ss=on&mf=off&c=off&geo=zip&zip=${zip}&M=on&s=on&start=${today}&end=${nextWeek}`;
     const resp = await fetch(url, { headers: { "User-Agent": UA } });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const data = await resp.json();
@@ -77,6 +84,12 @@ export async function fetchOmer() {
     const hebDate = await fetchHebrewDate();
     if (!hebDate) return null;
 
+    // Prefer Hebcal's own omer count (included in converter API response)
+    if (typeof hebDate.omer === 'number' && hebDate.omer > 0) {
+      return { count: hebDate.omer };
+    }
+
+    // Fallback: calculate from Hebrew date
     const { hebrewMonth, hebrewDay } = hebDate;
     let count = null;
 

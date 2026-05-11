@@ -4,12 +4,19 @@ export function useSlideRotation(slides, messages) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [overrideDuration, setOverrideDuration] = useState(null);
   const timerRef = useRef(null);
   const progressRef = useRef(null);
   const startTimeRef = useRef(null);
 
-  // Filter to enabled slides only
-  const enabledSlides = slides.filter(s => s.enabled);
+  // Filter to enabled slides; hide PIRKEI_AVOS except on Shabbos
+  // Shabbos = Friday sunset through Saturday sunset (simplified: Saturday by day-of-week)
+  const dayOfWeek = new Date().getDay(); // 0=Sun, 6=Sat
+  const enabledSlides = slides.filter(s => {
+    if (!s.enabled) return false;
+    if (s.type === 'PIRKEI_AVOS' && dayOfWeek !== 6) return false;
+    return true;
+  });
 
   // Check for active takeover message (pauses everything)
   const activeTakeover = messages.find(m =>
@@ -24,7 +31,15 @@ export function useSlideRotation(slides, messages) {
   );
 
   const currentSlide = enabledSlides[currentIndex] || enabledSlides[0];
-  const duration = (currentSlide?.duration || 13) * 1000;
+  // duration 0 on video slides means "play full clip, don't auto-advance"
+  const isVideoNoTimer = currentSlide?.type === 'VIDEO_SLIDE' && currentSlide?.duration === 0;
+  // overrideDuration allows a slide (e.g. HayomYom) to request a longer duration based on content length
+  const duration = isVideoNoTimer ? 0 : ((overrideDuration ?? currentSlide?.duration ?? 13) * 1000);
+
+  // Reset override whenever the slide changes
+  useEffect(() => {
+    setOverrideDuration(null);
+  }, [currentIndex]);
 
   const advance = useCallback(() => {
     if (enabledSlides.length === 0) return;
@@ -33,9 +48,16 @@ export function useSlideRotation(slides, messages) {
     startTimeRef.current = Date.now();
   }, [enabledSlides.length]);
 
+  const goToSlide = useCallback((index) => {
+    if (index < 0 || index >= enabledSlides.length) return;
+    setCurrentIndex(index);
+    setProgress(0);
+    startTimeRef.current = Date.now();
+  }, [enabledSlides.length]);
+
   // Slide timer
   useEffect(() => {
-    if (isPaused || activeTakeover || enabledSlides.length === 0) {
+    if (isPaused || activeTakeover || enabledSlides.length === 0 || isVideoNoTimer) {
       clearInterval(timerRef.current);
       cancelAnimationFrame(progressRef.current);
       return;
@@ -59,7 +81,7 @@ export function useSlideRotation(slides, messages) {
       clearTimeout(timerRef.current);
       cancelAnimationFrame(progressRef.current);
     };
-  }, [currentIndex, isPaused, activeTakeover, duration, advance, enabledSlides.length]);
+  }, [currentIndex, isPaused, activeTakeover, duration, advance, enabledSlides.length, isVideoNoTimer]);
 
   // Reset index if it's out of bounds
   useEffect(() => {
@@ -78,5 +100,7 @@ export function useSlideRotation(slides, messages) {
     activeTakeover,
     activeBoards,
     advance,
+    goToSlide,
+    setOverrideDuration,
   };
 }

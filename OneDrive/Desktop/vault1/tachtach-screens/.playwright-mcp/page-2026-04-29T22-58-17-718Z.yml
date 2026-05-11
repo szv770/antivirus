@@ -1,0 +1,503 @@
+- generic [active] [ref=e1]:
+  - text:   
+  - generic [ref=e3]:
+    - generic [ref=e5]:
+      - generic [ref=e6]: ב"ה
+      - generic [ref=e7]:
+        - generic:
+          - link "Login" [ref=e10] [cursor=pointer]:
+            - /url: /tools/login/default.asp?aid=8100&page=-%2fdailystudy%2fhayomyom.asp%3ftdate%3d4%2f29%2f2026
+            - text: Login
+          - link "Ask the Rabbi" [ref=e12] [cursor=pointer]:
+            - /url: /asktherabbi/default_cdo/jewish/Ask-the-Rabbi.htm
+            - text: Ask the Rabbi
+          - generic [ref=e14] [cursor=pointer]: Find a Center
+          - generic [ref=e16] [cursor=pointer]: Tools
+          - link "Donate" [ref=e18] [cursor=pointer]:
+            - /url: /tools/donate/donate.asp?AID=161548&sc=t8100
+            - text: Donate
+          - generic [ref=e20] [cursor=pointer]: English
+      - generic [ref=e21]:
+        - link " " [ref=e22] [cursor=pointer]:
+          - /url: /
+          - generic [ref=e23]: 
+          - generic [ref=e24]: 
+        - generic [ref=e26] [cursor=pointer]: 
+        - generic [ref=e27]:
+          - link " Today is Wed. Apr. 29, 2026 | Iyar 12, 5786" [ref=e28] [cursor=pointer]:
+            - /url: /calendar/view/day.htm
+            - generic [ref=e29]: 
+            - generic [ref=e30]: Today is
+            - generic [ref=e31]: Wed. Apr. 29, 2026 | Iyar 12, 5786
+          - text: 
+    - text: 
+    - generic [ref=e33]:
+      - link:
+        - /url: /
+      - table [ref=e34]:
+        - rowgroup [ref=e35]:
+          - row "Jewish Practice Learning & Values Community & Family Inspiration & Entertainment" [ref=e36]:
+            - cell "Jewish Practice" [ref=e37]:
+              - generic [ref=e40] [cursor=pointer]: Jewish Practice
+            - cell [ref=e41]:
+              - img [ref=e42]
+            - cell "Learning & Values" [ref=e43]:
+              - generic [ref=e46] [cursor=pointer]: Learning & Values
+            - cell [ref=e47]:
+              - img [ref=e48]
+            - cell "Community & Family" [ref=e49]:
+              - generic [ref=e52] [cursor=pointer]: Community & Family
+            - cell [ref=e53]:
+              - img [ref=e54]
+            - cell "Inspiration & Entertainment" [ref=e55]:
+              - generic [ref=e58] [cursor=pointer]: Inspiration & Entertainment
+      - table [ref=e59]:
+        - rowgroup [ref=e60]:
+          - row "" [ref=e61]:
+            - cell "" [ref=e62]:
+              - generic [ref=e64]:
+                - button "" [ref=e66] [cursor=pointer]
+                - textbox "Search" [ref=e68]
+  - generic [ref=e72]:
+    - generic [ref=e73]:
+      - banner [ref=e75]:
+        - generic [ref=e76]:
+          - text: 
+          - link "Daily Study" [ref=e77] [cursor=pointer]:
+            - /url: /dailystudy/default_cdo/jewish/Daily-Study.htm
+        - 'heading "Daily Study: Hayom Yom" [level=1] [ref=e78]'
+        - generic [ref=e80]:
+          - link [ref=e81] [cursor=pointer]:
+            - /url: /5785263
+            - img [ref=e85]
+          - generic [ref=e138]:
+            - text: Published by
+            - link "Kehot Publication Society" [ref=e139] [cursor=pointer]:
+              - /url: /63254
+      - generic [ref=e140]:
+        - generic [ref=e141]:
+          - generic [ref=e143]:
+            - generic [ref=e144]: Wednesday, 12 Iyar 5786 / April 29, 2026
+            - generic [ref=e145]:
+              - generic [ref=e146]:
+                - button "Today" [disabled]
+              - link "" [ref=e148] [cursor=pointer]:
+                - /url: /dailystudy/hayomyom.asp?tdate=4/28/2026
+                - generic [ref=e149]: 
+              - link "" [ref=e151] [cursor=pointer]:
+                - /url: /dailystudy/hayomyom.asp?tdate=4/30/2026
+                - generic [ref=e152]: 
+              - button "" [ref=e154] [cursor=pointer]:
+                - generic [ref=e155]: 
+          - generic [ref=e157]:
+            - generic [ref=e158]:
+              - generic [ref=e159]: Classes on Hayom Yom
+              - list [ref=e160]:
+                - listitem [ref=e161]:
+                  - link "Manis Friedman" [ref=e162] [cursor=pointer]:
+                    - /url: /article.asp?aid=4221169
+                  - text: (02:12)
+                  - generic [ref=e163]:
+                    - link "Listen" [ref=e164] [cursor=pointer]:
+                      - /url: /article.asp?aid=4221169
+                    - link "Download" [ref=e165] [cursor=pointer]:
+                      - /url: /multimedia/filedownload_cdo/aid/4221169
+                    - generic [ref=e166]:
+                      - link "Podcast" [ref=e167] [cursor=pointer]:
+                        - /url: javascript:;
+                        - generic [ref=e168]: 
+                        - text: Podcast
+                      - text: 
+                - listitem [ref=e169]:
+                  - link "Moshe Steiner" [ref=e170] [cursor=pointer]:
+                    - /url: /article.asp?aid=1833005
+                  - text: (0:59)
+                  - generic [ref=e171]:
+                    - link "Watch" [ref=e172] [cursor=pointer]:
+                      - /url: /article.asp?aid=1833005
+                    - link "Listen" [ref=e173] [cursor=pointer]:
+                      - /url: /article.asp?aid=3618428
+                    - link "Download" [ref=e174] [cursor=pointer]:
+                      - /url: /multimedia/filedownload_cdo/aid/3618428
+                    - generic [ref=e175]:
+                      - link "Podcast" [ref=e176] [cursor=pointer]:
+                        - /url: javascript:;
+                        - generic [ref=e177]: 
+                        - text: Podcast
+                      - text: 
+                - listitem [ref=e178]:
+                  - link "Yosef Katzman" [ref=e179] [cursor=pointer]:
+                    - /url: /article.asp?aid=6401002
+                  - text: (4:49)
+                  - generic [ref=e180]:
+                    - link "Listen" [ref=e181] [cursor=pointer]:
+                      - /url: /article.asp?aid=6401002
+                    - link "Download" [ref=e182] [cursor=pointer]:
+                      - /url: /multimedia/filedownload_cdo/aid/6401002
+                    - generic [ref=e183]:
+                      - link "Podcast" [ref=e184] [cursor=pointer]:
+                        - /url: javascript:;
+                        - generic [ref=e185]: 
+                        - text: Podcast
+                      - text: 
+            - generic [ref=e186]:
+              - generic [ref=e187]:
+                - generic [ref=e189]:
+                  - table [ref=e191]:
+                    - rowgroup [ref=e192]:
+                      - row "Monday Iyar 12, 27th day of the omer 5703" [ref=e193]:
+                        - cell "Monday" [ref=e194]
+                        - cell "Iyar 12, 27th day of the omer" [ref=e195]
+                        - cell "5703" [ref=e196]
+                      - 'row "Torah lessons: Chumash: B''har, Sheini with Rashi." [ref=e197]':
+                        - cell "Torah lessons:" [ref=e198]
+                        - 'cell "Chumash: B''har, Sheini with Rashi." [ref=e199]'
+                      - 'row "Tehillim: 66-68." [ref=e200]':
+                        - 'cell "Tehillim: 66-68." [ref=e201]'
+                      - 'row "Tanya: Now as for (p. 251)...accounted as nothing. (p. 251)." [ref=e202]':
+                        - 'cell "Tanya: Now as for (p. 251)...accounted as nothing. (p. 251)." [ref=e203]'
+                  - paragraph [ref=e204]: "The following are the correct readings in the siddur:"
+                  - paragraph [ref=e205]: Menu ma'amar with a kamatz vowel. K'yom...ne'emar, with a patach. ("to our supplication...and there it is said:" Page 62).
+                  - paragraph [ref=e206]: Zachur (ki afar anachnu) with a m'lupam vowel. ("He is mindful that we are but dust...". Page 68).
+                  - paragraph [ref=e207]: Un'tal'tani with the vowels patach, sh'va, patach. ("And a wind lifted me..."; Page 72).
+                  - paragraph [ref=e208]: Ve'ahavatecha lo tassur, not al tassir. ("May Your love never depart..."; Page 107).
+                - paragraph
+                - generic [ref=e209]:
+                  - text: Compiled and arranged by the
+                  - link "Lubavitcher Rebbe, Rabbi Menachem Mendel Schneerson" [ref=e210] [cursor=pointer]:
+                    - /url: /rebbe
+                  - text: ", of righteous memory, in 5703 (1943) from the talks and letters of the sixth Chabad Rebbe,"
+                  - link "Rabbi Yosef Yitzchak Schneersohn" [ref=e211] [cursor=pointer]:
+                    - /url: /article.asp?aid=110174
+                  - text: ", of righteous memory."
+                - paragraph
+              - generic [ref=e212]:
+                - generic [ref=e215]:
+                  - table [ref=e217]:
+                    - rowgroup [ref=e218]:
+                      - row "יום שני יב אייר, כז לעומר (תש\"ג)" [ref=e219]:
+                        - cell "יום שני" [ref=e220]
+                        - cell "יב אייר, כז לעומר" [ref=e221]
+                        - cell "(תש\"ג)" [ref=e222]
+                      - 'row "שיעורים: חומש: בהר, שני עם פירש\"י." [ref=e223]':
+                        - cell "שיעורים:" [ref=e224]
+                        - 'cell "חומש: בהר, שני עם פירש\"י." [ref=e225]'
+                      - 'row "תהילים: סו-סח." [ref=e226]':
+                        - 'cell "תהילים: סו-סח." [ref=e227]'
+                      - 'row "תניא: והנה פרטיות.. ''134'' חשיבי." [ref=e228]':
+                        - 'cell "תניא: והנה פרטיות.. ''134'' חשיבי." [ref=e229]'
+                  - paragraph [ref=e230]:
+                    - text: "אומרים בתפלה: מנו מאמר - מ\"ם שלישית קמוצה. כיום כו' נאמר - מם פתוחה."
+                    - text: זכור - במלאופם - כי עפר אנחנו.
+                    - text: ונטלתני - טי"ת פתוחה, למד בשבא, תיו דגושה פתוחה.
+                    - text: ואהבתך לא תסור - ולא אל תסיר -.
+                - paragraph
+            - generic [ref=e232]:
+              - generic [ref=e233]: Wednesday, 12 Iyar 5786 / April 29, 2026
+              - generic [ref=e234]:
+                - generic [ref=e235]:
+                  - button "Today" [disabled]
+                - link "" [ref=e237] [cursor=pointer]:
+                  - /url: /dailystudy/hayomyom.asp?tdate=4/28/2026
+                  - generic [ref=e238]: 
+                - link "" [ref=e240] [cursor=pointer]:
+                  - /url: /dailystudy/hayomyom.asp?tdate=4/30/2026
+                  - generic [ref=e241]: 
+                - button "" [ref=e243] [cursor=pointer]:
+                  - generic [ref=e244]: 
+            - generic [ref=e246]:
+              - generic [ref=e247]:
+                - generic [ref=e248]: About the book
+                - generic [ref=e250]:
+                  - link "HaYom Yom »" [ref=e252] [cursor=pointer]:
+                    - /url: /article.asp?aid=8100
+                  - generic [ref=e253]:
+                    - link [ref=e254] [cursor=pointer]:
+                      - /url: /article.asp?aid=8100
+                    - link "Buy Book" [ref=e257] [cursor=pointer]:
+                      - /url: /article.asp?aid=110144
+                  - generic [ref=e258]: Compiled by the Rebbe, Rabbi Menachem Mendel Schneerson, of righteous memory, in 1942, upon the instructions of his father-in-law, the Previous Rebbe, Hayom Yom is an anthology of Chasidic aphorisms and customs arranged according to the days of the year. It has since become a beloved classic work and a source of daily inspiration.
+              - generic [ref=e259]:
+                - generic [ref=e260]: About the Publisher
+                - generic [ref=e261]:
+                  - link "Kehot Publication Society" [ref=e263] [cursor=pointer]:
+                    - /url: /article.asp?aid=81267
+                    - img "Kehot Publication Society" [ref=e264]
+                  - generic [ref=e265]:
+                    - link "Kehot Publication Society »" [ref=e267] [cursor=pointer]:
+                      - /url: /article.asp?aid=81267
+                    - generic [ref=e268]: Kehot Publication Society, the publishing arm of the Lubavitch movement, has brought Torah education to nearly every Jewish community in the world, and is the world's largest publisher of Jewish literature.
+                    - link "Visit Site" [ref=e270] [cursor=pointer]:
+                      - /url: /article.asp?aid=81267
+        - generic [ref=e271]:
+          - link "Daily Study" [ref=e275] [cursor=pointer]:
+            - /url: /dailystudy/default.asp?tdate=4%2f29%2f2026
+          - generic [ref=e276]:
+            - link "Chumash with Rashi" [ref=e278] [cursor=pointer]:
+              - /url: /dailystudy/torahreading.asp?tdate=4%2f29%2f2026
+            - link "Tehillim - Psalms" [ref=e280] [cursor=pointer]:
+              - /url: /dailystudy/tehillim.asp?tdate=4%2f29%2f2026
+            - link "Tanya" [ref=e282] [cursor=pointer]:
+              - /url: /dailystudy/tanya.asp?tdate=4%2f29%2f2026
+            - link "3 Chapters Rambam" [ref=e284] [cursor=pointer]:
+              - /url: /dailystudy/rambam.asp?rambamChapters=3&tdate=4/29/2026
+            - link "1 Chapter Rambam" [ref=e286] [cursor=pointer]:
+              - /url: /dailystudy/rambam.asp?tdate=4%2f29%2f2026
+            - link "Daily Mitzvah" [ref=e288] [cursor=pointer]:
+              - /url: /dailystudy/seferHamitzvos.asp?tdate=4%2f29%2f2026
+            - link "Hayom Yom" [ref=e290] [cursor=pointer]:
+              - /url: /dailystudy/hayomyom.asp?tdate=4%2f29%2f2026
+            - generic [ref=e291]:
+              - generic [ref=e293]: Additional Study Options
+              - link "Daily Wisdom" [ref=e295] [cursor=pointer]:
+                - /url: /dailystudy/dailywisdom.htm
+                - generic [ref=e296]: Daily Wisdom
+              - link "Daily Talmud" [ref=e298] [cursor=pointer]:
+                - /url: /dailystudy/talmud.htm
+                - generic [ref=e299]: Daily Talmud
+              - link "Daily Study App" [ref=e301] [cursor=pointer]:
+                - /url: /library/article_cdo/aid/2452166/jewish/Daily-Torah-Study-App.htm
+                - generic [ref=e302]: Daily Study App
+    - complementary [ref=e303]:      
+  - generic [ref=e307]:
+    - generic [ref=e309]:
+      - button "" [ref=e311]:
+        - generic [ref=e312]: 
+      - generic [ref=e314]:
+        - generic [ref=e315]: TODAY'S FEATURES
+        - generic [ref=e316]:
+          - generic [ref=e317]:
+            - link "Why Do We Repeat the Final Words of the Shema?" [ref=e318] [cursor=pointer]:
+              - /url: /7331312
+              - img "Why Do We Repeat the Final Words of the Shema?" [ref=e319]
+            - link "Why Do We Repeat the Final Words of the Shema?" [ref=e320] [cursor=pointer]:
+              - /url: /7331312
+          - generic [ref=e321]:
+            - 'link "10 Questions: Take the Rabbi Akiva Quiz" [ref=e322] [cursor=pointer]':
+              - /url: /6416832
+              - 'img "10 Questions: Take the Rabbi Akiva Quiz" [ref=e323]'
+            - link "Take the Rabbi Akiva Quiz" [ref=e324] [cursor=pointer]:
+              - /url: /6416832
+          - generic [ref=e325]:
+            - link "Rabbi Leibel Alevsky, 86, Powerhouse Innovator Who Built Chabad in Cleveland" [ref=e326] [cursor=pointer]:
+              - /url: /7337927
+              - img "Rabbi Leibel Alevsky, 86, Powerhouse Innovator Who Built Chabad in Cleveland" [ref=e327]
+            - link "Rabbi Leibel Alevsky, 86, Powerhouse Innovator Who Built Chabad in C..." [ref=e328] [cursor=pointer]:
+              - /url: /7337927
+          - generic [ref=e329]:
+            - link "10 Facts About Pesach Sheni Every Jew Needs to Know" [ref=e330] [cursor=pointer]:
+              - /url: /4372315
+              - img "10 Facts About Pesach Sheni Every Jew Needs to Know" [ref=e331]
+            - link "10 Facts About Pesach Sheni Every Jew Needs to Know" [ref=e332] [cursor=pointer]:
+              - /url: /4372315
+          - generic [ref=e333]:
+            - link "What Does Moriah Mean?" [ref=e334] [cursor=pointer]:
+              - /url: /7331278
+              - img "What Does Moriah Mean?" [ref=e335]
+            - link "What Does Moriah Mean?" [ref=e336] [cursor=pointer]:
+              - /url: /7331278
+          - generic [ref=e337]:
+            - link "10 Cities Around the World Called “Jerusalem”" [ref=e338] [cursor=pointer]:
+              - /url: /7331272
+              - img "10 Cities Around the World Called “Jerusalem”" [ref=e339]
+            - link "10 Cities Around the World Called “Jerusalem”" [ref=e340] [cursor=pointer]:
+              - /url: /7331272
+          - generic [ref=e341]:
+            - link "Greek Quinoa Salad" [ref=e342] [cursor=pointer]:
+              - /url: /4387045
+              - img "Greek Quinoa Salad" [ref=e343]
+            - link "Greek Quinoa Salad" [ref=e344] [cursor=pointer]:
+              - /url: /4387045
+          - generic [ref=e345]:
+            - link "The Day I Chose Shabbat and Kosher Over My Baseball Career" [ref=e346] [cursor=pointer]:
+              - /url: /7292721
+              - img "The Day I Chose Shabbat and Kosher Over My Baseball Career" [ref=e347]
+            - link "The Day I Chose Shabbat and Kosher Over My Baseball Career" [ref=e348] [cursor=pointer]:
+              - /url: /7292721
+          - generic [ref=e349]:
+            - link "The Forgotten Box That Waited 40 Years" [ref=e350] [cursor=pointer]:
+              - /url: /7331284
+              - img "The Forgotten Box That Waited 40 Years" [ref=e351]
+            - link "The Forgotten Box That Waited 40 Years" [ref=e352] [cursor=pointer]:
+              - /url: /7331284
+          - generic [ref=e353]:
+            - link "Rabbi Avraham Golovacheov, 43, Quiet Engine Behind Berlin’s Jewish Life" [ref=e354] [cursor=pointer]:
+              - /url: /7329306
+              - img "Rabbi Avraham Golovacheov, 43, Quiet Engine Behind Berlin’s Jewish Life" [ref=e355]
+            - link "Rabbi Avraham Golovacheov, 43, Quiet Engine Behind Berlin’s Jewish L..." [ref=e356] [cursor=pointer]:
+              - /url: /7329306
+          - generic [ref=e357]:
+            - link "Is It Good to Have Sinned?" [ref=e358] [cursor=pointer]:
+              - /url: /1037763
+              - img "Is It Good to Have Sinned?" [ref=e359]
+            - link "Is It Good to Have Sinned?" [ref=e360] [cursor=pointer]:
+              - /url: /1037763
+          - generic [ref=e361]:
+            - link "The Quest for Perfection" [ref=e362] [cursor=pointer]:
+              - /url: /5106124
+              - img "The Quest for Perfection" [ref=e363]
+            - link "The Quest for Perfection" [ref=e364] [cursor=pointer]:
+              - /url: /5106124
+      - button "" [ref=e366] [cursor=pointer]:
+        - generic [ref=e367]: 
+    - generic [ref=e368]:
+      - generic [ref=e370]:
+        - generic [ref=e371]:
+          - generic [ref=e372]: Departments
+          - link "Jewish Practice" [ref=e373] [cursor=pointer]:
+            - /url: /library/article_cdo/aid/1675888/jewish/Jewish-Practice.htm
+          - link "Learning & Values" [ref=e374] [cursor=pointer]:
+            - /url: /library/article_cdo/aid/1675887/jewish/Learning-Values.htm
+          - link "Inspiration & Entertainment" [ref=e375] [cursor=pointer]:
+            - /url: /library/article_cdo/aid/1675890/jewish/Inspiration-Entertainment.htm
+          - link "Community & Family" [ref=e376] [cursor=pointer]:
+            - /url: /society/default_cdo/aid/132514/jewish/Society-Living.htm
+          - link "Weekly Magazine" [ref=e377] [cursor=pointer]:
+            - /url: /magazine/default.htm
+        - generic [ref=e378]:
+          - generic [ref=e379]: Specialty Sites
+          - link "Chabad.org Video" [ref=e380] [cursor=pointer]:
+            - /url: /video/default.htm
+          - link "The Jewish Woman" [ref=e381] [cursor=pointer]:
+            - /url: /theJewishWoman/default_cdo/jewish/Women.htm
+          - link "Jewish News" [ref=e382] [cursor=pointer]:
+            - /url: /news/default_cdo/jewish/News.htm
+          - link "Moshiach 101" [ref=e383] [cursor=pointer]:
+            - /url: /library/moshiach/default.htm
+          - link "Jewish Kids Zone" [ref=e384] [cursor=pointer]:
+            - /url: /kids/default_cdo/jewish/Kids.htm
+          - link "Kabbalah Online" [ref=e385] [cursor=pointer]:
+            - /url: /kabbalah/default_cdo/jewish/Kabbalah-Online.htm
+          - link "Israel - The Holy Land" [ref=e386] [cursor=pointer]:
+            - /url: /special/israel/default_cdo/aid/588018/jewish/Israel.htm
+          - link "TheRebbe.org" [ref=e387] [cursor=pointer]:
+            - /url: /therebbe/default_cdo/jewish/The-Rebbe.htm
+        - generic [ref=e388]:
+          - generic [ref=e389]: Tools & Resources
+          - link "Ask the Rabbi" [ref=e390] [cursor=pointer]:
+            - /url: /asktherabbi/default_cdo/jewish/Ask-the-Rabbi.htm
+          - link "Jewish Calendar" [ref=e391] [cursor=pointer]:
+            - /url: /calendar/default_cdo/jewish/Jewish-Calendar.htm
+          - link "Daily Torah Study" [ref=e392] [cursor=pointer]:
+            - /url: /dailystudy/default_cdo/jewish/Daily-Study.htm
+          - link "Subscribe" [ref=e393] [cursor=pointer]:
+            - /url: /tools/subscribe/default_cdo/jewish/Subscribe.htm
+          - link "Search" [ref=e394] [cursor=pointer]:
+            - /url: /search/default_cdo/aid/67250/jewish/Knowledge-Base.htm
+          - link "Glossary" [ref=e395] [cursor=pointer]:
+            - /url: /search/glossary.htm
+          - link "RSS" [ref=e396] [cursor=pointer]:
+            - /url: /generic_cdo/aid/298447/jewish/RSS-and-Podcast-Directory.htm
+        - generic [ref=e397]:
+          - generic [ref=e398]: Quick Links
+          - link "Jewish Holidays" [ref=e399] [cursor=pointer]:
+            - /url: /holidays/default_cdo/jewish/Holidays.htm
+          - link "Jewish Wedding" [ref=e400] [cursor=pointer]:
+            - /url: /generic_cdo/aid/448424/jewish/Marriage.htm
+          - link "Shabbat" [ref=e401] [cursor=pointer]:
+            - /url: /generic_cdo/aid/253215/jewish/Shabbat.htm
+          - link "Kosher" [ref=e402] [cursor=pointer]:
+            - /url: /generic_cdo/aid/113424/jewish/Kosher.htm
+          - link "Parshah" [ref=e403] [cursor=pointer]:
+            - /url: /parshah/default_cdo/jewish/Parshah.htm
+          - link "Jewish Prayer" [ref=e404] [cursor=pointer]:
+            - /url: /library/article_cdo/aid/862308/jewish/Jewish-Prayer.htm
+          - link "Jewish Audio" [ref=e405] [cursor=pointer]:
+            - /url: /multimedia/default_cdo/aid/6230/jewish/Audio-Classes.htm
+        - generic [ref=e406]:
+          - generic [ref=e407]: Chabad Lubavitch
+          - link "About Chabad-Lubavitch" [ref=e408] [cursor=pointer]:
+            - /url: /library/article_cdo/aid/36226/jewish/Overview.htm
+          - link "The Rebbe" [ref=e409] [cursor=pointer]:
+            - /url: /therebbe/default_cdo/jewish/The-Rebbe.htm
+          - link "The Ohel" [ref=e410] [cursor=pointer]:
+            - /url: /315828
+          - link "Chabad-Lubavitch News" [ref=e411] [cursor=pointer]:
+            - /url: /news/default_cdo/jewish/News.htm
+          - link "Chabad Locator" [ref=e412] [cursor=pointer]:
+            - /url: /centers/default_cdo/jewish/Centers.htm
+      - generic [ref=e414]:
+        - generic [ref=e415]: Subscribe to get our weekly magazine!
+        - generic [ref=e420]:
+          - textbox "Email Address" [ref=e421]
+          - button "Subscribe" [ref=e423] [cursor=pointer]
+      - generic [ref=e425]:
+        - link "Jewish Holidays" [ref=e426] [cursor=pointer]:
+          - /url: /article.asp?aid=6216&trk=ft
+        - link "TheRebbe.org" [ref=e427] [cursor=pointer]:
+          - /url: /article.asp?aid=60286&trk=ft
+        - link "Jewish.tv" [ref=e428] [cursor=pointer]:
+          - /url: /article.asp?aid=591213&trk=ft
+        - link "ChabadU" [ref=e429] [cursor=pointer]:
+          - /url: /article.asp?aid=2530155&trk=ft
+        - link "Audio Classes" [ref=e430] [cursor=pointer]:
+          - /url: /article.asp?aid=6230&trk=ft
+        - link "News" [ref=e431] [cursor=pointer]:
+          - /url: /article.asp?aid=6199&trk=ft
+        - link "Cooking" [ref=e432] [cursor=pointer]:
+          - /url: /article.asp?aid=323440&trk=ft
+        - link "Torah Texts" [ref=e433] [cursor=pointer]:
+          - /url: /torah-texts?trk=ft
+        - link "The Jewish Woman" [ref=e434] [cursor=pointer]:
+          - /url: /article.asp?aid=313386&trk=ft
+        - link "Jewish Kids" [ref=e435] [cursor=pointer]:
+          - /url: /article.asp?aid=334370&trk=ft
+      - generic [ref=e437]:
+        - generic [ref=e438]:
+          - generic [ref=e440]:
+            - link "" [ref=e441] [cursor=pointer]:
+              - /url: /article.asp?aid=982351
+            - link "" [ref=e442] [cursor=pointer]:
+              - /url: /article.asp?aid=963008
+            - link "" [ref=e443] [cursor=pointer]:
+              - /url: /article.asp?aid=2306421
+            - link "" [ref=e444] [cursor=pointer]:
+              - /url: https://instagram.com/chabadorg
+          - generic [ref=e445]:
+            - generic [ref=e446]: 
+            - generic [ref=e447]:
+              - text: Chabad.org is a division of the
+              - link "Chabad" [ref=e448] [cursor=pointer]:
+                - /url: https://www.chabad.org/library/article_cdo/aid/36226/jewish/About-Chabad-Lubavitch.htm
+              - text: "-"
+              - link "Lubavitch" [ref=e449] [cursor=pointer]:
+                - /url: https://www.chabad.org/library/article_cdo/aid/36226/jewish/About-Chabad-Lubavitch.htm
+              - text: Media Center
+              - strong [ref=e450]: ·
+              - generic [ref=e451]:
+                - text: Under the auspices of the
+                - link "Lubavitch World Headquarters" [ref=e452] [cursor=pointer]:
+                  - /url: /article.asp?aid=101682
+              - text: In everlasting memory of our founder,
+              - link "Rabbi Yosef Y. Kazen" [ref=e453] [cursor=pointer]:
+                - /url: /article.asp?AID=782349
+              - generic [ref=e454]:
+                - text: ", pioneer of"
+                - link "Torah" [ref=e455] [cursor=pointer]:
+                  - /url: https://www.chabad.org
+                - text: ","
+                - link "Judaism" [ref=e456] [cursor=pointer]:
+                  - /url: https://www.chabad.org
+                - text: and
+                - link "Jewish" [ref=e457] [cursor=pointer]:
+                  - /url: https://www.chabad.org
+                - text: information on the web
+        - generic [ref=e458]:
+          - generic [ref=e459]:
+            - text: © 1993-2026
+            - link "Chabad" [ref=e460] [cursor=pointer]:
+              - /url: /article.asp?AID=36226
+            - text: "-"
+            - link "Lubavitch" [ref=e461] [cursor=pointer]:
+              - /url: /article.asp?AID=36226
+            - text: Media Center
+          - generic [ref=e462]:
+            - link "Donate" [ref=e463] [cursor=pointer]:
+              - /url: /tools/donate/donate.asp?AID=161548&sc=ft8100
+            - link "About Us" [ref=e464] [cursor=pointer]:
+              - /url: /article.asp?aid=32812
+            - link "Terms & Privacy" [ref=e465] [cursor=pointer]:
+              - /url: /130435
+            - link "Contact Us" [ref=e466] [cursor=pointer]:
+              - /url: javascript:BetaFeedback.Show();
+      - generic:       

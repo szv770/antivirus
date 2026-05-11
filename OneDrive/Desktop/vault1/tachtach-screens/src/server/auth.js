@@ -3,7 +3,8 @@ import bcrypt from 'bcrypt';
 import { readJSON, writeJSON } from './storage.js';
 
 const AUTH_FILE = 'auth.json';
-const SESSION_DURATION_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+const SESSION_DURATION_MS = 30 * 24 * 60 * 60 * 1000; // 30 days rolling
+const SESSION_MAX_LIFETIME_MS = 90 * 24 * 60 * 60 * 1000; // 90 days absolute max
 
 /**
  * Read auth.json, returning a default structure if the file doesn't exist.
@@ -34,7 +35,7 @@ export async function createSession() {
   const expiresAt = new Date(Date.now() + SESSION_DURATION_MS).toISOString();
 
   const auth = await readAuth();
-  auth.session = { token, expiresAt };
+  auth.session = { token, expiresAt, createdAt: new Date().toISOString() };
   await writeJSON(AUTH_FILE, auth);
 
   return token;
@@ -49,12 +50,28 @@ export async function createSession() {
 export async function validateSession(token) {
   const auth = await readAuth();
 
-  if (!auth.session || auth.session.token !== token) {
+  if (!auth.session || !auth.session.token || !token) {
     return false;
   }
 
-  if (new Date(auth.session.expiresAt) <= new Date()) {
+  // Timing-safe comparison to prevent timing attacks
+  const storedBuf = Buffer.from(auth.session.token);
+  const providedBuf = Buffer.from(token);
+  if (storedBuf.length !== providedBuf.length || !crypto.timingSafeEqual(storedBuf, providedBuf)) {
+    return false;
+  }
+
+  const now = new Date();
+
+  if (new Date(auth.session.expiresAt) <= now) {
     // Expired — clear session
+    auth.session = null;
+    await writeJSON(AUTH_FILE, auth);
+    return false;
+  }
+
+  // Check absolute lifetime (90 days from creation)
+  if (auth.session.createdAt && new Date(auth.session.createdAt).getTime() + SESSION_MAX_LIFETIME_MS <= now.getTime()) {
     auth.session = null;
     await writeJSON(AUTH_FILE, auth);
     return false;
@@ -91,9 +108,24 @@ export async function checkSetupComplete() {
  */
 export async function checkLockout(ip) {
   const auth = await readAuth();
-  const entry = auth.lockouts?.[ip];
+  if (!auth.lockouts) return false;
+
+  // Clean up expired lockout entries to prevent unbounded growth
+  const now = Date.now();
+  let changed = false;
+  for (const [key, entry] of Object.entries(auth.lockouts)) {
+    if (entry.lockedUntil && new Date(entry.lockedUntil).getTime() <= now) {
+      delete auth.lockouts[key];
+      changed = true;
+    }
+  }
+  if (changed) {
+    await writeJSON(AUTH_FILE, auth);
+  }
+
+  const entry = auth.lockouts[ip];
   if (!entry) return false;
-  if (entry.count >= 5 && entry.lockedUntil && new Date(entry.lockedUntil).getTime() > Date.now()) {
+  if (entry.count >= 5 && entry.lockedUntil && new Date(entry.lockedUntil).getTime() > now) {
     return true;
   }
   return false;

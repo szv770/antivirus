@@ -161,7 +161,6 @@ export async function fetchAll(config) {
   if (!dailyStudyRSS) console.warn("[fetchAll] dailyStudyRSS fetch failed, using cached value");
   if (!hebrewDate) console.warn("[fetchAll] hebrewDate fetch failed, using cached value");
   if (!parsha) console.warn("[fetchAll] parsha fetch failed, using cached value");
-  if (!dailyStudy) console.warn("[fetchAll] dailyStudy (Sefaria) fetch failed, using cached value");
   if (!torahCalc) console.warn("[fetchAll] torahCalc fetch failed, using cached value");
 
   await writeJSON(CACHE_FILE, cache);

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { colors, adminFonts, inputStyle, buttonPrimary, buttonSecondary } from '../styles/admin-tokens.js';
+import useIsMobile from '../hooks/useIsMobile.js';
 
 const HEBREW_MONTHS = [
   'Tishrei', 'Cheshvan', 'Kislev', 'Teves', 'Shevat', 'Adar',
@@ -7,6 +8,7 @@ const HEBREW_MONTHS = [
 ];
 
 export default function CustomDaysEditor({ customDays = [], onCreate, onDelete }) {
+  const isMobile = useIsMobile();
   const [mode, setMode] = useState('hebrew');
   const [form, setForm] = useState({
     title: '', subtitle: '',
@@ -15,22 +17,31 @@ export default function CustomDaysEditor({ customDays = [], onCreate, onDelete }
     recurring: true,
   });
 
+  const [adding, setAdding] = useState(false);
+
   const handleAdd = async () => {
     if (!form.title) return;
-    const payload = {
-      title: form.title,
-      subtitle: form.subtitle || undefined,
-      recurring: form.recurring,
-    };
-    if (mode === 'hebrew') {
-      payload.hebrewMonth = form.hebrewMonth;
-      payload.hebrewDay = form.hebrewDay;
-    } else {
-      payload.gregorianMonth = form.gregorianMonth;
-      payload.gregorianDay = form.gregorianDay;
+    setAdding(true);
+    try {
+      const payload = {
+        title: form.title,
+        subtitle: form.subtitle || undefined,
+        recurring: form.recurring,
+      };
+      if (mode === 'hebrew') {
+        payload.hebrewMonth = form.hebrewMonth;
+        payload.hebrewDay = form.hebrewDay;
+      } else {
+        payload.gregorianMonth = form.gregorianMonth;
+        payload.gregorianDay = form.gregorianDay;
+      }
+      const result = await onCreate(payload);
+      if (result) {
+        setForm(f => ({ ...f, title: '', subtitle: '' }));
+      }
+    } finally {
+      setAdding(false);
     }
-    await onCreate(payload);
-    setForm(f => ({ ...f, title: '', subtitle: '' }));
   };
 
   const modeBtn = (m, label) => ({
@@ -44,9 +55,12 @@ export default function CustomDaysEditor({ customDays = [], onCreate, onDelete }
 
   return (
     <div>
-      <h2 style={{ fontFamily: adminFonts.hebrewDisplay, fontSize: '24px', color: colors.gold, marginBottom: '20px' }}>
-        {'\u05D9\u05DE\u05D9\u05DD \u05DE\u05D9\u05D5\u05D7\u05D3\u05D9\u05DD'}
+      <h2 style={{ fontFamily: adminFonts.englishBody, fontSize: '24px', fontWeight: 600, color: colors.gold, marginBottom: '6px' }}>
+        Custom Days
       </h2>
+      <p style={{ fontFamily: adminFonts.englishBody, fontSize: '13px', color: colors.dim, marginBottom: '20px' }}>
+        Mark special dates that appear as a highlighted badge on the clock/date display. Use Hebrew dates for Yahrzeits, holidays, or recurring Jewish events; use Gregorian for calendar-based events.
+      </p>
 
       {/* Mode toggle */}
       <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
@@ -59,7 +73,7 @@ export default function CustomDaysEditor({ customDays = [], onCreate, onDelete }
       </div>
 
       {/* Date inputs */}
-      <div style={{ display: 'flex', gap: '12px', marginBottom: '14px' }}>
+      <div style={{ display: 'flex', gap: '12px', marginBottom: '14px', flexWrap: 'wrap' }}>
         {mode === 'hebrew' ? (
           <>
             <div style={{ flex: 1 }}>
@@ -115,38 +129,54 @@ export default function CustomDaysEditor({ customDays = [], onCreate, onDelete }
       </div>
 
       {/* Title + Subtitle */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
-        <div>
-          <label style={{ fontFamily: adminFonts.englishBody, fontSize: '13px', color: colors.dim }}>Title (Hebrew)</label>
+      <div style={{ marginBottom: '14px' }}>
+        <div style={{ marginBottom: '10px' }}>
+          <label style={{ fontFamily: adminFonts.englishBody, fontSize: '13px', color: colors.dim }}>Title</label>
           <input
             type="text"
             value={form.title}
             onChange={(e) => setForm(f => ({ ...f, title: e.target.value }))}
-            style={{ ...inputStyle, marginTop: '4px', direction: 'rtl' }}
+            placeholder="Day title"
+            style={{ ...inputStyle, marginTop: '4px' }}
           />
         </div>
         <div>
-          <label style={{ fontFamily: adminFonts.englishBody, fontSize: '13px', color: colors.dim }}>Subtitle (English)</label>
+          <label style={{ fontFamily: adminFonts.englishBody, fontSize: '13px', color: colors.dim }}>
+            Subtitle <span style={{ fontSize: '11px', color: colors.muted }}>optional</span>
+          </label>
           <input
             type="text"
             value={form.subtitle}
             onChange={(e) => setForm(f => ({ ...f, subtitle: e.target.value }))}
+            placeholder="Optional subtitle"
             style={{ ...inputStyle, marginTop: '4px' }}
           />
         </div>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '24px' }}>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+      <div style={{
+        display: 'flex',
+        flexDirection: isMobile ? 'column' : 'row',
+        alignItems: isMobile ? 'stretch' : 'center',
+        gap: isMobile ? '12px' : '16px',
+        marginBottom: '24px',
+      }}>
+        <label title="Recurring: this date repeats every year on the same Hebrew or Gregorian date. Uncheck for a one-time event." style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', minHeight: '36px' }}>
           <input
             type="checkbox"
             checked={form.recurring}
             onChange={(e) => setForm(f => ({ ...f, recurring: e.target.checked }))}
           />
-          <span style={{ fontFamily: adminFonts.englishBody, fontSize: '13px', color: colors.dim }}>Recurring yearly</span>
+          <span style={{ fontFamily: adminFonts.englishBody, fontSize: '13px', color: colors.dim }}>
+            Repeat every year <span style={{ fontSize: '11px', color: colors.muted }}>(uncheck for a one-time event)</span>
+          </span>
         </label>
-        <button style={buttonPrimary} onClick={handleAdd}>
-          Add Custom Day
+        <button
+          style={{ ...buttonPrimary, opacity: adding ? 0.6 : 1, minHeight: '44px' }}
+          onClick={handleAdd}
+          disabled={adding}
+        >
+          {adding ? 'Adding...' : 'Add Custom Day'}
         </button>
       </div>
 
@@ -156,16 +186,18 @@ export default function CustomDaysEditor({ customDays = [], onCreate, onDelete }
           <div key={day.id} style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '12px',
-            padding: '10px 14px',
+            gap: isMobile ? '8px' : '12px',
+            padding: isMobile ? '10px 12px' : '10px 14px',
             background: colors.surface,
             borderRadius: '4px',
+            flexWrap: isMobile ? 'wrap' : 'nowrap',
           }}>
             <span style={{
               fontFamily: adminFonts.englishBody,
               fontSize: '12px',
               color: colors.muted,
-              minWidth: '100px',
+              minWidth: isMobile ? undefined : '100px',
+              flexShrink: 0,
             }}>
               {day.hebrewMonth ? `${day.hebrewMonth} ${day.hebrewDay}` : `${day.gregorianMonth}/${day.gregorianDay}`}
               {day.recurring ? ' \u21BB' : ''}
@@ -176,10 +208,13 @@ export default function CustomDaysEditor({ customDays = [], onCreate, onDelete }
               fontSize: '14px',
               color: colors.text,
               direction: 'rtl',
+              minWidth: 0,
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
             }}>
               {day.title}
             </span>
-            {day.subtitle && (
+            {day.subtitle && !isMobile && (
               <span style={{ fontFamily: adminFonts.englishBody, fontSize: '13px', color: colors.dim }}>
                 {day.subtitle}
               </span>
@@ -193,6 +228,12 @@ export default function CustomDaysEditor({ customDays = [], onCreate, onDelete }
                 fontSize: '18px',
                 cursor: 'pointer',
                 padding: '0 4px',
+                minWidth: '32px',
+                minHeight: '32px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
               }}
             >
               {'\u00D7'}

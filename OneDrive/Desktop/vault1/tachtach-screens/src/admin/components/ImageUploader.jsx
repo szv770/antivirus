@@ -1,8 +1,9 @@
 import React, { useState, useRef } from 'react';
 import { colors, adminFonts, inputStyle, buttonPrimary, buttonSecondary, buttonDanger } from '../styles/admin-tokens.js';
+import useIsMobile from '../hooks/useIsMobile.js';
 
 const DISPLAY_MODES = [
-  { value: 'fit', label: 'Fit (show full image)' },
+  { value: 'fit', label: 'Fit (show full)' },
   { value: 'fill', label: 'Fill (crop to cover)' },
   { value: 'stretch', label: 'Stretch' },
 ];
@@ -14,12 +15,15 @@ const EDGE_TREATMENTS = [
   { value: 'light', label: 'Light' },
 ];
 
+const ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm';
+
 function getCsrfToken() {
   const match = document.cookie.match(/(?:^|;\s*)_csrf=([^;]*)/);
   return match ? decodeURIComponent(match[1]) : '';
 }
 
 export default function ImageUploader({ onSlideCreated }) {
+  const isMobile = useIsMobile();
   const fileRef = useRef(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState(null);
@@ -27,6 +31,8 @@ export default function ImageUploader({ onSlideCreated }) {
   const [displayMode, setDisplayMode] = useState('fit');
   const [edgeTreatment, setEdgeTreatment] = useState('blur');
   const [duration, setDuration] = useState(10);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [label, setLabel] = useState('');
 
   const handleFileChange = async (e) => {
     const file = e.target.files?.[0];
@@ -37,7 +43,7 @@ export default function ImageUploader({ onSlideCreated }) {
 
     try {
       const formData = new FormData();
-      formData.append('image', file);
+      formData.append('media', file);
 
       const res = await fetch('/api/upload', {
         method: 'POST',
@@ -52,6 +58,11 @@ export default function ImageUploader({ onSlideCreated }) {
 
       const data = await res.json();
       setResult(data);
+
+      // Default videos to longer duration
+      if (data.mediaType === 'video') {
+        setDuration(45);
+      }
     } catch (err) {
       setError(err.message);
     } finally {
@@ -60,28 +71,50 @@ export default function ImageUploader({ onSlideCreated }) {
     }
   };
 
-  const handleAddSlide = () => {
+  const [addingSlide, setAddingSlide] = useState(false);
+
+  const handleAddSlide = async () => {
     if (!result) return;
-    onSlideCreated({
-      type: 'IMAGE_SLIDE',
-      imageUrl: `/uploads/${result.filename}`,
-      blurUrl: `/uploads/${result.blurFilename}`,
-      dominantColor: result.dominantColor,
-      displayMode,
-      edgeTreatment: displayMode === 'fit' ? edgeTreatment : undefined,
-      enabled: true,
-      duration,
-    });
-    setResult(null);
-    setDisplayMode('fit');
-    setEdgeTreatment('blur');
-    setDuration(10);
+
+    setAddingSlide(true);
+    try {
+      const isVideo = result.mediaType === 'video';
+      const isGif = result.mediaType === 'gif';
+
+      const created = await onSlideCreated({
+        type: isVideo ? 'VIDEO_SLIDE' : 'IMAGE_SLIDE',
+        mediaId: result.id,
+        mediaType: result.mediaType,
+        imageUrl: !isVideo ? `/uploads/${result.filename}` : undefined,
+        videoUrl: isVideo ? `/uploads/${result.filename}` : undefined,
+        blurUrl: result.blurFilename ? `/uploads/${result.blurFilename}` : undefined,
+        dominantColor: result.dominantColor,
+        displayMode: isVideo ? 'fill' : displayMode,
+        edgeTreatment: (!isVideo && displayMode === 'fit') ? edgeTreatment : undefined,
+        fullscreen,
+        label: label || undefined,
+        enabled: true,
+        duration: isVideo ? 0 : duration, // 0 = play full video
+        isGif,
+      });
+
+      if (created) {
+        setResult(null);
+        setDisplayMode('fit');
+        setEdgeTreatment('blur');
+        setDuration(10);
+        setFullscreen(false);
+        setLabel('');
+      }
+    } finally {
+      setAddingSlide(false);
+    }
   };
 
   const handleDiscard = async () => {
     if (result) {
       try {
-        await fetch(`/api/images/${result.id}`, {
+        await fetch(`/api/media/${result.id}`, {
           method: 'DELETE',
           headers: { 'X-CSRF-Token': getCsrfToken() },
         });
@@ -111,17 +144,11 @@ export default function ImageUploader({ onSlideCreated }) {
     cursor: 'pointer',
   };
 
+  const isVideo = result?.mediaType === 'video';
+  const isGif = result?.mediaType === 'gif';
+
   return (
     <div>
-      <h2 style={{
-        fontFamily: adminFonts.hebrewDisplay,
-        fontSize: '24px',
-        color: colors.gold,
-        marginBottom: '20px',
-      }}>
-        {'העלאת תמונות'}
-      </h2>
-
       <div style={sectionStyle}>
         {/* Upload area */}
         {!result && (
@@ -129,7 +156,7 @@ export default function ImageUploader({ onSlideCreated }) {
             <input
               ref={fileRef}
               type="file"
-              accept="image/jpeg,image/png,image/webp"
+              accept={ACCEPT}
               onChange={handleFileChange}
               style={{ display: 'none' }}
             />
@@ -143,7 +170,7 @@ export default function ImageUploader({ onSlideCreated }) {
               onClick={() => fileRef.current?.click()}
               disabled={uploading}
             >
-              {uploading ? 'Uploading...' : 'Choose Image'}
+              {uploading ? 'Uploading...' : 'Choose Media'}
             </button>
             <p style={{
               fontFamily: adminFonts.englishBody,
@@ -151,7 +178,7 @@ export default function ImageUploader({ onSlideCreated }) {
               color: colors.dim,
               marginTop: '12px',
             }}>
-              JPEG, PNG, or WebP — max 10 MB
+              Images (JPEG, PNG, WebP), GIFs, or Videos (MP4, WebM) — max 50 MB
             </p>
           </div>
         )}
@@ -172,6 +199,7 @@ export default function ImageUploader({ onSlideCreated }) {
         {/* Result preview + options */}
         {result && (
           <div>
+            {/* Preview */}
             <div style={{
               borderRadius: '6px',
               overflow: 'hidden',
@@ -179,39 +207,74 @@ export default function ImageUploader({ onSlideCreated }) {
               background: '#000',
               textAlign: 'center',
             }}>
-              <img
-                src={`/uploads/${result.filename}`}
-                alt="Uploaded preview"
-                style={{
-                  maxWidth: '100%',
-                  maxHeight: '300px',
-                  objectFit: 'contain',
-                }}
+              {isVideo ? (
+                <video
+                  src={`/uploads/${result.filename}`}
+                  controls
+                  muted
+                  style={{ maxWidth: '100%', maxHeight: '300px' }}
+                />
+              ) : (
+                <img
+                  src={`/uploads/${result.filename}`}
+                  alt="Uploaded preview"
+                  style={{ maxWidth: '100%', maxHeight: '300px', objectFit: 'contain' }}
+                />
+              )}
+            </div>
+
+            {/* Media type badge */}
+            <div style={{
+              display: 'inline-block',
+              padding: '3px 10px',
+              borderRadius: '4px',
+              background: isVideo ? 'rgba(99,102,241,0.2)' : isGif ? 'rgba(34,197,94,0.2)' : 'rgba(212,168,75,0.2)',
+              color: isVideo ? '#818cf8' : isGif ? '#4ade80' : colors.gold,
+              fontFamily: adminFonts.englishBody,
+              fontSize: '12px',
+              fontWeight: 600,
+              marginBottom: '16px',
+              textTransform: 'uppercase',
+            }}>
+              {result.mediaType}
+            </div>
+
+            {/* Label */}
+            <div style={{ marginBottom: '16px' }}>
+              <label style={labelStyle}>Label</label>
+              <input
+                type="text"
+                value={label}
+                onChange={(e) => setLabel(e.target.value)}
+                placeholder="e.g. Rebbe's photo, event flyer, promo clip..."
+                style={inputStyle}
               />
             </div>
 
             <div style={{
               display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
+              gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
               gap: '16px',
               marginBottom: '20px',
             }}>
-              {/* Display mode */}
-              <div>
-                <label style={labelStyle}>Display Mode</label>
-                <select
-                  style={selectStyle}
-                  value={displayMode}
-                  onChange={(e) => setDisplayMode(e.target.value)}
-                >
-                  {DISPLAY_MODES.map((m) => (
-                    <option key={m.value} value={m.value}>{m.label}</option>
-                  ))}
-                </select>
-              </div>
+              {/* Display mode — not for video */}
+              {!isVideo && (
+                <div>
+                  <label style={labelStyle}>Display Mode</label>
+                  <select
+                    style={selectStyle}
+                    value={displayMode}
+                    onChange={(e) => setDisplayMode(e.target.value)}
+                  >
+                    {DISPLAY_MODES.map((m) => (
+                      <option key={m.value} value={m.value}>{m.label}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
-              {/* Edge treatment (only for fit mode) */}
-              {displayMode === 'fit' && (
+              {/* Edge treatment (only for fit mode, images only) */}
+              {!isVideo && displayMode === 'fit' && (
                 <div>
                   <label style={labelStyle}>Edge Treatment</label>
                   <select
@@ -228,43 +291,86 @@ export default function ImageUploader({ onSlideCreated }) {
 
               {/* Duration */}
               <div>
-                <label style={labelStyle}>Duration (seconds)</label>
+                <label style={labelStyle}>
+                  {isVideo ? 'Duration (0 = play full clip)' : 'Duration (seconds)'}
+                </label>
                 <input
                   type="number"
-                  min={3}
-                  max={120}
+                  min={0}
+                  max={300}
                   value={duration}
                   onChange={(e) => setDuration(Number(e.target.value))}
                   style={inputStyle}
                 />
               </div>
+
+              {/* Fullscreen toggle */}
+              <div>
+                <label style={labelStyle}>Fullscreen</label>
+                <label style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  marginTop: '6px',
+                  cursor: 'pointer',
+                }}>
+                  <input
+                    type="checkbox"
+                    checked={fullscreen}
+                    onChange={(e) => setFullscreen(e.target.checked)}
+                    style={{ accentColor: colors.gold }}
+                  />
+                  <span style={{
+                    fontFamily: adminFonts.englishBody,
+                    fontSize: '13px',
+                    color: colors.dim,
+                  }}>
+                    Hide clock/date column
+                  </span>
+                </label>
+              </div>
             </div>
 
-            {/* Dimensions info */}
-            <p style={{
-              fontFamily: adminFonts.englishBody,
-              fontSize: '12px',
-              color: colors.dim,
-              marginBottom: '16px',
-            }}>
-              {result.width} x {result.height}px — Dominant color:{' '}
-              <span style={{
-                display: 'inline-block',
-                width: '12px',
-                height: '12px',
-                borderRadius: '2px',
-                background: result.dominantColor,
-                verticalAlign: 'middle',
-                marginLeft: '4px',
-              }} />
-            </p>
+            {/* Dimensions info (images/gifs only) */}
+            {!isVideo && result.width && (
+              <p style={{
+                fontFamily: adminFonts.englishBody,
+                fontSize: '12px',
+                color: colors.dim,
+                marginBottom: '16px',
+              }}>
+                {result.width} x {result.height}px
+                {result.dominantColor && (
+                  <>
+                    {' — Dominant color: '}
+                    <span style={{
+                      display: 'inline-block',
+                      width: '12px',
+                      height: '12px',
+                      borderRadius: '2px',
+                      background: result.dominantColor,
+                      verticalAlign: 'middle',
+                      marginLeft: '4px',
+                    }} />
+                  </>
+                )}
+              </p>
+            )}
 
             {/* Actions */}
-            <div style={{ display: 'flex', gap: '12px' }}>
-              <button style={buttonPrimary} onClick={handleAddSlide}>
-                Add as Slide
+            <div style={{
+              display: 'flex',
+              flexDirection: isMobile ? 'column' : 'row',
+              gap: '12px',
+            }}>
+              <button
+                style={{ ...buttonPrimary, opacity: addingSlide ? 0.6 : 1, minHeight: '44px', flex: isMobile ? undefined : undefined }}
+                onClick={handleAddSlide}
+                disabled={addingSlide}
+              >
+                {addingSlide ? 'Adding...' : 'Add as Slide'}
               </button>
-              <button style={buttonSecondary} onClick={handleDiscard}>
+              <button style={{ ...buttonSecondary, minHeight: '44px' }} onClick={handleDiscard}>
                 Discard
               </button>
             </div>

@@ -30,20 +30,40 @@ export function localhostOnly(req, res, next) {
 }
 
 /**
- * CSRF protection via double-submit cookie pattern.
- * Sets a _csrf cookie (readable by JS) on every request if not already present.
- * On mutating methods (POST/PUT/DELETE), validates X-CSRF-Token header against the cookie.
+ * CSRF protection via double-submit cookie pattern, bound to the session via HMAC.
+ * The CSRF token = random nonce + HMAC(nonce, sessionToken). This ensures the CSRF
+ * token is only valid for the current session.
  */
 export function csrfProtection(req, res, next) {
-  // Ensure _csrf cookie exists
-  if (!req.cookies?._csrf) {
-    const csrfToken = crypto.randomBytes(32).toString('hex');
+  const sessionToken = req.cookies?.tachtach_session || '';
+
+  // Generate a session-bound CSRF token
+  function generateCsrfToken() {
+    const nonce = crypto.randomBytes(32).toString('hex');
+    const hmac = crypto.createHmac('sha256', sessionToken).update(nonce).digest('hex');
+    return `${nonce}.${hmac}`;
+  }
+
+  // Validate a CSRF token against the current session
+  function isValidCsrfToken(token) {
+    if (!token || !token.includes('.')) return false;
+    const [nonce, hmac] = token.split('.');
+    if (!nonce || !hmac) return false;
+    const expected = crypto.createHmac('sha256', sessionToken).update(nonce).digest('hex');
+    const expectedBuf = Buffer.from(expected);
+    const hmacBuf = Buffer.from(hmac);
+    if (expectedBuf.length !== hmacBuf.length) return false;
+    return crypto.timingSafeEqual(expectedBuf, hmacBuf);
+  }
+
+  // Ensure _csrf cookie exists (or refresh if session changed)
+  if (!req.cookies?._csrf || !isValidCsrfToken(req.cookies._csrf)) {
+    const csrfToken = generateCsrfToken();
     res.cookie('_csrf', csrfToken, {
       sameSite: 'Strict',
       path: '/',
       // NOT httpOnly — JS needs to read this
     });
-    // Also set it on the request object so the current request can use it
     req.cookies._csrf = csrfToken;
   }
 
@@ -54,9 +74,8 @@ export function csrfProtection(req, res, next) {
   }
 
   const headerToken = req.headers['x-csrf-token'];
-  const cookieToken = req.cookies._csrf;
 
-  if (!headerToken || headerToken !== cookieToken) {
+  if (!headerToken || !isValidCsrfToken(headerToken)) {
     return res.status(403).json({ error: 'CSRF validation failed' });
   }
 
@@ -73,7 +92,7 @@ export async function setupCheck(req, res, next) {
   }
 
   // Allow login page and static assets through
-  if (req.path === '/login' || req.path.match(/\.(js|css|png|jpg|svg|ico|woff2?)$/)) {
+  if (req.path === '/login' || req.path.match(/\.(js|css|png|jpg|svg|ico|woff2?|ttf|otf)$/)) {
     return next();
   }
 

@@ -6,6 +6,7 @@ import { mkdir, unlink, readdir } from 'fs/promises';
 import multer from 'multer';
 import { readJSON, writeJSON } from '../storage.js';
 import { broadcast, broadcastToAll } from '../sse.js';
+import { getScreenState, setScreenState } from '../screenState.js';
 import { setupTrackA, setupTrackB, manualRefresh } from '../scheduler.js';
 import { upload, processImage, processGif, processVideo, getMediaType, deleteMedia } from '../upload.js';
 import { syncAlbum, deleteAlbumCache, getAlbumStatus, getAlbumPhotos, startSyncTimer, stopSyncTimer } from '../google-photos.js';
@@ -56,7 +57,7 @@ function pick(obj, allowedFields) {
 const SLIDE_FIELDS = ['type', 'template', 'titleHe', 'titleEn', 'bodyHe', 'bodyEn', 'attribution', 'label', 'fullscreen', 'imageUrl', 'mediaId', 'filename', 'blurFilename', 'mediaType', 'duration', 'textHe', 'textEn', 'enabled', 'order', 'width', 'height', 'dominantColor', 'googleAlbumId', 'displayMode', 'photoInterval', 'photoOrder', 'kenBurns', 'imageDisplayMode', 'subtitle', 'style', 'rssFeedId', 'rssDisplayMode'];
 const RSS_FEED_FIELDS = ['url', 'name', 'mapping', 'refreshInterval'];
 const MESSAGE_FIELDS = ['type', 'textHe', 'textEn', 'priority', 'expiresAt', 'bgColor', 'style', 'target', 'subtitle'];
-const PINNED_FIELDS = ['textHe', 'textEn', 'priority', 'enabled', 'order', 'icon'];
+const PINNED_FIELDS = ['textHe', 'textEn', 'priority', 'enabled', 'order', 'icon', 'expiresAt', 'displayMode', 'duration', 'fullscreen'];
 const CUSTOM_DAY_FIELDS = ['title', 'titleHe', 'subtitle', 'date', 'recurring', 'type', 'enabled', 'hebrewMonth', 'hebrewDay', 'gregorianMonth', 'gregorianDay'];
 const SCHEDULE_ENTRY_FIELDS = ['name', 'nameHe', 'time', 'endTime', 'category', 'days', 'enabled', 'alertBefore', 'order', 'countdownDisplay', 'icon'];
 const SCHEDULE_CATEGORY_FIELDS = ['id', 'name', 'color', 'icon'];
@@ -602,23 +603,30 @@ router.post('/cleanup', async (_req, res) => {
 // ── Screen commands ────────────────────────────────────────────────────────
 
 router.post('/screen/pause', (_req, res) => {
-  broadcast('screen-command', { action: 'pause' });
+  broadcastToAll('screen-command', { action: 'pause' });
+  setScreenState({ isPaused: true });
   res.json({ success: true });
 });
 
 router.post('/screen/resume', (_req, res) => {
-  broadcast('screen-command', { action: 'resume' });
+  broadcastToAll('screen-command', { action: 'resume' });
+  setScreenState({ isPaused: false });
   res.json({ success: true });
 });
 
 router.post('/screen/blank', (_req, res) => {
-  broadcast('screen-command', { action: 'blank' });
+  broadcastToAll('screen-command', { action: 'blank' });
   res.json({ success: true });
 });
 
 router.post('/screen/advance', (_req, res) => {
-  broadcast('screen-command', { action: 'advance' });
+  broadcastToAll('screen-command', { action: 'advance' });
   res.json({ success: true });
+});
+
+// Authenticated version of screen/state (for admin panel access from remote machines)
+router.get('/screen/state', (_req, res) => {
+  res.json(getScreenState());
 });
 
 // ── Preview ────────────────────────────────────────────────────────────────
@@ -1167,6 +1175,156 @@ router.get('/rss/cache/:feedId', async (req, res) => {
     if (err.code === 'ENOENT') return res.json({ items: [] });
     console.error('[api] GET /rss/cache error:', err.message);
     res.status(500).json({ error: 'Failed to read RSS cache.' });
+  }
+});
+
+// ── Date preview state ────────────────────────────────────────────────────
+// Returns full screen state as it would appear on a given date.
+// Fetches date-specific content in parallel via HTML scraping and APIs (preview only).
+// The daily scheduler (fetchers/index.js) is never called here — it stays RSS-only.
+// Fields that can't be fetched for arbitrary dates (dailyQuote, parshaTidbits,
+// Hebrew limudim) fall back to today's cached values.
+
+router.get('/preview-state', async (req, res) => {
+  try {
+    const dateStr = req.query.date;
+    if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+      return res.status(400).json({ error: 'date query param required (YYYY-MM-DD)' });
+    }
+
+    const [settings, slides, messages, pinned, customDays, googleAlbums, schedule, rssFeeds, currentCache] = await Promise.all([
+      readJSON('settings.json'),
+      readJSON('slides.json'),
+      readJSON('messages.json'),
+      readJSON('pinned.json'),
+      readJSON('custom-days.json'),
+      readJSON('google-albums.json'),
+      readJSON('schedule.json'),
+      readJSON('rss-feeds.json'),
+      readJSON('cache.json'),
+    ]);
+
+    // Fetch date-sensitive data for the override date
+    const { fetchHebrewDate, fetchParsha } = await import('../../fetchers/hebcal.js');
+    const { fetchZmanim, fetchHayomYom, fetchTanyaExcerpt,
+            fetchChumashForDate, fetchTehillimForDate } = await import('../../fetchers/chabad.js');
+    const { fetchTorahCalc } = await import('../../fetchers/torahcalc.js');
+
+    const locationId = settings?.location?.locationId;
+    const zip        = settings?.location?.zip;
+    const dateObj    = new Date(dateStr + 'T12:00:00');
+
+    const [
+      hebrewDateResult,
+      zmanimResult,
+      hayomYomResult,
+      tanyaExcerptResult,
+      chumashResult,
+      tehillimResult,
+      torahCalcResult,
+      parshaResult,
+    ] = await Promise.allSettled([
+      fetchHebrewDate(dateObj),
+      locationId ? fetchZmanim(locationId, dateStr) : Promise.resolve(null),
+      fetchHayomYom(dateObj),
+      fetchTanyaExcerpt(dateObj),
+      fetchChumashForDate(dateObj),
+      fetchTehillimForDate(dateObj),
+      fetchTorahCalc(dateObj),
+      zip ? fetchParsha(zip, dateObj) : Promise.resolve(null),
+    ]);
+
+    const val = (r) => r.status === 'fulfilled' ? r.value : null;
+    const hebrewDate   = val(hebrewDateResult);
+    const zmanim       = val(zmanimResult);
+    const hayomYom     = val(hayomYomResult);
+    const tanyaExcerpt = val(tanyaExcerptResult);
+    const chumash      = val(chumashResult);
+    const tehillim     = val(tehillimResult);
+    const tc           = val(torahCalcResult);
+    const parsha       = val(parshaResult);
+
+    // Compute omer from Hebrew date
+    let omer = null;
+    if (hebrewDate) {
+      const { hebrewMonth, hebrewDay } = hebrewDate;
+      if (typeof hebrewDate.omer === 'number' && hebrewDate.omer > 0) {
+        omer = { count: hebrewDate.omer };
+      } else if (hebrewMonth === 'Nisan' && hebrewDay >= 16) {
+        omer = { count: hebrewDay - 15 };
+      } else if (hebrewMonth === 'Iyyar') {
+        omer = { count: 15 + hebrewDay };
+      } else if (hebrewMonth === 'Sivan' && hebrewDay <= 5) {
+        omer = { count: 44 + hebrewDay };
+      }
+    }
+
+    // Merge: start from today's cache, override date-sensitive fields
+    const previewCache = {
+      ...(currentCache ?? {}),
+
+      hebrewDate: hebrewDate
+        ? { hebrew: hebrewDate.hebrew, hebrewYear: hebrewDate.hebrewYear,
+            hebrewMonth: hebrewDate.hebrewMonth, hebrewDay: hebrewDate.hebrewDay }
+        : (currentCache?.hebrewDate ?? null),
+
+      omer: omer ?? null,
+
+      zmanim: zmanim ? { today: zmanim } : (currentCache?.zmanim ?? {}),
+
+      hayomYom: hayomYom
+        ? { en: hayomYom.hayomEn, he: hayomYom.hayomHe }
+        : (currentCache?.hayomYom ?? { en: '', he: '' }),
+
+      limudim: {
+        ...(currentCache?.limudim ?? {}),
+        ...(chumash   ? { chumash }   : {}),
+        ...(tehillim  ? { tehillim }  : {}),
+        ...(tanyaExcerpt ? {
+          tanyaFirstWords: tanyaExcerpt.tanyaFirstWords,
+          tanyaLastWords:  tanyaExcerpt.tanyaLastWords,
+        } : {}),
+      },
+
+      rambam1: tc?.rambam1
+        ? { ...(currentCache?.rambam1 ?? {}),
+            displayEn: tc.rambam1.displayEn, displayHe: tc.rambam1.displayHe }
+        : (currentCache?.rambam1 ?? null),
+
+      rambam3: tc?.rambam3
+        ? { ...(currentCache?.rambam3 ?? {}),
+            displayEn: tc.rambam3.displayEn, displayHe: tc.rambam3.displayHe }
+        : (currentCache?.rambam3 ?? null),
+
+      seferHamitzvot: tc?.seferHamitzvot
+        ? { ...(currentCache?.seferHamitzvot ?? {}),
+            displayEn: tc.seferHamitzvot.displayEn, displayHe: tc.seferHamitzvot.displayHe }
+        : (currentCache?.seferHamitzvot ?? null),
+
+      pirkeiAvos: tc?.pirkeiAvos
+        ? tc.pirkeiAvos
+        : (currentCache?.pirkeiAvos ?? null),
+
+      parsha: parsha
+        ? { name: parsha.name, hebrew: parsha.hebrew, date: parsha.date }
+        : (currentCache?.parsha ?? null),
+    };
+
+    res.json({
+      cache: previewCache,
+      settings: settings ?? {},
+      slides: slides ?? [],
+      messages: messages ?? [],
+      pinned: pinned ?? [],
+      customDays: customDays ?? [],
+      googleAlbums: googleAlbums ?? [],
+      schedule: schedule ?? { entries: [], categories: [] },
+      rssFeeds: rssFeeds ?? [],
+      _previewDate: dateStr,
+    });
+  } catch (err) {
+    console.error('[api] GET /preview-state error:', err.message, err.stack);
+    res.status(500).json({ error: 'Failed to build preview state.' });
   }
 });
 

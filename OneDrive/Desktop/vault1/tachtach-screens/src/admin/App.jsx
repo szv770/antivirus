@@ -8,17 +8,27 @@ import MessageComposer from './components/MessageComposer.jsx';
 import PinnedManager from './components/PinnedManager.jsx';
 import CustomDaysEditor from './components/CustomDaysEditor.jsx';
 import SettingsPanel from './components/SettingsPanel.jsx';
+import StylePanel from './components/StylePanel.jsx';
 import ImageUploader from './components/ImageUploader.jsx';
+import GooglePhotosManager from './components/GooglePhotosManager.jsx';
+import RSSManager from './components/RSSManager.jsx';
+import ScheduleEditor from './components/ScheduleEditor.jsx';
+import ToastContainer from './components/ToastContainer.jsx';
 import { colors, adminFonts, buttonPrimary } from './styles/admin-tokens.js';
 
 export default function App() {
   const [activeSection, setActiveSection] = useState('slides');
   const {
     state, loading, error, retry,
+    toasts, dismissToast,
     updateSettings, updateSlides, createSlide, deleteSlide,
     createMessage, deleteMessage,
     createPinned, updatePinned, deletePinned,
     createCustomDay, deleteCustomDay,
+    fetchSchedule, updateScheduleEntries, createScheduleEntry,
+    updateScheduleEntry, deleteScheduleEntry, updateScheduleCategories,
+    loadScheduleTemplate,
+    fetchScheduleTemplates, saveScheduleTemplate, updateScheduleTemplate, deleteScheduleTemplate,
     refresh, screenCommand,
   } = useAdminState();
 
@@ -77,23 +87,48 @@ export default function App() {
             onUpdate={updateSlides}
             onCreate={createSlide}
             onDelete={deleteSlide}
+            settings={state?.settings || {}}
+            onSaveSettings={updateSettings}
+            onNavigate={setActiveSection}
+          />
+        );
+      case 'schedule':
+        return (
+          <ScheduleEditor
+            entries={state?.scheduleEntries || []}
+            categories={state?.scheduleCategories || []}
+            onUpdateEntries={updateScheduleEntries}
+            onCreateEntry={createScheduleEntry}
+            onUpdateEntry={updateScheduleEntry}
+            onDeleteEntry={deleteScheduleEntry}
+            onUpdateCategories={updateScheduleCategories}
+            onLoadTemplate={loadScheduleTemplate}
+            savedTemplates={state?.scheduleTemplates || []}
+            onFetchTemplates={fetchScheduleTemplates}
+            onSaveTemplate={saveScheduleTemplate}
+            onUpdateTemplate={updateScheduleTemplate}
+            onDeleteTemplate={deleteScheduleTemplate}
           />
         );
       case 'messages':
         return (
-          <MessageComposer
-            messages={state?.messages || []}
-            onCreate={createMessage}
-            onDelete={deleteMessage}
-          />
-        );
-      case 'pinned':
-        return (
-          <PinnedManager
-            pinned={state?.pinned || []}
-            onCreate={createPinned}
-            onDelete={deletePinned}
-          />
+          <>
+            <MessageComposer
+              messages={state?.messages || []}
+              onCreate={createMessage}
+              onDelete={deleteMessage}
+              bannerSettings={state?.settings?.banner || {}}
+              onSaveBannerSettings={(s) => updateSettings({ ...(state?.settings || {}), banner: s })}
+            />
+            <hr style={{ border: 'none', borderTop: `1px solid ${colors.goldBd}`, margin: '28px 0' }} />
+            <PinnedManager
+              embedded
+              pinned={state?.pinned || []}
+              onCreate={createPinned}
+              onUpdate={updatePinned}
+              onDelete={deletePinned}
+            />
+          </>
         );
       case 'custom-days':
         return (
@@ -105,8 +140,58 @@ export default function App() {
         );
       case 'images':
         return (
-          <ImageUploader
+          <>
+            <h2 style={{
+              fontFamily: adminFonts.englishBody,
+              fontSize: '24px',
+              fontWeight: 600,
+              color: colors.gold,
+              marginBottom: '20px',
+            }}>
+              Media
+            </h2>
+
+            <h3 style={{
+              fontFamily: adminFonts.englishBody,
+              fontSize: '18px',
+              fontWeight: 500,
+              color: colors.text,
+              marginBottom: '12px',
+            }}>
+              Upload Media
+            </h3>
+            <ImageUploader
+              onSlideCreated={createSlide}
+            />
+
+            <h3 style={{
+              fontFamily: adminFonts.englishBody,
+              fontSize: '18px',
+              fontWeight: 500,
+              color: colors.text,
+              margin: '28px 0 12px',
+            }}>
+              Google Photos
+            </h3>
+            <GooglePhotosManager
+              onSlideCreated={createSlide}
+              onDeleteSlide={deleteSlide}
+              slides={state?.slides || []}
+              onUpdateSlides={updateSlides}
+            />
+          </>
+        );
+      case 'rss-feeds':
+        return (
+          <RSSManager
             onSlideCreated={createSlide}
+          />
+        );
+      case 'style':
+        return (
+          <StylePanel
+            settings={state?.settings || {}}
+            onSave={updateSettings}
           />
         );
       case 'settings':
@@ -114,6 +199,7 @@ export default function App() {
           <SettingsPanel
             settings={state?.settings || {}}
             onSave={updateSettings}
+            slides={state?.slides || []}
           />
         );
       default:
@@ -129,12 +215,15 @@ export default function App() {
   );
 
   return (
-    <AdminLayout
-      activeSection={activeSection}
-      onSectionChange={setActiveSection}
-      preview={previewSlot}
-    >
-      {renderSection()}
-    </AdminLayout>
+    <>
+      <AdminLayout
+        activeSection={activeSection}
+        onSectionChange={setActiveSection}
+        preview={previewSlot}
+      >
+        {renderSection()}
+      </AdminLayout>
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+    </>
   );
 }

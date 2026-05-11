@@ -167,10 +167,10 @@ export function parseHayomYom(html) {
  * Fetch Hayom Yom from Chabad.org using today's date parameter.
  * @returns {Promise<{hayomEn: string, hayomHe: string}|null>}
  */
-export async function fetchHayomYom() {
+export async function fetchHayomYom(date) {
   try {
-    const now = new Date();
-    const tdate = `${now.getMonth() + 1}/${now.getDate()}/${now.getFullYear()}`;
+    const d = date || new Date();
+    const tdate = `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`;
     const url = `https://www.chabad.org/dailystudy/hayomyom.asp?tdate=${tdate}`;
     const resp = await fetch(url, { headers: { 'User-Agent': UA } });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
@@ -200,6 +200,17 @@ function parseRambamDescription(desc) {
     chaptersArabic.push(parseInt(m[1]));
   }
   return { displayText: text, chaptersArabic };
+}
+
+/**
+ * Shared helper: extract the text of the first <h2> from an HTML page.
+ * Used for preview-mode scraping of Rambam, Tehillim, Chumash heading lines.
+ * @param {string} html
+ * @returns {string}
+ */
+function extractH2(html) {
+  const $ = cheerio.load(html);
+  return $('h2').first().text().replace(/\s+/g, ' ').trim();
 }
 
 /**
@@ -520,10 +531,10 @@ export function parseTanyaExcerpt(html) {
  * words of today's portion.
  * @returns {Promise<{ tanyaFirstWords: string, tanyaLastWords: string } | null>}
  */
-export async function fetchTanyaExcerpt() {
+export async function fetchTanyaExcerpt(date) {
   try {
-    const now = new Date();
-    const tdate = `${now.getMonth() + 1}/${now.getDate()}/${now.getFullYear()}`;
+    const d = date || new Date();
+    const tdate = `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`;
     const url = `https://www.chabad.org/dailystudy/tanya.asp?tdate=${tdate}`;
     const resp = await fetch(url, { headers: { 'User-Agent': UA } });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
@@ -531,6 +542,51 @@ export async function fetchTanyaExcerpt() {
     return parseTanyaExcerpt(html);
   } catch (err) {
     console.error('[chabad] fetchTanyaExcerpt failed:', err.message);
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Preview-only HTML scrapers (used by /api/preview-state, never by scheduler)
+// ---------------------------------------------------------------------------
+
+/**
+ * Fetch the Chumash/Torah-reading heading for a given date via HTML scrape.
+ * Uses torahreading.asp (chumash.asp returns 403 with tdate param).
+ * @param {Date} date
+ * @returns {Promise<string|null>}
+ */
+export async function fetchChumashForDate(date) {
+  try {
+    const tdate = `${date.getMonth() + 1}/${date.getDate()}/${date.getFullYear()}`;
+    const resp = await fetch(
+      `https://www.chabad.org/dailystudy/torahreading.asp?tdate=${tdate}`,
+      { headers: { 'User-Agent': UA } }
+    );
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    return extractH2(await resp.text()) || null;
+  } catch (err) {
+    console.error('[chabad] fetchChumashForDate failed:', err.message);
+    return null;
+  }
+}
+
+/**
+ * Fetch the Tehillim heading for a given date via HTML scrape.
+ * @param {Date} date
+ * @returns {Promise<string|null>}
+ */
+export async function fetchTehillimForDate(date) {
+  try {
+    const tdate = `${date.getMonth() + 1}/${date.getDate()}/${date.getFullYear()}`;
+    const resp = await fetch(
+      `https://www.chabad.org/dailystudy/tehillim.asp?tdate=${tdate}`,
+      { headers: { 'User-Agent': UA } }
+    );
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    return extractH2(await resp.text()) || null;
+  } catch (err) {
+    console.error('[chabad] fetchTehillimForDate failed:', err.message);
     return null;
   }
 }

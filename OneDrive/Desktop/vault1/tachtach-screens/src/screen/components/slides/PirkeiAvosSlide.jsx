@@ -35,6 +35,7 @@ export default function PirkeiAvosSlide({ cache, tokens }) {
         fontStyle: 'italic',
         color: tokens.dim,
         direction: 'ltr',
+        unicodeBidi: 'isolate',
         marginBottom: '24px',
       }}>
         Ethics of the Fathers
@@ -76,6 +77,7 @@ export default function PirkeiAvosSlide({ cache, tokens }) {
             fontWeight: 400,
             color: tokens.dim,
             direction: 'ltr',
+            unicodeBidi: 'isolate',
             marginTop: '2px',
           }}>
             {perekInfo.englishName}
@@ -88,6 +90,7 @@ export default function PirkeiAvosSlide({ cache, tokens }) {
           color: tokens.dim,
           fontStyle: 'italic',
           direction: 'ltr',
+          unicodeBidi: 'isolate',
         }}>
           Not in season
         </div>

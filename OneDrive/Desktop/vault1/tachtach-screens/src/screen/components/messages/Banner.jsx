@@ -2,56 +2,72 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { fonts } from '../../styles/tokens.js';
 
-export default function Banner({ banners, tokens }) {
+const SIZE_MAP = {
+  small:  { height: 28, fontSize: 14 },
+  normal: { height: 34, fontSize: 16 },
+  large:  { height: 48, fontSize: 22 },
+};
+
+const SPEED_MAP = {
+  slow:   0.38,
+  normal: 0.22,
+  fast:   0.12,
+};
+
+export default function Banner({ banners, tokens, bannerSettings }) {
   if (!banners?.length) return null;
 
-  const text = banners.map(b => b.textHe || b.textEn || b.text).join('    \u2726    ');
-  const scrollDuration = Math.max(14, text.length * 0.22);
+  // Per-message settings take precedence over global banner settings
+  const msg = banners[0];
+  const size  = SIZE_MAP[msg?.bannerSize  || bannerSettings?.size]  || SIZE_MAP.normal;
+  const speed = SPEED_MAP[msg?.bannerSpeed || bannerSettings?.speed] ?? SPEED_MAP.normal;
+  const repeat = msg?.bannerRepeat || bannerSettings?.repeat || 'loop';
+
+  const singleText = banners.map(b => b.textHe || b.textEn || b.text).join('  \u2003|\u2003  ');
+  const singleWithTail = singleText + '   \u2014   ';
+  const REPEATS = Math.max(3, Math.ceil(400 / (singleWithTail.length + 2)));
+  const text = Array(REPEATS).fill(singleWithTail).join('');
+  const scrollDuration = Math.max(10, text.length * speed);
+
+  const transition = repeat === 'wait'
+    ? { duration: scrollDuration, repeat: Infinity, repeatDelay: 4, ease: 'linear' }
+    : { duration: scrollDuration, repeat: Infinity, ease: 'linear' };
 
   return (
     <div style={{
       width: '100%',
-      height: '34px',
+      height: `${size.height}px`,
       display: 'flex',
       alignItems: 'center',
       overflow: 'hidden',
-      background: `linear-gradient(to top, ${tokens.bg}, rgba(18,16,12,0.95))`,
+      background: `linear-gradient(to top, ${tokens.bg}, ${tokens.bg}e8)`,
       borderTop: `1px solid ${tokens.framePrimary}`,
       position: 'relative',
     }}>
       {/* Left gradient fade */}
       <div style={{
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        width: '60px',
-        height: '100%',
+        position: 'absolute', top: 0, left: 0, width: '60px', height: '100%',
         background: `linear-gradient(to right, ${tokens.bg}, transparent)`,
-        zIndex: 2,
-        pointerEvents: 'none',
+        zIndex: 2, pointerEvents: 'none',
       }} />
-
       {/* Right gradient fade */}
       <div style={{
-        position: 'absolute',
-        top: 0,
-        right: 0,
-        width: '60px',
-        height: '100%',
+        position: 'absolute', top: 0, right: 0, width: '60px', height: '100%',
         background: `linear-gradient(to left, ${tokens.bg}, transparent)`,
-        zIndex: 2,
-        pointerEvents: 'none',
+        zIndex: 2, pointerEvents: 'none',
       }} />
 
       <motion.div
         animate={{ x: ['100%', '-100%'] }}
-        transition={{ duration: scrollDuration, repeat: Infinity, ease: 'linear' }}
+        transition={transition}
         style={{
           whiteSpace: 'nowrap',
           fontFamily: fonts.hebrewPrimary,
-          fontSize: '16px',
+          fontSize: `${size.fontSize}px`,
           fontWeight: 500,
           color: tokens.gold,
+          direction: 'rtl',
+          unicodeBidi: 'plaintext',
           zIndex: 1,
         }}
       >

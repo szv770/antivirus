@@ -1,0 +1,1384 @@
+- generic [active] [ref=e1]:
+  - text:   
+  - generic [ref=e3]:
+    - generic [ref=e5]:
+      - generic [ref=e6]: ב"ה
+      - generic [ref=e7]:
+        - generic:
+          - link "Login" [ref=e10] [cursor=pointer]:
+            - /url: /tools/login/default.asp?aid=1808838&page=-%2fdailystudy%2frambam.asp%3ftdate%3d5%2f6%2f2026
+            - text: Login
+          - link "Ask the Rabbi" [ref=e12] [cursor=pointer]:
+            - /url: /asktherabbi/default_cdo/jewish/Ask-the-Rabbi.htm
+            - text: Ask the Rabbi
+          - generic [ref=e14] [cursor=pointer]: Find a Center
+          - generic [ref=e16] [cursor=pointer]: Tools
+          - link "Donate" [ref=e18] [cursor=pointer]:
+            - /url: /tools/donate/donate.asp?AID=161548&sc=t1808838
+            - text: Donate
+          - generic [ref=e20] [cursor=pointer]: English
+      - generic [ref=e21]:
+        - link " " [ref=e22] [cursor=pointer]:
+          - /url: /
+          - generic [ref=e23]: 
+          - generic [ref=e24]: 
+        - generic [ref=e26] [cursor=pointer]: 
+        - generic [ref=e27]:
+          - link " Today is Wed. May 6, 2026 | Iyar 19, 5786" [ref=e28] [cursor=pointer]:
+            - /url: /calendar/view/day.htm
+            - generic [ref=e29]: 
+            - generic [ref=e30]: Today is
+            - generic [ref=e31]: Wed. May 6, 2026 | Iyar 19, 5786
+          - text: 
+    - text: 
+    - generic [ref=e33]:
+      - link:
+        - /url: /
+      - table [ref=e34]:
+        - rowgroup [ref=e35]:
+          - row "Jewish Practice Learning & Values Community & Family Inspiration & Entertainment" [ref=e36]:
+            - cell "Jewish Practice" [ref=e37]:
+              - generic [ref=e40] [cursor=pointer]: Jewish Practice
+            - cell [ref=e41]:
+              - img [ref=e42]
+            - cell "Learning & Values" [ref=e43]:
+              - generic [ref=e46] [cursor=pointer]: Learning & Values
+            - cell [ref=e47]:
+              - img [ref=e48]
+            - cell "Community & Family" [ref=e49]:
+              - generic [ref=e52] [cursor=pointer]: Community & Family
+            - cell [ref=e53]:
+              - img [ref=e54]
+            - cell "Inspiration & Entertainment" [ref=e55]:
+              - generic [ref=e58] [cursor=pointer]: Inspiration & Entertainment
+      - table [ref=e59]:
+        - rowgroup [ref=e60]:
+          - row "" [ref=e61]:
+            - cell "" [ref=e62]:
+              - generic [ref=e64]:
+                - button "" [ref=e66] [cursor=pointer]
+                - textbox "Search" [ref=e68]
+  - generic [ref=e72]:
+    - generic [ref=e73]:
+      - banner [ref=e75]:
+        - generic [ref=e76]:
+          - text: 
+          - link "Daily Study" [ref=e77] [cursor=pointer]:
+            - /url: /dailystudy/default_cdo/jewish/Daily-Study.htm
+        - heading "Rambam - 1 Chapter a Day" [level=1] [ref=e78]
+        - heading "Berachot - Chapter 3" [level=2] [ref=e80]
+      - generic [ref=e81]:
+        - generic [ref=e82]:
+          - generic [ref=e84]:
+            - generic [ref=e85]: Wednesday, 19 Iyar 5786 / May 6, 2026
+            - generic [ref=e86]:
+              - generic [ref=e87]:
+                - button "Today" [disabled]
+              - link "" [ref=e89] [cursor=pointer]:
+                - /url: /dailystudy/rambam.asp?tdate=5/5/2026&rambamChapters=1
+                - generic [ref=e90]: 
+              - link "" [ref=e92] [cursor=pointer]:
+                - /url: /dailystudy/rambam.asp?tdate=5/7/2026&rambamChapters=1
+                - generic [ref=e93]: 
+              - button "" [ref=e95] [cursor=pointer]:
+                - generic [ref=e96]: 
+          - generic [ref=e97]:
+            - generic [ref=e98]:
+              - generic [ref=e99]:
+                - generic [ref=e100]:
+                  - generic [ref=e101]: Classes on 1 Chapter Rambam
+                  - list [ref=e102]:
+                    - listitem [ref=e103]:
+                      - link "Yehoshua B. Gordon" [ref=e104] [cursor=pointer]:
+                        - /url: /article.asp?aid=1874510
+                      - text: (29:37)
+                      - generic [ref=e105]:
+                        - link "Watch" [ref=e106] [cursor=pointer]:
+                          - /url: /article.asp?aid=1874510
+                        - link "Listen" [ref=e107] [cursor=pointer]:
+                          - /url: /article.asp?aid=1874702
+                        - link "Download" [ref=e108] [cursor=pointer]:
+                          - /url: /multimedia/filedownload_cdo/aid/1874702
+                        - generic [ref=e109]:
+                          - link "Podcast" [ref=e110] [cursor=pointer]:
+                            - /url: javascript:;
+                            - generic [ref=e111]: 
+                            - text: Podcast
+                          - text: 
+                    - listitem [ref=e112]:
+                      - link "SIE Rambam" [ref=e113] [cursor=pointer]:
+                        - /url: /article.asp?aid=139036
+                      - text: (14:46)
+                      - generic [ref=e114]:
+                        - link "Listen" [ref=e115] [cursor=pointer]:
+                          - /url: /article.asp?aid=139036
+                        - link "Download" [ref=e116] [cursor=pointer]:
+                          - /url: /multimedia/filedownload_cdo/aid/139036
+                        - generic [ref=e117]:
+                          - link "Podcast" [ref=e118] [cursor=pointer]:
+                            - /url: javascript:;
+                            - generic [ref=e119]: 
+                            - text: Podcast
+                          - text: 
+                    - listitem [ref=e120]:
+                      - link "Avraham Zajac" [ref=e121] [cursor=pointer]:
+                        - /url: /article.asp?aid=5923377
+                      - text: (22:36)
+                      - generic [ref=e122]:
+                        - link "Watch" [ref=e123] [cursor=pointer]:
+                          - /url: /article.asp?aid=5923377
+                        - link "Listen" [ref=e124] [cursor=pointer]:
+                          - /url: /article.asp?aid=5925405
+                        - link "Download" [ref=e125] [cursor=pointer]:
+                          - /url: /multimedia/filedownload_cdo/aid/5925405
+                        - generic [ref=e126]:
+                          - link "Podcast" [ref=e127] [cursor=pointer]:
+                            - /url: javascript:;
+                            - generic [ref=e128]: 
+                            - text: Podcast
+                          - text: 
+                    - listitem [ref=e129]:
+                      - link "Raleigh Resnick" [ref=e130] [cursor=pointer]:
+                        - /url: /article.asp?aid=5033468
+                      - text: (7:59)
+                      - generic [ref=e131]:
+                        - link "Watch" [ref=e132] [cursor=pointer]:
+                          - /url: /article.asp?aid=5033468
+                        - link "Listen" [ref=e133] [cursor=pointer]:
+                          - /url: /article.asp?aid=5035529
+                        - link "Download" [ref=e134] [cursor=pointer]:
+                          - /url: /multimedia/filedownload_cdo/aid/5035529
+                        - generic [ref=e135]:
+                          - link "Podcast" [ref=e136] [cursor=pointer]:
+                            - /url: javascript:;
+                            - generic [ref=e137]: 
+                            - text: Podcast
+                          - text: 
+                    - listitem [ref=e138]:
+                      - link "Levi Rapoport" [ref=e139] [cursor=pointer]:
+                        - /url: /article.asp?aid=6044528
+                      - text: (19:42)
+                      - generic [ref=e140]:
+                        - link "Listen" [ref=e141] [cursor=pointer]:
+                          - /url: /article.asp?aid=6044528
+                        - link "Download" [ref=e142] [cursor=pointer]:
+                          - /url: /multimedia/filedownload_cdo/aid/6044528
+                    - listitem [ref=e143]:
+                      - link "Mendel Yusewitz" [ref=e144] [cursor=pointer]:
+                        - /url: /article.asp?aid=6312072
+                      - text: (11:14)
+                      - generic [ref=e145]:
+                        - link "Listen" [ref=e146] [cursor=pointer]:
+                          - /url: /article.asp?aid=6312072
+                        - link "Download" [ref=e147] [cursor=pointer]:
+                          - /url: /multimedia/filedownload_cdo/aid/6312072
+                    - listitem [ref=e148]:
+                      - link "Moshe Wolberg" [ref=e149] [cursor=pointer]:
+                        - /url: /article.asp?aid=6138606
+                      - text: (25:43)
+                      - generic [ref=e150]:
+                        - link "Listen" [ref=e151] [cursor=pointer]:
+                          - /url: /article.asp?aid=6138606
+                        - link "Download" [ref=e152] [cursor=pointer]:
+                          - /url: /multimedia/filedownload_cdo/aid/6138606
+                  - generic [ref=e153] [cursor=pointer]:
+                    - text: View more classes
+                    - generic [ref=e154]: 
+                  - text:    
+                - generic [ref=e157]:
+                  - generic [ref=e158]: "Show content in:"
+                  - generic [ref=e159]:
+                    - generic [ref=e160] [cursor=pointer]: English
+                    - generic [ref=e161] [cursor=pointer]: Both
+                    - generic [ref=e162] [cursor=pointer]: Hebrew
+                - generic [ref=e163]:
+                  - heading "Berachot - Chapter 3" [level=2] [ref=e164]
+                  - paragraph
+                  - paragraph
+                  - generic [ref=e166]:
+                    - generic [ref=e167]:
+                      - generic [ref=e168]:
+                        - link "1" [ref=e169] [cursor=pointer]:
+                          - /url: "#v1"
+                        - text: "There are five species of grain:"
+                        - link "1" [ref=e170] [cursor=pointer]:
+                          - /url: javascript:doFootnote('1a927671');
+                        - text: wheat, barley,
+                        - link "2" [ref=e171] [cursor=pointer]:
+                          - /url: javascript:doFootnote('2a927671');
+                        - text: spelt,
+                        - link "3" [ref=e172] [cursor=pointer]:
+                          - /url: javascript:doFootnote('3a927671');
+                        - text: oats,
+                        - link "4" [ref=e173] [cursor=pointer]:
+                          - /url: javascript:doFootnote('4a927671');
+                        - text: and rye.
+                        - link "5" [ref=e174] [cursor=pointer]:
+                          - /url: javascript:doFootnote('5a927671');
+                        - text: Spelt is a sub-species of wheat, and oats and rye are sub-species of barley.
+                        - link "6" [ref=e175] [cursor=pointer]:
+                          - /url: javascript:doFootnote('6a927671');
+                      - generic [ref=e176]:
+                        - link "א" [ref=e177] [cursor=pointer]:
+                          - /url: "#v1"
+                        - text: "חֲמִשָּׁה מִינִין הֵן: הַחִטִּין וְהַשְּׂעוֹרִין וְהַכֻּסְּמִין וְשִׁבֹּלֶת שׁוּעָל וְשִׁפּוֹן. הַכֻּסְּמִין מִמִּין הַחִטִּין; וְשִׁבֹּלֶת שׁוּעָל וְשִׁפּוֹן מִמִּין הַשְּׂעוֹרִים."
+                    - generic [ref=e178]:
+                      - generic [ref=e179]: When these five species are in their stalks, they are referred to as ‘tevuah’.
+                      - generic [ref=e180]: וַחֲמִשָּׁה מִינִין הָאֵלּוּ, כְּשֶׁהֵן שִׁבָּלִים – נִקְרָאִים 'תְּבוּאָה' בְּכָל מָקוֹם.
+                    - generic [ref=e181]:
+                      - generic [ref=e182]:
+                        - text: After they have been threshed and winnowed, they are referred to as ‘grain’.
+                        - link "7" [ref=e183] [cursor=pointer]:
+                          - /url: javascript:doFootnote('7a927671');
+                      - generic [ref=e184]: וְאַחַר שֶׁדָּשִׁין וְזוֹרִין אוֹתָן נִקְרָאִין 'דָּגָן'.
+                    - generic [ref=e185]:
+                      - generic [ref=e186]:
+                        - text: When they have been milled and their flour kneaded and baked, they are referred to as ‘bread’.
+                        - link "8" [ref=e187] [cursor=pointer]:
+                          - /url: javascript:doFootnote('8a927671');
+                      - generic [ref=e188]: וּכְשֶׁטּוֹחֲנִין אוֹתָן וְלָשִׁין אֶת קִמְחָן וְאוֹפִין אוֹתָן – נִקְרָאִין 'פַּת'.
+                    - generic [ref=e189]:
+                      - generic [ref=e190]:
+                        - text: Bread made from these species is referred to as bread without any additional modifier.
+                        - link "9" [ref=e191] [cursor=pointer]:
+                          - /url: javascript:doFootnote('9a927671');
+                      - generic [ref=e192]: וְהַפַּת הַנַּעֲשֶׂה מֵאֶחָד מֵהֶן הִיא הַנִּקְרֵאת 'פַּת' בְּכָל מָקוֹם בְּלֹא לִוּוּי.
+                    - generic [ref=e193]:
+                      - generic [ref=e194]:
+                        - link "2" [ref=e195] [cursor=pointer]:
+                          - /url: "#v2"
+                        - text: Before eating bread,
+                        - link "10" [ref=e196] [cursor=pointer]:
+                          - /url: javascript:doFootnote('10a927671');
+                        - text: a person should recite the blessing, “Blessed are You, God, our Lord, King of the universe, Who brings forth bread from the earth.”
+                        - link "11" [ref=e197] [cursor=pointer]:
+                          - /url: javascript:doFootnote('11a927671');
+                        - text: Afterwards, he should recite the four blessings of grace.
+                      - generic [ref=e198]:
+                        - link "ב" [ref=e199] [cursor=pointer]:
+                          - /url: "#v2"
+                        - text: "הָאוֹכֵל פַּת – חַיָּב לְבָרֵךְ לְפָנֶיהָ: 'בָּרוּךְ אַתָּה יְיָ אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם הַמּוֹצִיא לֶחֶם מִן הָאָרֶץ'. וּלְאַחֲרֶיהָ אַרְבַּע בְּרָכוֹת."
+                    - generic [ref=e200]:
+                      - generic [ref=e201]:
+                        - text: Before eating kernels of grain that have been cooked without being processed,
+                        - link "12" [ref=e202] [cursor=pointer]:
+                          - /url: javascript:doFootnote('12a927671');
+                        - text: a person should recite the blessing borey pri ha’adamah.
+                        - link "13" [ref=e203] [cursor=pointer]:
+                          - /url: javascript:doFootnote('13a927671');
+                        - text: Afterwards, he should recite the blessing borey nefashot rabbot.
+                        - link "14" [ref=e204] [cursor=pointer]:
+                          - /url: javascript:doFootnote('14a927671');
+                      - generic [ref=e205]: אָכַל דָּגָן שָׁלוּק כְּמוֹ שֶׁהוּא – מְבָרֵךְ לְפָנָיו 'בּוֹרֵא פְּרִי הָאֲדָמָה'; וּלְאַחֲרָיו 'בּוֹרֵא נְפָשׁוֹת רַבּוֹת'.
+                    - generic [ref=e206]:
+                      - generic [ref=e207]:
+                        - text: Before eating flour,
+                        - link "15" [ref=e208] [cursor=pointer]:
+                          - /url: javascript:doFootnote('15a927671');
+                        - text: a person should recite the blessing shehakol. Afterwards, he should recite the blessing borey nefashot rabbot.
+                        - link "16" [ref=e209] [cursor=pointer]:
+                          - /url: javascript:doFootnote('16a927671');
+                      - generic [ref=e210]: אָכַל קֶמַח – מְבָרֵךְ לְפָנָיו 'שֶׁהַכֹּל' וּלְאַחֲרָיו 'בּוֹרֵא נְפָשׁוֹת רַבּוֹת'.
+                    - generic [ref=e211]:
+                      - generic [ref=e212]:
+                        - link "3" [ref=e213] [cursor=pointer]:
+                          - /url: "#v3"
+                        - text: "The following rules apply when a person cooks flour from one of the five species of grain, which has been mixed with water or other liquids: If the mixture is thick, so that it is fit to be eaten and chewed,"
+                        - link "17" [ref=e214] [cursor=pointer]:
+                          - /url: javascript:doFootnote('17a927671');
+                        - text: one should recite the blessing borey minei mezonot beforehand and the blessing al hamichyah v’al hakalkalah afterward.
+                        - link "18" [ref=e215] [cursor=pointer]:
+                          - /url: javascript:doFootnote('18a927671');
+                        - text: If the mixture is thin, so that it is fit to be drunk, one should recite the blessing shehakol beforehand and the blessing borey nefashot rabbot afterward.
+                        - link "19" [ref=e216] [cursor=pointer]:
+                          - /url: javascript:doFootnote('19a927671');
+                      - generic [ref=e217]:
+                        - link "ג" [ref=e218] [cursor=pointer]:
+                          - /url: "#v3"
+                        - text: "קֶמַח שֶׁל אֶחָד מֵחֲמֵשֶּׁת הַמִּינִין (ששלקהו) [שֶׁקָלָהוֹ] וְעֵרְבוֹ בְמַיִם אוֹ בִשְׁאָר מַשְקִים: אִם הָיָה עָבֶה כְּדֵי שֶׁיִּהְיֶה רָאוּי לַאֲכִילָה וּלְלָעֳסוֹ – מְבָרֵךְ עָלָיו בַּתְּחִלָּה 'בּוֹרֵא מִינֵי מְזוֹנוֹת', וּלְבַסּוֹף 'עַל הַמִּחְיָה וְעַל הַכַּלְכָּלָה'; וְאִם הָיָה רַךְ כְּדֵי שֶׁיִּהְיֶה רָאוּי לִשְׁתִיָּה – מְבָרֵךְ עָלָיו בַּתְּחִלָּה 'שֶׁהַכֹּל', וּלְבַסּוֹף 'בּוֹרֵא נְפָשוֹת רַבּוֹת'."
+                    - generic [ref=e219]:
+                      - generic [ref=e220]:
+                        - link "4" [ref=e221] [cursor=pointer]:
+                          - /url: "#v4"
+                        - text: "The blessing borey minei mezonot is recited before partaking of any of the following foods: a) flour from one of the five species of grain that was cooked in a pot—whether alone or whether it was mixed together with other ingredients—e.g., dumplings or the like;"
+                        - link "20" [ref=e222] [cursor=pointer]:
+                          - /url: javascript:doFootnote('20a927671');
+                        - text: b) grain that was divided or crushed and cooked in a pot—e.g., groats or grits.
+                        - link "21" [ref=e223] [cursor=pointer]:
+                          - /url: javascript:doFootnote('21a927671');
+                        - text: These two categories are referred to as cooked dishes. The same laws also apply to any dish in which flour or bread from the five species of grain was mixed.
+                        - link "22" [ref=e224] [cursor=pointer]:
+                          - /url: javascript:doFootnote('22a927671');
+                      - generic [ref=e225]:
+                        - link "ד" [ref=e226] [cursor=pointer]:
+                          - /url: "#v4"
+                        - text: קֶמַח שֶׁל אֶחָד מֵחֲמֵשֶּׁת הַמִּינִין שֶׁבִּשְּׁלוֹ בִקְדֵרָה, בֵּין לְבַדּוֹ בֵּין שֶׁעֵרְבוֹ עִם דְבָרִים אֲחֵרִים, כְּגוֹן לְבִיבוֹת וְכַיּוֹצֵא בָהֶן; וְכֵן הַדָּגָן שֶׁחִלְּקוֹ אוֹ כָּתְשׁוֹ וּבִשְּׁלוֹ בִּקְדֵרָה, כְּגוֹן הָרִיפוֹת וְגֶּרֶשׂ הַכַּרְמֶל וְכַיּוֹצֵא בָהֶן, וְכָל זֶה הוּא הַנִּקְרָא 'מַעֲשֵׂה קְדֵרָה'; וְכֵן כָּל תַּבְשִׁיל שֶׁעֵרֵב בּוֹ מֵחֲמֵשֶּׁת הַמִּינִין בֵּין קֶמַח בֵּין פַּת – בַּתְּחִלָּה מְבָרֵךְ עָלָיו 'בּוֹרֵא מִינֵי מְזוֹנוֹת'.
+                    - generic [ref=e227]:
+                      - generic [ref=e228]:
+                        - link "5" [ref=e229] [cursor=pointer]:
+                          - /url: "#v5"
+                        - text: When does the above apply? When the person considers the flour or bread from the five species of grain as the primary element of the mixture and not as a secondary element. If, however, the flour or bread from the five species of grain is a secondary element of a mixture, the person should recite the appropriate blessing over the primary food, and thus fulfill his obligation regarding the secondary food.
+                        - link "23" [ref=e230] [cursor=pointer]:
+                          - /url: javascript:doFootnote('23a927671');
+                      - generic [ref=e231]:
+                        - link "ה" [ref=e232] [cursor=pointer]:
+                          - /url: "#v5"
+                        - text: בַּמֶּה דְבָרִים אֲמוּרִים? כְּשֶׁהָיָה הַמִּין הַזֶּה חָשׁוּב אֶצְלוֹ וְלֹא הָיָה טְפֵלָה. אֲבָל אִם הָיָה אֶחָד מֵחֲמֵשֶּׁת הַמִּינִין שֶׁעֵרֵב טְפֵלָה – אֵינוֹ מְבָרֵךְ אֶלָּא עַל הָעִקָר, וּפוֹטֵר אֶת הַטְּפֵלָה.
+                    - generic [ref=e233]:
+                      - generic [ref=e234]:
+                        - text: "This is a major principle with regard to blessings: Whenever a food contains primary and secondary elements, a person should recite a blessing over the primary element, and thus fulfill his obligation regarding the secondary element."
+                        - link "24" [ref=e235] [cursor=pointer]:
+                          - /url: javascript:doFootnote('24a927671');
+                      - generic [ref=e236]: "וְזֶה כְּלָל בַּבְּרָכוֹת: כָּל שֶׁהוּא עִקָר וְעִמּוֹ טְפֵלָה – מְבָרֵךְ עַל הָעִקָר וּפוֹטֵר אֶת הַטְּפֵלָה."
+                    - generic [ref=e237]:
+                      - generic [ref=e238]:
+                        - text: This principle applies regardless of whether the secondary element is mixed together
+                        - link "25" [ref=e239] [cursor=pointer]:
+                          - /url: javascript:doFootnote('25a927671');
+                        - text: with the primary element or not.
+                        - link "26" [ref=e240] [cursor=pointer]:
+                          - /url: javascript:doFootnote('26a927671');
+                      - generic [ref=e241]: בֵּין שֶׁהָיְתָה הַטְּפֵלָה מְעֹרֶבֶת עִם הָעִקָר בֵּין שֶׁלֹּא הָיְתָה מְעֹרֶבֶת.
+                    - generic [ref=e242]:
+                      - generic [ref=e243]:
+                        - link "6" [ref=e244] [cursor=pointer]:
+                          - /url: "#v6"
+                        - text: What is an example of a secondary food mixed together with a primary food? Cooked turnips or cabbage to which flour from one of the five species was added so that it would hold together. The blessing borey minei mezonot is not recited, because the turnips are of primary importance and the flour is secondary.
+                        - link "27" [ref=e245] [cursor=pointer]:
+                          - /url: javascript:doFootnote('27a927671');
+                        - text: Similarly, whenever a substance is added to hold food together, to add fragrance, or to color a dish, it is considered secondary. If, however, it was added in order to add flavor to the food, it is considered of primary importance.
+                        - link "28" [ref=e246] [cursor=pointer]:
+                          - /url: javascript:doFootnote('28a927671');
+                      - generic [ref=e247]:
+                        - link "ו" [ref=e248] [cursor=pointer]:
+                          - /url: "#v6"
+                        - text: כֵּיצַד הִיא הַטְּפֵלָה הַמְעֹרֶבֶת? כְּגוֹן לֶפֶת אוֹ כְרוּב שֶׁבִּשְּׁלוֹ, וְעֵרֵב בּוֹ קֶמַח שֶׁל אֶחָד מֵחֲמֵשֶּׁת הַמִּינִין כְּדֵי לְדַבְּקוֹ – אֵינוֹ מְבָרֵךְ עָלָיו 'בּוֹרֵא מִינֵי מְזוֹנוֹת'. שֶׁהַלֶּפֶת הוּא הָעִקָר וְקִמְחוֹ טְפֵלָה. שֶׁכָּל דָּבָר שֶׁמְעַרְבִין אוֹתוֹ לְדַבֵּק אוֹ כְּדֵי לִיתֵּן רֵיחַ אוֹ כְּדֵי לִצְבֹּעַ אֶת הַתַּבְשִׁיל הֲרֵי זוֹ טְפֵלָה. אֲבָל אִם עֵרֵב כְּדֵי לִיתֵּן טַעַם בַּתַּעֲרֹבֶת – הֲרֵי הוּא עִקָר.
+                    - generic [ref=e249]:
+                      - generic [ref=e250]: Accordingly, when sweets are made by cooking honey and mixing it with starch so that it will stick together, the blessing borey minei mezonot is not recited, because the honey is of primary importance.
+                      - generic [ref=e251]: לְפִיכָךְ, מִינֵי דְּבַשׁ שֶׁמְבַשְּׁלִין אוֹתָן וְנוֹתְנִין בָּהֶן חֲלֵב חִטָּה כְּדֵי לְדַבֵּק וְעוֹשִין מֵהֶן מִינֵי מְתִיקָה – אֵינוֹ מְבָרֵךְ עָלָיו 'בּוֹרֵא מִינֵי מְזוֹנוֹת', מִפְּנֵי שֶׁהַדְּבָשׁ הוּא הָעִקָר.
+                    - generic [ref=e252]:
+                      - generic [ref=e253]:
+                        - link "7" [ref=e254] [cursor=pointer]:
+                          - /url: "#v7"
+                        - text: What is an example of a secondary food which is not mixed together? A person who wants to eat salted fish and eats bread with it so that the heavy brine will not harm his throat or tongue.
+                        - link "29" [ref=e255] [cursor=pointer]:
+                          - /url: javascript:doFootnote('29a927671');
+                        - text: In this instance, he should recite a blessing on the salted fish, and by doing so fulfill his obligation regarding the bread, because the bread is secondary. The same principle applies in other similar situations.
+                        - link "30" [ref=e256] [cursor=pointer]:
+                          - /url: javascript:doFootnote('30a927671');
+                      - generic [ref=e257]:
+                        - link "ז" [ref=e258] [cursor=pointer]:
+                          - /url: "#v7"
+                        - text: כֵּיצַד הִיא הַטְּפֵלָה שֶׁאֵינָהּ מְעֹרֶבֶת? הֲרֵי שֶׁצָּרִיךְ לֶאֱכֹל דָּג מָלִיחַ, וְאָכַל הַפַּת עִמּוֹ כְּדֵי שֶׁלֹּא יַזִּיק הַמֶלַח גְּרוֹנוֹ וּלְשׁוֹנוֹ – הֲרֵי זֶה מְבָרֵךְ עַל הַמָּלִיחַ וּפוֹטֵר אֶת הַפַּת, מִפְּנֵי שֶׁהַפַּת טְפֵלָה לוֹ. וְכֵן כָּל כַּיּוֹצֵא בָזֶה.
+                    - generic [ref=e259]:
+                      - generic [ref=e260]:
+                        - link "8" [ref=e261] [cursor=pointer]:
+                          - /url: "#v8"
+                        - text: "The following rules apply when bread was broken into pieces and cooked in a pot or mixed into soup: If the pieces are the size of an olive"
+                        - link "31" [ref=e262] [cursor=pointer]:
+                          - /url: javascript:doFootnote('31a927671');
+                        - text: or they can be recognized as bread and their appearance has not changed, the blessing hamotzi should be recited before partaking of them. If, however, they are not the size of an olive or they no longer resemble bread because of the cooking process, the blessing borey minei mezonot should be recited before partaking of them.
+                        - link "32" [ref=e263] [cursor=pointer]:
+                          - /url: javascript:doFootnote('32a927671');
+                      - generic [ref=e264]:
+                        - link "ח" [ref=e265] [cursor=pointer]:
+                          - /url: "#v8"
+                        - text: "הַפַּת שֶׁפָּתַת אוֹתָהּ פִּתִּים וּבִשְׁלָהּ בִקְדֵרָה אוֹ לָשָׁהּ בְּמָרָק: אִם יֵשׁ בִּפְּתִיתִין כְּזַיִת אוֹ שֶׁנִּכָּר שֶׁהֵן פַּת וְלֹא נִשְׁתַּנָּה צוּרָתָהּ – מְבָרֵךְ עָלֶיהָ בַּתְּחִלָּה 'הַמּוֹצִיא'; וְאִם אֵין בָּהֶן כְּזַיִת, אוֹ שֶׁעָבְרָה צוּרַת הַפַּת בַּבִּשּׁוּל - מְבָרֵךְ עָלֶיהָ בַּתְּחִלָּה 'בּוֹרֵא מִינֵי מְזוֹנוֹת'."
+                    - generic [ref=e266]:
+                      - generic [ref=e267]:
+                        - link "9" [ref=e268] [cursor=pointer]:
+                          - /url: "#v9"
+                        - text: Before partaking of dough baked over the ground
+                        - link "33" [ref=e269] [cursor=pointer]:
+                          - /url: javascript:doFootnote('33a927671');
+                        - text: as is baked by the Arabs living in the desert,
+                        - link "34" [ref=e270] [cursor=pointer]:
+                          - /url: javascript:doFootnote('34a927671');
+                        - text: one should recite the blessing borey minei mezonot, because it does not have the appearance of bread.
+                        - link "35" [ref=e271] [cursor=pointer]:
+                          - /url: javascript:doFootnote('35a927671');
+                      - generic [ref=e272]:
+                        - link "ט" [ref=e273] [cursor=pointer]:
+                          - /url: "#v9"
+                        - text: עִסָּה שֶׁנֶאֱפֵית בַּקַרְקַע כְּמוֹ שֶׁהָעַרְבִיִּים שׁוֹכְנֵי הַמִּדְבָּרוֹת אוֹפִים, הוֹאִיל וְאֵין עָלֶיהָ צוּרַת פַּת - מְבָרֵךְ עָלֶיהָ בַּתְּחִלָּה 'בּוֹרֵא מִינֵי מְזוֹנוֹת'.
+                    - generic [ref=e274]:
+                      - generic [ref=e275]:
+                        - text: If, however, one uses it as the basis of a meal,
+                        - link "36" [ref=e276] [cursor=pointer]:
+                          - /url: javascript:doFootnote('36a927671');
+                        - text: one should recite the blessing hamotzi.
+                        - link "37" [ref=e277] [cursor=pointer]:
+                          - /url: javascript:doFootnote('37a927671');
+                      - generic [ref=e278]: וְאִם קָבַע מְזוֹנוֹ עָלֶיהָ מְבָרֵךְ 'הַמּוֹצִיא'.
+                    - generic [ref=e279]:
+                      - generic [ref=e280]:
+                        - text: Similar laws apply to dough that was kneaded with honey, oil, or milk,
+                        - link "38" [ref=e281] [cursor=pointer]:
+                          - /url: javascript:doFootnote('38a927671');
+                        - text: or mixed together with different condiments
+                        - link "39" [ref=e282] [cursor=pointer]:
+                          - /url: javascript:doFootnote('39a927671');
+                        - text: and baked.
+                        - link "40" [ref=e283] [cursor=pointer]:
+                          - /url: javascript:doFootnote('40a927671');
+                        - text: It is referred to as pat haba’ah b’kisnin.
+                        - link "41" [ref=e284] [cursor=pointer]:
+                          - /url: javascript:doFootnote('41a927671');
+                        - text: Although it resembles bread, the blessing borey minei mezonot is recited over it.
+                      - generic [ref=e285]: וְכֵן עִסָּה שֶׁלָּשָהּ בִּדְבַשׁ אוֹ בְשֶׁמֶן אוֹ בְחָלָב, אוֹ שֶׁעֵרֵב בָּהּ מִינֵי תַּבְלִין וַאֲפָאָהּ, וְהִיא הַנִּקְרֵאת 'פַּת הַבָּאָה בְּכִיסָנִין', אַף עַל פִּי שֶׁהוּא פַּת - מְבָרֵךְ עָלֶיהָ 'בּוֹרֵא מִינֵי מְזוֹנוֹת'.
+                    - generic [ref=e286]:
+                      - generic [ref=e287]:
+                        - text: If, however, one uses it as the basis of a meal,
+                        - link "42" [ref=e288] [cursor=pointer]:
+                          - /url: javascript:doFootnote('42a927671');
+                        - text: one should recite the blessing hamotzi.
+                        - link "43" [ref=e289] [cursor=pointer]:
+                          - /url: javascript:doFootnote('43a927671');
+                      - generic [ref=e290]: וְאִם קָבַע סְעֻדָּתוֹ עָלֶיהָ מְבָרֵךְ 'הַמּוֹצִיא'.
+                    - generic [ref=e291]:
+                      - generic [ref=e292]:
+                        - link "10" [ref=e293] [cursor=pointer]:
+                          - /url: "#v10"
+                        - text: Before eating rice
+                        - link "44" [ref=e294] [cursor=pointer]:
+                          - /url: javascript:doFootnote('44a927671');
+                        - text: that has been cooked
+                        - link "45" [ref=e295] [cursor=pointer]:
+                          - /url: javascript:doFootnote('45a927671');
+                        - text: or bread made from rice,
+                        - link "46" [ref=e296] [cursor=pointer]:
+                          - /url: javascript:doFootnote('46a927671');
+                        - text: one should recite the blessing borey minei mezonot.
+                        - link "47" [ref=e297] [cursor=pointer]:
+                          - /url: javascript:doFootnote('47a927671');
+                        - text: Afterwards, the blessing borey nefashot should be recited.
+                        - link "48" [ref=e298] [cursor=pointer]:
+                          - /url: javascript:doFootnote('48a927671');
+                      - generic [ref=e299]:
+                        - link "י" [ref=e300] [cursor=pointer]:
+                          - /url: "#v10"
+                        - text: אֹרֶז שֶׁבִּשְּׁלוֹ אוֹ שֶׁעָשָׂה מִמֶּנּוּ פַּת – בַּתְּחִלָּה מְבָרֵךְ עָלָיו 'בּוֹרֵא מִינֵי מְזוֹנוֹת'; וּלְבַסּוֹף 'בּוֹרֵא נְפָשׁוֹת'.
+                    - generic [ref=e301]:
+                      - generic [ref=e302]:
+                        - text: This applies only when no other ingredients are combined together with the rice.
+                        - link "49" [ref=e303] [cursor=pointer]:
+                          - /url: javascript:doFootnote('49a927671');
+                      - generic [ref=e304]: וּבִלְבַד שֶׁלֹּא יְהֵא מְעֹרָב עִם דָּבָר אַחֵר, אֶלָּא אֹרֶז לְבַדּוֹ.
+                    - generic [ref=e305]:
+                      - generic [ref=e306]:
+                        - text: In contrast, before eating bread made from millet
+                        - link "50" [ref=e307] [cursor=pointer]:
+                          - /url: javascript:doFootnote('50a927671');
+                        - text: or other species of kitniyot,
+                        - link "51" [ref=e308] [cursor=pointer]:
+                          - /url: javascript:doFootnote('51a927671');
+                        - text: one should recite the blessing shehakol.
+                        - link "52" [ref=e309] [cursor=pointer]:
+                          - /url: javascript:doFootnote('52a927671');
+                        - text: Afterwards, the blessing borey nefashot should be recited.
+                        - link "53" [ref=e310] [cursor=pointer]:
+                          - /url: javascript:doFootnote('53a927671');
+                      - generic [ref=e311]: אֲבָל פַּת דֹּחַן, אוֹ פַּת שֶׁל שְׁאָר מִינֵי קִטְנִית – בַּתְּחִלָּה מְבָרֵךְ 'שֶׁהַכֹּל' וּלְבַסּוֹף 'בּוֹרֵא נְפָשׁוֹת רַבּוֹת'.
+                    - generic [ref=e312]:
+                      - generic [ref=e313]:
+                        - link "11" [ref=e314] [cursor=pointer]:
+                          - /url: "#v11"
+                        - text: Whenever the blessing hamotzi is recited before partaking of a food,
+                        - link "54" [ref=e315] [cursor=pointer]:
+                          - /url: javascript:doFootnote('54a927671');
+                        - text: the four blessings of grace are recited afterwards in their proper order.
+                      - generic [ref=e316]:
+                        - link "יא" [ref=e317] [cursor=pointer]:
+                          - /url: "#v11"
+                        - text: כָּל שֶׁמְּבָרְכִין עָלָיו בַּתְּחִלָּה 'הַמּוֹצִיא' – מְבָרְכִין לְאַחֲרָיו בְּסוֹף בִּרְכַּת הַמָּזוֹן כְּסִדְרָהּ אַרְבַּע בְּרָכוֹת.
+                    - generic [ref=e318]:
+                      - generic [ref=e319]:
+                        - text: Whenever the blessing borey minei mezonot is recited before partaking of a food,
+                        - link "55" [ref=e320] [cursor=pointer]:
+                          - /url: javascript:doFootnote('55a927671');
+                        - text: a single blessing, which includes the three blessings of grace, is recited afterward,
+                        - link "56" [ref=e321] [cursor=pointer]:
+                          - /url: javascript:doFootnote('56a927671');
+                        - text: except when one eats rice.
+                        - link "57" [ref=e322] [cursor=pointer]:
+                          - /url: javascript:doFootnote('57a927671');
+                      - generic [ref=e323]: וְכָל שֶׁמְּבָרְכִין עָלָיו בַּתְּחִלָּה 'בּוֹרֵא מִינֵי מְזוֹנוֹת' מְבָרְכִין בַּסּוֹף לְאַחֲרָיו בְּרָכָה אַחַת מֵעֵין שָׁלשׁ; חוּץ מִן הָאֹרֶז.
+                    - generic [ref=e324]:
+                      - generic [ref=e325]:
+                        - link "12" [ref=e326] [cursor=pointer]:
+                          - /url: "#v12"
+                        - text: When does the above apply?
+                        - link "58" [ref=e327] [cursor=pointer]:
+                          - /url: javascript:doFootnote('58a927671');
+                        - text: When a person ate more than an olive-sized portion
+                        - link "59" [ref=e328] [cursor=pointer]:
+                          - /url: javascript:doFootnote('59a927671');
+                        - text: from these foods.
+                      - generic [ref=e329]:
+                        - link "יב" [ref=e330] [cursor=pointer]:
+                          - /url: "#v12"
+                        - text: בַּמֶּה דְבָרִים אֲמוּרִים? שֶׁאָכַל מִכַּזַּיִת וּלְמַעְלָה.
+                    - generic [ref=e331]:
+                      - generic [ref=e332]:
+                        - text: If, however, he ate less than an olive-sized portion, whether from bread
+                        - link "60" [ref=e333] [cursor=pointer]:
+                          - /url: javascript:doFootnote('60a927671');
+                        - text: or from other food, or drank less than a revi’it,
+                        - link "61" [ref=e334] [cursor=pointer]:
+                          - /url: javascript:doFootnote('61a927671');
+                        - text: whether from wine
+                        - link "62" [ref=e335] [cursor=pointer]:
+                          - /url: javascript:doFootnote('62a927671');
+                        - text: or from other beverages, he should recite the appropriate blessing before partaking of the food or drink, but should not recite any blessing at all afterwards.
+                        - link "63" [ref=e336] [cursor=pointer]:
+                          - /url: javascript:doFootnote('63a927671');
+                      - generic [ref=e337]: אֲבָל אָכַל פָּחוֹת מִכַּזַּיִת, בֵּין מִן הַפַּת בֵּין מִשְׁאָר אוֹכְלִין; וְהַשּׁוֹתֶה פָּחוֹת מֵרְבִיעִית בֵּין מִן הַיַּיִן בֵּין מִשְׁאָר מַשְׁקִין – מְבָרֵךְ בַּתְּחִלָּה בְּרָכָה הָרְאוּיָה לְאוֹתוֹ הַמִּין, וּלְבַסּוֹף אֵינוֹ מְבָרֵךְ כְּלָל.
+                    - generic [ref=e338]:
+                      - generic [ref=e339]:
+                        - link "13" [ref=e340] [cursor=pointer]:
+                          - /url: "#v13"
+                        - text: "This is the text of the single blessing that includes the three blessings of grace: Blessed are You, God, our Lord, King of the universe, for the life-giving and the sustaining food,"
+                        - link "64" [ref=e341] [cursor=pointer]:
+                          - /url: javascript:doFootnote('64a927671');
+                        - text: for the precious, good, and spacious land which You have graciously given as a heritage to our ancestors.
+                        - link "65" [ref=e342] [cursor=pointer]:
+                          - /url: javascript:doFootnote('65a927671');
+                        - text: Have mercy, God, our Lord, on us, and on all Israel, Your people, and on Jerusalem, Your city, and on Zion, the abode of Your glory.
+                        - link "66" [ref=e343] [cursor=pointer]:
+                          - /url: javascript:doFootnote('66a927671');
+                        - text: And may You cause us to ascend to it and let us rejoice in its rebuilding and we will bless You in holiness and in purity.
+                        - link "67" [ref=e344] [cursor=pointer]:
+                          - /url: javascript:doFootnote('67a927671');
+                        - text: Blessed are You, God, for the land and for the sustenance.
+                        - link "68" [ref=e345] [cursor=pointer]:
+                          - /url: javascript:doFootnote('68a927671');
+                      - generic [ref=e346]:
+                        - link "יג" [ref=e347] [cursor=pointer]:
+                          - /url: "#v13"
+                        - text: "וְזוֹ הִיא בְּרָכָה אַחַת [שֶׁ]מֵעֵין שָׁלשׁ: בָּרוּךְ אַתָּה יְיָ אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם עַל הַמִּחְיָה וְעַל הַכַּלְכָּלָה וְעַל אֶרֶץ חֶמְדָּה טוֹבָה וּרְחָבָה שֶׁרָצִיתָ וְשֶׁהִנְחַלְתָּ אֶת אֲבוֹתֵינוּ רַחֵם יְיָ אֱלֹהֵינוּ עָלֵינוּ וְעַל יִשְׂרָאֵל עַמֶּךָ וְעַל יְרוּשָׁלַיִם עִירֶךָ וְעַל צִיּוֹן מִשְׁכַּן כְּבוֹדֶךָ וְהַעֲלֵנוּ לְתוֹכָהּ וְשַׂמְּחֵנוּ בְּבִנְיָינָהּ וּנְבָרֶכְךָ עָלֶיהָ בִּקְדֻשָּׁה וּבְטָהֳרָה, בָּרוּךְ אַתָּה יְיָ עַל הָאָרֶץ וְעַל הַמִּחְיָה."
+                    - generic [ref=e348]:
+                      - generic [ref=e349]:
+                        - text: On Sabbaths and festivals,
+                        - link "69" [ref=e350] [cursor=pointer]:
+                          - /url: javascript:doFootnote('69a927671');
+                        - text: one should include in this blessing a condensed reference to the sanctity of the day as one does in grace.
+                        - link "70" [ref=e351] [cursor=pointer]:
+                          - /url: javascript:doFootnote('70a927671');
+                      - generic [ref=e352]: וּבְשַׁבָּתוֹת וְיָמִים טוֹבִים, אוֹמֵר בִּבְרָכָה זוֹ בִּכְלָלָהּ מֵעֵין קְדֻשַּׁת הַיוֹם, כְּדֶרֶךְ שֶׁמַזְכִּיר בְּבִרְכַּת הַמָּזוֹן.
+                - heading "Test Yourself on Berachot Chapter 3" [level=2] [ref=e354]:
+                  - link "Test Yourself on Berachot Chapter 3" [ref=e355] [cursor=pointer]:
+                    - /url: /6016144
+                - generic [ref=e359]:
+                  - generic [ref=e360]: Footnotes
+                  - generic [ref=e361]:
+                    - generic [ref=e362]:
+                      - link "1." [ref=e363] [cursor=pointer]:
+                        - /url: "#footnoteRef1a927671"
+                      - paragraph [ref=e365]: As will be explained, there are special laws regarding the blessings recited before and after food made from these species of grain. These five species are also mentioned in Hilchot Chametz UMatzah 5:1.
+                    - generic [ref=e366]:
+                      - link "2." [ref=e367] [cursor=pointer]:
+                        - /url: "#footnoteRef2a927671"
+                      - paragraph [ref=e369]:
+                        - text: These two grains, fundamental to day-to-day life in Western society, are among the seven species for which
+                        - link "Deuteronomy 8:8" [ref=e370] [cursor=pointer]:
+                          - /url: /library/bible_cdo/aid/9972/jewish/Chapter-8.htm#v8
+                        - text: praises Eretz Yisrael for producing.
+                    - generic [ref=e371]:
+                      - link "3." [ref=e372] [cursor=pointer]:
+                        - /url: "#footnoteRef3a927671"
+                      - paragraph [ref=e374]: This is the accepted translation. There is some difficulty, however, in accepting it, since rye was not commonly grown in the Mediterranean region. In his Commentary to the Mishnah, Kilayim 1:1, the Rambam defines כוסמין as “wild wheat.”
+                    - generic [ref=e375]:
+                      - link "4." [ref=e376] [cursor=pointer]:
+                        - /url: "#footnoteRef4a927671"
+                      - paragraph [ref=e378]:
+                        - text: In his Commentary to the Mishnah (loc. cit.), the Rambam describes oats as “wild barley.”
+                        - text: The term שבולת שועל, which literally means “the kernels of the fox,” is used because, unlike wheat and barley, oat kernels grow separate from the stalk of the grain, like a fox tail, which has hairs that stand out rather than lie flat.
+                    - generic [ref=e379]:
+                      - link "5." [ref=e380] [cursor=pointer]:
+                        - /url: "#footnoteRef5a927671"
+                      - paragraph [ref=e382]: In his Commentary to the Mishnah (loc. cit.), the Rambam mentions that this grain resembles כוסמין. [For this reason, there are commentaries which interchange the translations of כוסמין and שיפון.]
+                    - generic [ref=e383]:
+                      - link "6." [ref=e384] [cursor=pointer]:
+                        - /url: "#footnoteRef6a927671"
+                      - paragraph [ref=e386]:
+                        - text: Although this statement has other implications (see Rashi,
+                        - link "Pesachim 35a)" [ref=e387] [cursor=pointer]:
+                          - /url: /torah-texts/5445033/Talmud/Pesachim/Chapter-2/35a
+                        - text: ", the Rambam mentions it here to teach us that although Deuteronomy (loc. cit.) mentions only wheat and barley, since these other three grains are sub-species of them, they are governed by the same laws."
+                    - generic [ref=e388]:
+                      - link "7." [ref=e389] [cursor=pointer]:
+                        - /url: "#footnoteRef7a927671"
+                      - paragraph [ref=e391]: "Here, also, although these statements have other halachic implications (e.g., Challah 1:2 mentions these points within the context of vows: if a person vows not to benefit from tevuah or grain, he is forbidden to benefit from these species), the Rambam is defining these terms here because he will refer to them throughout this chapter."
+                    - generic [ref=e392]:
+                      - link "8." [ref=e393] [cursor=pointer]:
+                        - /url: "#footnoteRef8a927671"
+                      - paragraph [ref=e395]: And require the ritual washing of hands and the blessing hamotzi beforehand and grace afterwards.
+                    - generic [ref=e396]:
+                      - link "9." [ref=e397] [cursor=pointer]:
+                        - /url: "#footnoteRef9a927671"
+                      - paragraph [ref=e399]: If, however, bread is made from other grains—e.g., rice or corn—it is referred to as ricebread or cornbread.
+                    - generic [ref=e400]:
+                      - link "10." [ref=e401] [cursor=pointer]:
+                        - /url: "#footnoteRef10a927671"
+                      - paragraph [ref=e403]: Made from the five species of grain mentioned in the previous halachah.
+                    - generic [ref=e404]:
+                      - link "11." [ref=e405] [cursor=pointer]:
+                        - /url: "#footnoteRef11a927671"
+                      - paragraph [ref=e407]:
+                        - generic [ref=e408]:
+                          - text: Tosafot,
+                          - link "Berachot" [ref=e409] [cursor=pointer]:
+                            - /url: /torah-texts/5299758/Talmud/Berachot/Chapter-6/38b
+                        - link "38b," [ref=e410] [cursor=pointer]:
+                          - /url: /torah-texts/5299758/Talmud/Berachot/Chapter-6/38b
+                        - text: notes that the conclusion of the blessing is taken from
+                        - link "Psalms 104:14" [ref=e411] [cursor=pointer]:
+                          - /url: /library/bible_cdo/aid/16325/jewish/Chapter-104.htm#v14
+                        - text: . Because of its importance as “the staff of life,” the Sages established a special blessing for bread in place of the blessing borey pri ha’adamah.
+                    - generic [ref=e412]:
+                      - link "12." [ref=e413] [cursor=pointer]:
+                        - /url: "#footnoteRef12a927671"
+                      - paragraph [ref=e415]: I.e., without removing the kernel’s shell or crushing it. See Halachah 4. Literally, the Rambam’s words mean “grain cooked as it is.” The Kessef Mishneh interprets this to mean “as it comes from the silo.”
+                    - generic [ref=e416]:
+                      - link "13." [ref=e417] [cursor=pointer]:
+                        - /url: "#footnoteRef13a927671"
+                      - paragraph [ref=e419]:
+                        - text: The blessing recited for eating vegetables and other products of the earth (Chapter 8, Halachah 1).
+                        - link "Berachot 37a" [ref=e420] [cursor=pointer]:
+                          - /url: /torah-texts/5299746/Talmud/Berachot/Chapter-6/37a
+                        - text: states, “A person who chews [kernels of] wheat should recite the blessing borey pri ha’adamah.” Even though the grain has been cooked, since the kernels were not processed at all, it does not warrant a blessing of greater importance (Kessef Mishnah).
+                        - text: "The Mishnah Berurah 208:3-6 discusses the question of grains that are cooked whole, but are cooked for a long period until their shell dissolves. There are authorities who recommend that unless the kernels have been cooked to the extent that they stick together as a single mass (at which point, all agree that they require the blessing: borey minei mezonot, as stated in halachot 3-4), whole grains should be eaten only in the midst of a meal containing bread. See also Halachah 4."
+                    - generic [ref=e421]:
+                      - link "14." [ref=e422] [cursor=pointer]:
+                        - /url: "#footnoteRef14a927671"
+                      - paragraph [ref=e424]: The blessing usually recited after partaking of foods other than those from the seven species for which Eretz Yisrael was praised. The same rationale mentioned above applies. Since the kernels were served without being processed, they do not warrant a blessing of greater importance.
+                    - generic [ref=e425]:
+                      - link "15." [ref=e426] [cursor=pointer]:
+                        - /url: "#footnoteRef15a927671"
+                      - paragraph [ref=e428]: Which has not been cooked.
+                    - generic [ref=e429]:
+                      - link "16." [ref=e430] [cursor=pointer]:
+                        - /url: "#footnoteRef16a927671"
+                      - paragraph [ref=e432]:
+                        - text: In this instance as well, the special blessings for grain products are not recited because the food was not prepared in the usual fashion. Furthermore, even the blessing borey pri ha’adamah is not recited, because generally people do not eat flour (Rabbenu Yitzchak Alfasi, See also
+                        - link "Berachot 36a)" [ref=e433] [cursor=pointer]:
+                          - /url: /torah-texts/5299738/Talmud/Berachot/Chapter-6/36a
+                        - text: .
+                    - generic [ref=e434]:
+                      - link "17." [ref=e435] [cursor=pointer]:
+                        - /url: "#footnoteRef17a927671"
+                      - paragraph [ref=e437]: I.e., it resembles a porridge.
+                    - generic [ref=e438]:
+                      - link "18." [ref=e439] [cursor=pointer]:
+                        - /url: "#footnoteRef18a927671"
+                      - paragraph [ref=e441]: Because of the importance of the five species of grain, the Sages ordained the recitation of a special blessing before and after partaking of them. Since this mixture is considered a food and not a beverage, it warrants the recitation of these blessings.
+                    - generic [ref=e442]:
+                      - link "19." [ref=e443] [cursor=pointer]:
+                        - /url: "#footnoteRef19a927671"
+                      - paragraph [ref=e445]: Since this mixture is considered a beverage and not a food, it does not warrant the recitation of these blessings.
+                    - generic [ref=e446]:
+                      - link "20." [ref=e447] [cursor=pointer]:
+                        - /url: "#footnoteRef20a927671"
+                      - paragraph [ref=e449]:
+                        - link "Berachot 37b" [ref=e450] [cursor=pointer]:
+                          - /url: /torah-texts/5299750/Talmud/Berachot/Chapter-6/37b
+                        - text: relates that any food that is made from the five species of grain but is not considered bread requires the blessing al hamichyah. Since these foods are cooked in a pot, they are not considered bread.
+                    - generic [ref=e451]:
+                      - link "21." [ref=e452] [cursor=pointer]:
+                        - /url: "#footnoteRef21a927671"
+                      - paragraph [ref=e454]: Since the grain kernels have been processed slightly, they are considered worthy of the special blessings ordained for foods from the five species. As mentioned in the commentary on Halachah 2, the later authorities suggest that the grains be cooked to the point that they stick together as a single mass before these blessings should be recited. If, however, both the shell of the kernel has been removed and they have been crushed, the blessing al hamichyah may be recited even when the kernels do not stick together (Mishnah Berurah 208:15).
+                    - generic [ref=e455]:
+                      - link "22." [ref=e456] [cursor=pointer]:
+                        - /url: "#footnoteRef22a927671"
+                      - paragraph [ref=e458]: As mentioned in Halachah 6, as long as the grain is included to add flavor, it is considered the primary element in the mixture, and the blessing al hamichyah should be recited, even though quantitatively, the dish contains a majority of other substances. (See Shulchan Aruch, Orach Chayim 208:2.)
+                    - generic [ref=e459]:
+                      - link "23." [ref=e460] [cursor=pointer]:
+                        - /url: "#footnoteRef23a927671"
+                      - paragraph [ref=e462]: The definition of foods as primary and secondary depends on the person’s intention and not the quantity of the foods included in the mixture (Shulchan Aruch, Orach Chayim 208:8, Mishnah Berurah 212:1).
+                    - generic [ref=e463]:
+                      - link "24." [ref=e464] [cursor=pointer]:
+                        - /url: "#footnoteRef24a927671"
+                      - paragraph [ref=e466]: This principle is quoted from the Mishnah, Berachot 6:7.
+                    - generic [ref=e467]:
+                      - link "25." [ref=e468] [cursor=pointer]:
+                        - /url: "#footnoteRef25a927671"
+                      - paragraph [ref=e470]: Thus producing a single food, as exemplified in Halachah 6.
+                    - generic [ref=e471]:
+                      - link "26." [ref=e472] [cursor=pointer]:
+                        - /url: "#footnoteRef26a927671"
+                      - paragraph [ref=e474]: In this instance, the two foods remain separate, yet the secondary food is included in the blessing recited over the primary one, as exemplified in Halachah 7.
+                    - generic [ref=e475]:
+                      - link "27." [ref=e476] [cursor=pointer]:
+                        - /url: "#footnoteRef27a927671"
+                      - paragraph [ref=e478]:
+                        - text: The Rambam is quoting
+                        - link "Berachot 39a," [ref=e479] [cursor=pointer]:
+                          - /url: /torah-texts/5299762/Talmud/Berachot/Chapter-6/39a
+                        - text: which states that this law applies even to turnips that require a large amount of flour.
+                    - generic [ref=e480]:
+                      - link "28." [ref=e481] [cursor=pointer]:
+                        - /url: "#footnoteRef28a927671"
+                      - paragraph [ref=e483]:
+                        - link "Beitzah 38a" [ref=e484] [cursor=pointer]:
+                          - /url: /torah-texts/5447290/Talmud/Beitzah/Chapter-5/38a
+                        - text: states, “Anything added for flavor is never considered negligible.”
+                        - text: The Magen Avraham 204:25 and the Chacham Tzvi (Responsum 129) explain that the Rambam’s (and the Talmud’s) statements apply only to products from the five species of grain. Whenever they are added to flavor foods, they are considered of primary importance even when, quantitatively, they are less than the other ingredients of a particular dish. In contrast, when two or more types of foods other than grain products are mixed together in a single dish and both are intended to add flavor and/or satiate the person eating, the food which is greater in quantity is considered as the primary ingredient.
+                        - text: The Kessef Mishneh adds that if the starch was added for flavor, the mixture would require the blessing borey minei mezonot. He continues, explaining that when other foods—e.g., fruits which are not usually eaten raw, are cooked in sugar to produce jam, the fruits are considered of primary importance. Hence, the blessing borey pri ha’etz should be recited. See Shulchan Aruch, Orach Chayim 204:11.
+                    - generic [ref=e485]:
+                      - link "29." [ref=e486] [cursor=pointer]:
+                        - /url: "#footnoteRef29a927671"
+                      - paragraph [ref=e488]:
+                        - text: By adding the clause, “so that the heavy brine...,” the Rambam explains the source for this ruling, Berachot 6:7, and clarifies a problem posed by the commentaries.
+                        - text: Although the Mishnah mentions the example of bread serving as a secondary food when it accompanies salted foods, the Talmud (
+                        - link "Berachot 44a)" [ref=e489] [cursor=pointer]:
+                          - /url: /torah-texts/5299802/Talmud/Berachot/Chapter-6/44a
+                        - text: "protests, and explains that in almost all situations bread would be considered the primary food. The Mishnah is describing a specific instance: people who eat fruit that originates in the area around Lake Kineret."
+                        - text: In his Commentary to the Mishnah, the Rambam explains that this refers to people who work as watchmen in orchards. They eat large quantities of fruit. Hence, in order to help their digestion, they also must partake of brine. Since the brine itself could be harmful, they eat bread with it.
+                        - text: Here, also, the Rambam is referring to a case where the person has no desire to eat bread and does so only to protect his throat. If, however, a person wanted to eat salted fish on bread and desired both the bread and the fish, he must recite the blessing hamotzi and recite grace. (See Turei Zahav 212:1-2.)
+                    - generic [ref=e490]:
+                      - link "30." [ref=e491] [cursor=pointer]:
+                        - /url: "#footnoteRef30a927671"
+                      - paragraph [ref=e493]: "Shulchan Aruch HaRav 212:2 gives another example: A person who eats bread to weaken the taste of an alcoholic beverage."
+                    - generic [ref=e494]:
+                      - link "31." [ref=e495] [cursor=pointer]:
+                        - /url: "#footnoteRef31a927671"
+                      - paragraph [ref=e497]: A k’zayit. In contemporary measure, it is equivalent to 28.8 cc according to Shiurei Torah.
+                    - generic [ref=e498]:
+                      - link "32." [ref=e499] [cursor=pointer]:
+                        - /url: "#footnoteRef32a927671"
+                      - paragraph [ref=e501]:
+                        - text: Out of faithfulness to the Rambam’s text, we have translated his words literally, although they have caused the commentaries great difficulty. On the surface, there is an open contradiction between the first clause and the second clause. From the first clause, it appears that a piece of bread less than the size of an olive which resembles bread warrants the blessing hamotzi. In contrast, the latter clause appears to indicate that the bread must both be the size of an olive and have the appearance of bread to warrant the blessing hamotzi.
+                        - text: Because of this difficulty, the Radbaz (Vol. V, Responsum 1393) and Sefer HaBatim have suggested amending the text and rendering the latter clause, “If they are not the size of an olive and no longer resemble bread because of the cooking process.” Furthermore, even without amending the text, this interpretation can be accepted, since, as the Rambam’s own descendant, Rabbi Yehoshua, explains, there are times when the Hebrew או can be rendered as “if.” Thus, the passage would read, “If they are not the size of an olive, if....”
+                        - text: "Rav Yosef Caro was aware of the text’s difficulty and the suggestions to amend it. Nevertheless, both in his Kessef Mishneh and his Shulchan Aruch (Orach Chayim 168:10), he seeks to justify the Rambam’s choice of phraseology, explaining his statements as follows:"
+                        - text: When one cooked pieces of bread or mixed them into soup, if they are the size of an olive, one should recite the blessing hamotzi although they no longer resemble bread. If they are less than the size of an olive but resemble bread, one should recite this blessing when they have been mixed into soup. If, however, they have been cooked, and although it is obvious that these pieces came from a loaf of bread, they no longer have the appearance of bread, only the blessing borey minei mezonot should be recited.
+                        - text: "To summarize: when one breaks bread into pieces and puts them into soup, since the pieces still resemble bread they may not be eaten unless one recites the blessing hamotzi. If the pieces of bread were cooked completely to prepare a different food and less than a k’zayit remains whole, the blessing borey minei mezonot should be recited. According to most authorities, if one cooks with bread crumbs or matzah meal, the blessing borey minei mezonot, should be recited on the foods produced."
+                    - generic [ref=e502]:
+                      - link "33." [ref=e503] [cursor=pointer]:
+                        - /url: "#footnoteRef33a927671"
+                      - paragraph [ref=e505]:
+                        - text: Significantly, the Rambam’s definition of the term כובא דארעא, discussed by our Sages,
+                        - link "Berachot 38a," [ref=e506] [cursor=pointer]:
+                          - /url: /torah-texts/5299754/Talmud/Berachot/Chapter-6/38a
+                        - text: differs from that of Rashi, whose interpretation is quoted in the Tur and the Shulchan Aruch (Orach Chayim 168:15).
+                    - generic [ref=e507]:
+                      - link "34." [ref=e508] [cursor=pointer]:
+                        - /url: "#footnoteRef34a927671"
+                      - paragraph [ref=e510]: Rav Kapach explains that the Arabs would dig a hole in the ground, fill it with wood, and start a fire. When the wood had burned until all that remained were glowing coals, they would remove them and fill the hole with dough. Afterwards, the coals would be placed above the dough and allowed to remain there until the dough was baked. (See also Hilchot Chametz UMatzah 6:6.)
+                    - generic [ref=e511]:
+                      - link "35." [ref=e512] [cursor=pointer]:
+                        - /url: "#footnoteRef35a927671"
+                      - paragraph [ref=e514]:
+                        - text: The fact that it does not look like bread—although its manner of preparation, taste, and texture are similar—is significant enough to prevent it from receiving the blessing hamotzi.
+                        - text: "[The Rambam’s conception is significant since other halachic authorities—e.g., the Magen Avraham 168:40—maintain that hamotzi should not be recited because this dough is soft, like pancakes.]"
+                    - generic [ref=e515]:
+                      - link "36." [ref=e516] [cursor=pointer]:
+                        - /url: "#footnoteRef36a927671"
+                      - paragraph [ref=e518]:
+                        - text: Based on
+                        - link "Berachot 42a," [ref=e519] [cursor=pointer]:
+                          - /url: /torah-texts/5299786/Talmud/Berachot/Chapter-6/42a
+                        - text: the Shulchan Aruch (Orach Chayim 168:6) interprets this to mean “a measure that others would usually use as the basis for a meal even though, personally, one is not satisfied from it.”
+                        - text: "Quantitatively, Shulchan Aruch HaRav 168:8 states that the intention is a full meal, an isaron. [He arrives at this calculation as follows: In the desert, the Jews received an omer of manna for two meals each day. An omer is twice the quantity of an isaron.] This is approximately 22 egg-sized portions, or 1266 cc according to Shiurei Torah, and 1452 cc according to the Chazon Ish. This figure includes not only the grain product, but also other foods—e.g., meat, fish, or vegetables—that are eaten together with it."
+                        - text: Nevertheless, there are more stringent opinions, and accordingly, Shulchan Aruch HaRav (loc. cit.) and the Mishnah Berurah 168:24 suggest not eating a meal consisting of more than four egg-sized portions of food with such “bread” as its base.
+                    - generic [ref=e520]:
+                      - link "37." [ref=e521] [cursor=pointer]:
+                        - /url: "#footnoteRef37a927671"
+                      - paragraph [ref=e523]: Shulchan Aruch HaRav 168:8 states that the blessing hamotzi was designated for bread to indicate its importance as a satisfying food and the foundation of our diet. Hence, it was instituted only for breads that are usually served for such a purpose. If, however, a person decided to serve another food made from flour and resembling bread with a similar intent, it is also appropriate that he recite hamotzi, provided it is baked in an oven. If, however, it is cooked in water, the blessing borey minai mezonot is recited.
+                    - generic [ref=e524]:
+                      - link "38." [ref=e525] [cursor=pointer]:
+                        - /url: "#footnoteRef38a927671"
+                      - paragraph [ref=e527]:
+                        - text: The Shulchan Aruch (Orach Chayim 168:7) states that all that is necessary is to mix enough of these ingredients into the dough so that their taste is felt.
+                        - text: The Rama and the Magen Avraham 168:16 differ and maintain that the amount of these ingredients must exceed the quantity of water used. Support for their ruling can be drawn from the Rambam’s statements in Hilchot Chametz UMatzah 5:20.
+                        - text: "The above is significant with regard to what is popularly called today mezonot bread, which is produced by using apple juice instead of (or together with) water. According to the Rama, the blessing borey minei mezonot should not be recited: a) if the dough is made with more water than juice, b) if one uses this bread as the basis for a large meal."
+                    - generic [ref=e528]:
+                      - link "39." [ref=e529] [cursor=pointer]:
+                        - /url: "#footnoteRef39a927671"
+                      - paragraph [ref=e531]: Sugar, honey, nuts, fruits, or spices.
+                    - generic [ref=e532]:
+                      - link "40." [ref=e533] [cursor=pointer]:
+                        - /url: "#footnoteRef40a927671"
+                      - paragraph [ref=e535]: Producing a product which, like cake, is generally eaten for pleasure and not as the basis of a meal.
+                    - generic [ref=e536]:
+                      - link "41." [ref=e537] [cursor=pointer]:
+                        - /url: "#footnoteRef41a927671"
+                      - paragraph [ref=e539]: "Note the Shulchan Aruch (Orach Chayim 168:7), which offers two other interpretations of the term, pat haba’ah b’kisnin: a) Rabbenu Chananel’s interpretation—dough filled with other sweet substances—e.g., pies that are served for dessert, like apple pie; b) Rav Hai Gaon’s interpretation—crackers."
+                    - generic [ref=e540]:
+                      - link "42." [ref=e541] [cursor=pointer]:
+                        - /url: "#footnoteRef42a927671"
+                      - paragraph [ref=e543]: Eating the quantity mentioned above of this grain product either alone or together with other foods (Magen Avraham 168:13).
+                    - generic [ref=e544]:
+                      - link "43." [ref=e545] [cursor=pointer]:
+                        - /url: "#footnoteRef43a927671"
+                      - paragraph [ref=e547]:
+                        - text: The Shulchan Aruch (loc. cit.) states that all three opinions may be accepted as halachah, and none of these three types of foods requires the blessing hamotzi or grace, unless it is eaten as the basis of a meal.
+                        - text: There are, however, several difficulties with the application of this decision in contemporary situations, particularly with regard to “mezonot bread.” Surely, when one eats a complete meal, serving such bread does not free one of the obligation of washing and reciting grace. Furthermore, there are difficulties even when one eats only a snack with such bread.
+                        - text: First, some authorities—e.g., Rav Shneur Zalman of Liadi in his Piskei Siddur—state that a meticulous person should not each such bread without having recited hamotzi on other bread first. Second, when one eats sandwiches using such bread or eats it with other foods, one may easily eat more than four egg-sized portions of food, and that, as explained above, is problematic according to certain authorities.
+                    - generic [ref=e548]:
+                      - link "44." [ref=e549] [cursor=pointer]:
+                        - /url: "#footnoteRef44a927671"
+                      - paragraph [ref=e551]:
+                        - text: In this halachah, we have translated אורז as “rice” and דוחן as “millet,” based on the Rambam’s Commentary to the Mishnah, Shvi’it 2:7. There is, however, debate concerning this manner among the halachic authorities. Rashi (
+                        - link "Berachot 37a)" [ref=e552] [cursor=pointer]:
+                          - /url: /torah-texts/5299746/Talmud/Berachot/Chapter-6/37a
+                        - text: and the Maharil interpret אורז as “millet.”
+                        - text: With respect to these opinions, the Magen Avraham 208:9 and the Turei Zahav 208:11 suggest partaking of rice or millet only in the midst of a meal including bread. If either are eaten separately, the blessing shehakol should be recited beforehand because of the doubt involved.
+                        - text: In contrast, the Sha’ar Tziyun 208:31 rules that the blessing borey minei mezonot should be recited before partaking of rice. He explains that there are opinions that the blessing borey minei mezonot should be recited on all satisfying food. Since rice serves this purpose, it can be given this blessing.
+                    - generic [ref=e553]:
+                      - link "45." [ref=e554] [cursor=pointer]:
+                        - /url: "#footnoteRef45a927671"
+                      - paragraph [ref=e556]: After its shell has been removed and it has been crushed.
+                    - generic [ref=e557]:
+                      - link "46." [ref=e558] [cursor=pointer]:
+                        - /url: "#footnoteRef46a927671"
+                      - paragraph [ref=e560]:
+                        - text: In contrast, before eating kernels of rice, one should recite the blessing borey pri ha’adamah as is done before partaking of kernels of grain. (See Halachah 2 and
+                        - link "Berachot 37a" [ref=e561] [cursor=pointer]:
+                          - /url: /torah-texts/5299746/Talmud/Berachot/Chapter-6/37a
+                        - text: .)
+                    - generic [ref=e562]:
+                      - link "47." [ref=e563] [cursor=pointer]:
+                        - /url: "#footnoteRef47a927671"
+                      - paragraph [ref=e565]: The latter phrase praises God as “the Creator of satisfying food.” Since rice falls into this category, Berachot, loc. cit., decided that this blessing should be recited for it.
+                    - generic [ref=e566]:
+                      - link "48." [ref=e567] [cursor=pointer]:
+                        - /url: "#footnoteRef48a927671"
+                      - paragraph [ref=e569]: Although rice is a satisfying food, it is not one of the five species of grain. Hence, neither grace nor al hamichyah is recited after partaking of it. See also the following halachah.
+                    - generic [ref=e570]:
+                      - link "49." [ref=e571] [cursor=pointer]:
+                        - /url: "#footnoteRef49a927671"
+                      - paragraph [ref=e573]:
+                        - text: Thus, the law regarding rice differs from that regarding cooked foods made from the five grains. As explained in Halachot 4-6, although quantitatively a food may contain a mixture of other ingredients, as long as the grain was intended to add flavor to the food, it is considered the primary ingredient. In contrast, the blessing borey minei mezonot is recited on a mixture of rice and other foods only when rice is quantitatively the primary element of the mixture. See Shulchan Aruch (Orach Chayim 208:7).
+                        - text: The Turei Zahav 208:9, however, maintains that the Rambam’s words should be interpreted literally. Thus, the blessing borey minei mezonot should be recited only when rice is prepared by itself and not when eaten in combination with even a minority of other foods.
+                    - generic [ref=e574]:
+                      - link "50." [ref=e575] [cursor=pointer]:
+                        - /url: "#footnoteRef50a927671"
+                      - paragraph [ref=e577]: Rabbenu Asher and many other Ashkenazic authorities differ with the Rambam and maintain that since millet, like rice, is a sustaining food, it warrants the blessing borey minei mezonot. Nevertheless, the Shulchan Aruch (loc. cit.:8) and the later authorities follow the Rambam’s opinion. Note, however, the difference of opinion on the definition of the terms אורז and דוחן mentioned above.
+                    - generic [ref=e578]:
+                      - link "51." [ref=e579] [cursor=pointer]:
+                        - /url: "#footnoteRef51a927671"
+                      - paragraph [ref=e581]: Kitniyot is generally translated as “legumes.” In halachic literature, however, it is used to refer to a far wider scope of agricultural products, particularly with regard to the laws of Pesach. (See Hilchot Chametz UMatzah 5:1.) For example, corn is referred to as kitniyot.
+                    - generic [ref=e582]:
+                      - link "52." [ref=e583] [cursor=pointer]:
+                        - /url: "#footnoteRef52a927671"
+                      - paragraph [ref=e585]: Although all kitniyot grow from the ground, the blessing borey pri ha’adamah is recited only when one eats them cooked as vegetables, and not when they have been ground into flour and baked into other foods, since this is not the normal manner in which they are eaten (Magen Avraham 208:12).
+                    - generic [ref=e586]:
+                      - link "53." [ref=e587] [cursor=pointer]:
+                        - /url: "#footnoteRef53a927671"
+                      - paragraph [ref=e589]: As is proper after partaking of all foods of this type.
+                    - generic [ref=e590]:
+                      - link "54." [ref=e591] [cursor=pointer]:
+                        - /url: "#footnoteRef54a927671"
+                      - paragraph [ref=e593]: I.e., when one eats bread or enough of other grain substances to warrant the recitation of hamotzi, as mentioned in Halachah 9.
+                    - generic [ref=e594]:
+                      - link "55." [ref=e595] [cursor=pointer]:
+                        - /url: "#footnoteRef55a927671"
+                      - paragraph [ref=e597]: I. e, the foods made from the five species of grain that are mentioned in Halachot 3, 4, 8, and 9.
+                    - generic [ref=e598]:
+                      - link "56." [ref=e599] [cursor=pointer]:
+                        - /url: "#footnoteRef56a927671"
+                      - paragraph [ref=e601]: This blessing contains the three primary elements of the first three blessings of grace, an expression of thanks to God for granting us sustenance, for granting us Eretz Yisrael, and for granting us Jerusalem. The full text of this blessing is quoted in Halachah 13.
+                    - generic [ref=e602]:
+                      - link "57." [ref=e603] [cursor=pointer]:
+                        - /url: "#footnoteRef57a927671"
+                      - paragraph [ref=e605]: As explained in the previous halachah.
+                    - generic [ref=e606]:
+                      - link "58." [ref=e607] [cursor=pointer]:
+                        - /url: "#footnoteRef58a927671"
+                      - paragraph [ref=e609]: I.e., the obligation to recite a blessing after eating mentioned in the previous halachah.
+                    - generic [ref=e610]:
+                      - link "59." [ref=e611] [cursor=pointer]:
+                        - /url: "#footnoteRef59a927671"
+                      - paragraph [ref=e613]: A k’zayit. In contemporary measure, it is equivalent to 28.8 cc according to Shiurei Torah and 33 cc according to Chazon Ish.
+                    - generic [ref=e614]:
+                      - link "60." [ref=e615] [cursor=pointer]:
+                        - /url: "#footnoteRef60a927671"
+                      - paragraph [ref=e617]: Bread is mentioned specifically because one might think that since there are so many rulings involved in partaking of it, one should always recite grace afterwards.
+                    - generic [ref=e618]:
+                      - link "61." [ref=e619] [cursor=pointer]:
+                        - /url: "#footnoteRef61a927671"
+                      - paragraph [ref=e621]:
+                        - text: Just as a k’zayit is the standard measurement used by the Torah with regard to the mitzvot concerned with eating, a revi’it is the standard measurement with regard to drinking. In contemporary measure, a revi’it is equivalent to 86.6 cc according to Shiurei Torah and 150 cc.
+                        - text: There are certain opinions that require one to recite a blessing after drinking a k’zayit of liquid. They are not, however, accepted by most authorities.
+                    - generic [ref=e622]:
+                      - link "62." [ref=e623] [cursor=pointer]:
+                        - /url: "#footnoteRef62a927671"
+                      - paragraph [ref=e625]: Wine is mentioned specifically because it is the only beverage singled out to require a special blessing of its own.
+                    - generic [ref=e626]:
+                      - link "63." [ref=e627] [cursor=pointer]:
+                        - /url: "#footnoteRef63a927671"
+                      - paragraph [ref=e629]:
+                        - text: The Kessef Mishneh questions why a blessing is required before partaking of such small amounts of food, but not afterward. If these amounts are not considered significant enough to require a blessing after eating, why should they require a blessing beforehand?
+                        - text: He explains that the Sages required a blessing before partaking of the food lest the person change his mind and decide to partake of a significant amount. After one has concluded eating, there is no further doubt about the matter.
+                        - text: The Tur (Orach Chayim 210) appears to suggest a different rationale. A blessing before eating is required because “it is forbidden to benefit from this world without a blessing” (see Chapter 1, Halachah 2). The blessing after eating, however, was instituted only for when one has eaten a significant amount.
+                    - generic [ref=e630]:
+                      - link "64." [ref=e631] [cursor=pointer]:
+                        - /url: "#footnoteRef64a927671"
+                      - paragraph [ref=e633]: This summarizes the first blessing of grace.
+                    - generic [ref=e634]:
+                      - link "65." [ref=e635] [cursor=pointer]:
+                        - /url: "#footnoteRef65a927671"
+                      - paragraph [ref=e637]: This summarizes the second blessing of grace.
+                    - generic [ref=e638]:
+                      - link "66." [ref=e639] [cursor=pointer]:
+                        - /url: "#footnoteRef66a927671"
+                      - paragraph [ref=e641]: This summarizes the third blessing of grace.
+                    - generic [ref=e642]:
+                      - link "67." [ref=e643] [cursor=pointer]:
+                        - /url: "#footnoteRef67a927671"
+                      - paragraph [ref=e645]:
+                        - text: This summarizes the prayer for the rebuilding of Jerusalem added to the third blessing after the destruction of Jerusalem, as mentioned in Chapter 2, Halachah 4, and commentary.
+                        - text: In Chapter 8, Halachah 14, the Rambam also discusses these blessings and mentions that there are opinions that include a summary of the fourth blessing of grace, “for You, God, are good and do good to all,” in this blessing. This is the accepted practice in both Sephardic and Ashkenazic communities.
+                    - generic [ref=e646]:
+                      - link "68." [ref=e647] [cursor=pointer]:
+                        - /url: "#footnoteRef68a927671"
+                      - paragraph [ref=e649]: This is interpreted to mean “for the land that produces sustenance.” Thus, one is concluding the blessing with a single theme and not with two (Lechem Mishneh).
+                    - generic [ref=e650]:
+                      - link "69." [ref=e651] [cursor=pointer]:
+                        - /url: "#footnoteRef69a927671"
+                      - paragraph [ref=e653]: Similarly, an addition is also made on Rosh HaShanah, Rosh Chodesh, and Chol HaMo’ed. On Chanukah and Purim, however, no addition is made.
+                    - generic [ref=e654]:
+                      - link "70." [ref=e655] [cursor=pointer]:
+                        - /url: "#footnoteRef70a927671"
+                      - paragraph [ref=e657]: A person who forgets to acknowledge the sanctity of these days in this blessing nevertheless fulfills his obligation, since there is no obligation to partake of these foods on these sacred days.
+                - generic [ref=e659]:
+                  - generic [ref=e660]: Wednesday, 19 Iyar 5786 / May 6, 2026
+                  - generic [ref=e661]:
+                    - generic [ref=e662]:
+                      - button "Today" [disabled]
+                    - link "" [ref=e664] [cursor=pointer]:
+                      - /url: /dailystudy/rambam.asp?tdate=5/5/2026&rambamChapters=1
+                      - generic [ref=e665]: 
+                    - link "" [ref=e667] [cursor=pointer]:
+                      - /url: /dailystudy/rambam.asp?tdate=5/7/2026&rambamChapters=1
+                      - generic [ref=e668]: 
+                    - button "" [ref=e670] [cursor=pointer]:
+                      - generic [ref=e671]: 
+              - generic [ref=e673]:
+                - generic [ref=e674]:
+                  - generic [ref=e675]:
+                    - link "3 Chapters" [ref=e676] [cursor=pointer]:
+                      - /url: /dailystudy/rambam.asp?tdate=5/6/2026&rambamChapters=3
+                    - text: ":"
+                  - link "Issurei Biah - Chapter 18, Issurei Biah - Chapter 19, Issurei Biah - Chapter 20" [ref=e678] [cursor=pointer]:
+                    - /url: /dailystudy/rambam.asp?tdate=5/6/2026&rambamChapters=3
+                  - generic [ref=e679]:
+                    - generic [ref=e680]:
+                      - link "" [ref=e681] [cursor=pointer]:
+                        - /url: /dailystudy/rambam.asp?tdate=5/6/2026&rambamChapters=3
+                        - generic [ref=e682]: 
+                      - link "Text" [ref=e683] [cursor=pointer]:
+                        - /url: /dailystudy/rambam.asp?tdate=5/6/2026&rambamChapters=3
+                    - generic [ref=e684]:
+                      - link "" [ref=e685] [cursor=pointer]:
+                        - /url: /dailystudy/rambam.asp?tdate=5/6/2026&rambamChapters=3&auto=video
+                        - generic [ref=e686]: 
+                      - link "Video" [ref=e687] [cursor=pointer]:
+                        - /url: /dailystudy/rambam.asp?tdate=5/6/2026&rambamChapters=3&auto=video
+                    - generic [ref=e688]:
+                      - link "" [ref=e689] [cursor=pointer]:
+                        - /url: /dailystudy/rambam.asp?tdate=5/6/2026&rambamChapters=3&auto=audio
+                        - generic [ref=e690]: 
+                      - link "Audio" [ref=e691] [cursor=pointer]:
+                        - /url: /dailystudy/rambam.asp?tdate=5/6/2026&rambamChapters=3&auto=audio
+                    - generic [ref=e692]:
+                      - link "" [ref=e693] [cursor=pointer]:
+                        - /url: /dailystudy/rambam.asp?tdate=5/6/2026&rambamChapters=3#quiz
+                        - generic [ref=e694]: 
+                      - link "Quiz" [ref=e695] [cursor=pointer]:
+                        - /url: /dailystudy/rambam.asp?tdate=5/6/2026&rambamChapters=3#quiz
+                - generic [ref=e696]:
+                  - generic [ref=e697]:
+                    - link "1 Chapter" [ref=e698] [cursor=pointer]:
+                      - /url: /dailystudy/rambam.asp?tdate=5/6/2026&rambamChapters=1
+                    - text: ":"
+                  - link "Berachot - Chapter 3" [ref=e700] [cursor=pointer]:
+                    - /url: /dailystudy/rambam.asp?tdate=5/6/2026&rambamChapters=1
+                  - generic [ref=e701]:
+                    - generic [ref=e702]:
+                      - link "" [ref=e703] [cursor=pointer]:
+                        - /url: /dailystudy/rambam.asp?tdate=5/6/2026&rambamChapters=1
+                        - generic [ref=e704]: 
+                      - link "Text" [ref=e705] [cursor=pointer]:
+                        - /url: /dailystudy/rambam.asp?tdate=5/6/2026&rambamChapters=1
+                    - generic [ref=e706]:
+                      - link "" [ref=e707] [cursor=pointer]:
+                        - /url: /dailystudy/rambam.asp?tdate=5/6/2026&rambamChapters=1&auto=video
+                        - generic [ref=e708]: 
+                      - link "Video" [ref=e709] [cursor=pointer]:
+                        - /url: /dailystudy/rambam.asp?tdate=5/6/2026&rambamChapters=1&auto=video
+                    - generic [ref=e710]:
+                      - link "" [ref=e711] [cursor=pointer]:
+                        - /url: /dailystudy/rambam.asp?tdate=5/6/2026&rambamChapters=1&auto=audio
+                        - generic [ref=e712]: 
+                      - link "Audio" [ref=e713] [cursor=pointer]:
+                        - /url: /dailystudy/rambam.asp?tdate=5/6/2026&rambamChapters=1&auto=audio
+                    - generic [ref=e714]:
+                      - link "" [ref=e715] [cursor=pointer]:
+                        - /url: /dailystudy/rambam.asp?tdate=5/6/2026&rambamChapters=1#quiz
+                        - generic [ref=e716]: 
+                      - link "Quiz" [ref=e717] [cursor=pointer]:
+                        - /url: /dailystudy/rambam.asp?tdate=5/6/2026&rambamChapters=1#quiz
+                - generic [ref=e718]:
+                  - generic [ref=e719]:
+                    - link "Daily Mitzvah" [ref=e720] [cursor=pointer]:
+                      - /url: /dailystudy/seferHamitzvos.asp?tdate=5/6/2026
+                    - text: ":"
+                  - 'link "Day 93: Negative Commandment 161, 162; Positive Commandment 38; Negative Commandment 160, 158, 159" [ref=e722] [cursor=pointer]':
+                    - /url: /dailystudy/seferHamitzvos.asp?tdate=5/6/2026
+                  - generic [ref=e723]:
+                    - generic [ref=e724]:
+                      - link "" [ref=e725] [cursor=pointer]:
+                        - /url: /dailystudy/seferHamitzvos.asp?tdate=5/6/2026
+                        - generic [ref=e726]: 
+                      - link "Text" [ref=e727] [cursor=pointer]:
+                        - /url: /dailystudy/seferHamitzvos.asp?tdate=5/6/2026
+                    - generic [ref=e728]:
+                      - link "" [ref=e729] [cursor=pointer]:
+                        - /url: /dailystudy/seferHamitzvos.asp?tdate=5/6/2026&auto=video
+                        - generic [ref=e730]: 
+                      - link "Video" [ref=e731] [cursor=pointer]:
+                        - /url: /dailystudy/seferHamitzvos.asp?tdate=5/6/2026&auto=video
+                    - generic [ref=e732]:
+                      - link "" [ref=e733] [cursor=pointer]:
+                        - /url: /dailystudy/seferHamitzvos.asp?tdate=5/6/2026&auto=audio
+                        - generic [ref=e734]: 
+                      - link "Audio" [ref=e735] [cursor=pointer]:
+                        - /url: /dailystudy/seferHamitzvos.asp?tdate=5/6/2026&auto=audio
+                    - generic [ref=e736]:
+                      - link "" [ref=e737] [cursor=pointer]:
+                        - /url: /tools/subscribe/default_cdo/SubID/15
+                        - generic [ref=e738]: 
+                      - link "Subscribe" [ref=e739] [cursor=pointer]:
+                        - /url: /tools/subscribe/default_cdo/SubID/15
+                - generic [ref=e741]: The Mishneh Torah was the Rambam's (Rabbi Moses ben Maimon) magnum opus, a work spanning hundreds of chapters and describing all of the laws mentioned in the Torah. To this day it is the only work that details all of Jewish observance, including those laws which are only applicable when the Holy Temple is in place. Participating in one of the annual study cycles of these laws (3 chapters/day, 1 chapter/day, or Sefer Hamitzvot) is a way we can play a small but essential part in rebuilding the final Temple.
+                - generic [ref=e743]:
+                  - text: "Download Rambam Study Schedules:"
+                  - generic [ref=e744]:
+                    - link "3 Chapters" [ref=e745] [cursor=pointer]:
+                      - /url: https://w2.chabad.org/media/pdf/797/tyyV7977098.pdf
+                    - text: "|"
+                    - link "1 Chapter" [ref=e746] [cursor=pointer]:
+                      - /url: https://w2.chabad.org/media/pdf/526/lXtm5264225.pdf
+                    - text: "|"
+                    - link "Daily Mitzvah" [ref=e747] [cursor=pointer]:
+                      - /url: https://w2.chabad.org/media/pdf/526/eWnk5263924.pdf
+              - generic [ref=e748]:
+                - generic [ref=e749]:
+                  - generic [ref=e750]:
+                    - generic [ref=e751]: Rabbi Eliyahu Touger is a noted author and translator, widely published for his works on Chassidut and Maimonides.
+                    - generic [ref=e752]:
+                      - text: Published and copyright by Moznaim Publications, all rights reserved.
+                      - text: To purchase this book or the entire series, please
+                      - link "click here" [ref=e753] [cursor=pointer]:
+                        - /url: /article.asp?aid=683190
+                      - text: .
+                    - generic [ref=e754]: The text on this page contains sacred literature. Please do not deface or discard.
+                    - generic [ref=e755]:
+                      - text: Vowelized Hebrew text courtesy
+                      - link "Torat Emet" [ref=e756] [cursor=pointer]:
+                        - /url: /4635863
+                      - text: under CC 2.5 license.
+                  - generic [ref=e757]: The text on this page contains sacred literature. Please do not deface or discard.
+                - generic [ref=e758]:
+                  - generic [ref=e759]:
+                    - generic [ref=e760]: About the book
+                    - generic [ref=e762]:
+                      - link "Mishneh Torah »" [ref=e764] [cursor=pointer]:
+                        - /url: /article.asp?aid=1808838
+                      - generic [ref=e765]:
+                        - link [ref=e766] [cursor=pointer]:
+                          - /url: /article.asp?aid=1808838
+                        - link "Buy Book" [ref=e769] [cursor=pointer]:
+                          - /url: /article.asp?aid=683190
+                      - generic [ref=e770]: Featuring a modern English translation and a commentary that presents a digest of the centuries of Torah scholarship which have been devoted to the study of the Mishneh Torah by Maimonides.
+                  - generic [ref=e771]:
+                    - generic [ref=e772]: About the Publisher
+                    - generic [ref=e773]:
+                      - img "Moznaim" [ref=e775]
+                      - generic [ref=e776]:
+                        - generic [ref=e777]: Moznaim
+                        - generic [ref=e778]:
+                          - text: Moznaim is the publisher of the Nehardaa Shas, a new, state-of-the-art edition of the Talmud and all major commentaries in 20 volumes.
+                          - link "Click here" [ref=e779] [cursor=pointer]:
+                            - /url: /article.asp?aid=931790
+                          - text: to purchase or email the publisher at
+                          - link "sales@moznaim.com" [ref=e780] [cursor=pointer]:
+                            - /url: mailto:sales@moznaim.com
+            - generic [ref=e781]:
+              - generic:
+                - link "Daily Torah Study App" [ref=e783] [cursor=pointer]:
+                  - /url: /2452166
+                  - img "Daily Torah Study App" [ref=e784]
+                - link "Shavuot 2026" [ref=e786] [cursor=pointer]:
+                  - /url: /111377
+                  - img "Shavuot 2026" [ref=e787]
+                - link "Omer Counter" [ref=e789] [cursor=pointer]:
+                  - /url: /2907734
+                  - img "Omer Counter" [ref=e790]
+        - generic [ref=e791]:
+          - link "Daily Study" [ref=e795] [cursor=pointer]:
+            - /url: /dailystudy/default.asp?tdate=5%2f6%2f2026
+          - generic [ref=e796]:
+            - link "Chumash with Rashi" [ref=e798] [cursor=pointer]:
+              - /url: /dailystudy/torahreading.asp?tdate=5%2f6%2f2026
+            - link "Tehillim - Psalms" [ref=e800] [cursor=pointer]:
+              - /url: /dailystudy/tehillim.asp?tdate=5%2f6%2f2026
+            - link "Tanya" [ref=e802] [cursor=pointer]:
+              - /url: /dailystudy/tanya.asp?tdate=5%2f6%2f2026
+            - link "3 Chapters Rambam" [ref=e804] [cursor=pointer]:
+              - /url: /dailystudy/rambam.asp?rambamChapters=3&tdate=5/6/2026
+            - link "1 Chapter Rambam" [ref=e806] [cursor=pointer]:
+              - /url: /dailystudy/rambam.asp?tdate=5%2f6%2f2026
+            - link "Daily Mitzvah" [ref=e808] [cursor=pointer]:
+              - /url: /dailystudy/seferHamitzvos.asp?tdate=5%2f6%2f2026
+            - link "Hayom Yom" [ref=e810] [cursor=pointer]:
+              - /url: /dailystudy/hayomyom.asp?tdate=5%2f6%2f2026
+            - generic [ref=e811]:
+              - generic [ref=e813]: Additional Study Options
+              - link "Daily Wisdom" [ref=e815] [cursor=pointer]:
+                - /url: /dailystudy/dailywisdom.htm
+                - generic [ref=e816]: Daily Wisdom
+              - link "Daily Talmud" [ref=e818] [cursor=pointer]:
+                - /url: /dailystudy/talmud.htm
+                - generic [ref=e819]: Daily Talmud
+              - link "Daily Study App" [ref=e821] [cursor=pointer]:
+                - /url: /library/article_cdo/aid/2452166/jewish/Daily-Torah-Study-App.htm
+                - generic [ref=e822]: Daily Study App
+    - complementary [ref=e823]:    
+  - generic [ref=e827]:
+    - generic [ref=e829]:
+      - button "" [ref=e831]:
+        - generic [ref=e832]: 
+      - generic [ref=e834]:
+        - generic [ref=e835]: TODAY'S FEATURES
+        - generic [ref=e836]:
+          - generic [ref=e837]:
+            - link "New Home for Jewish Travelers in Northern Vietnam" [ref=e838] [cursor=pointer]:
+              - /url: /7348983
+              - img "New Home for Jewish Travelers in Northern Vietnam" [ref=e839]
+            - link "New Home for Jewish Travelers in Northern Vietnam" [ref=e840] [cursor=pointer]:
+              - /url: /7348983
+          - generic [ref=e841]:
+            - link "What You Need to Know About Blessings Before Eating" [ref=e842] [cursor=pointer]:
+              - /url: /7350101
+              - img "What You Need to Know About Blessings Before Eating" [ref=e843]
+            - link "What You Need to Know About Blessings Before Eating" [ref=e844] [cursor=pointer]:
+              - /url: /7350101
+          - generic [ref=e845]:
+            - 'link "King Charles to Bermuda Rabbi: My Grandmother Saved Jews" [ref=e846] [cursor=pointer]':
+              - /url: /7350263
+              - 'img "King Charles to Bermuda Rabbi: My Grandmother Saved Jews" [ref=e847]'
+            - 'link "King Charles to Bermuda Rabbi: My Grandmother Saved Jews" [ref=e848] [cursor=pointer]':
+              - /url: /7350263
+          - generic [ref=e849]:
+            - link "Shut Out of Meron, Israelis Bring Lag BaOmer Home" [ref=e850] [cursor=pointer]:
+              - /url: /7350283
+              - img "Shut Out of Meron, Israelis Bring Lag BaOmer Home" [ref=e851]
+            - link "Shut Out of Meron, Israelis Bring Lag BaOmer Home" [ref=e852] [cursor=pointer]:
+              - /url: /7350283
+          - generic [ref=e853]:
+            - link "What Is Lag BaOmer?" [ref=e854] [cursor=pointer]:
+              - /url: /679300
+              - img "What Is Lag BaOmer?" [ref=e855]
+            - link "What Is Lag BaOmer?" [ref=e856] [cursor=pointer]:
+              - /url: /679300
+          - generic [ref=e857]:
+            - link "At the Edge of Time" [ref=e858] [cursor=pointer]:
+              - /url: /7338702
+              - img "At the Edge of Time" [ref=e859]
+            - link "At the Edge of Time" [ref=e860] [cursor=pointer]:
+              - /url: /7338702
+          - generic [ref=e861]:
+            - 'link "10 Questions: Take the Rabbi Shimon bar Yochai Quiz" [ref=e862] [cursor=pointer]':
+              - /url: /5938499
+              - 'img "10 Questions: Take the Rabbi Shimon bar Yochai Quiz" [ref=e863]'
+            - link "Take the Rabbi Shimon bar Yochai Quiz" [ref=e864] [cursor=pointer]:
+              - /url: /5938499
+          - generic [ref=e865]:
+            - link "The Humble Mountain Paradox" [ref=e866] [cursor=pointer]:
+              - /url: /3332626
+              - img "The Humble Mountain Paradox" [ref=e867]
+            - link "The Humble Mountain Paradox" [ref=e868] [cursor=pointer]:
+              - /url: /3332626
+          - generic [ref=e869]:
+            - link "He Taught Them Alef-Bet in Kindergarten. Fifty Years Later, They Still Called Him ‘Rebbi’" [ref=e870] [cursor=pointer]:
+              - /url: /7340633
+              - img "He Taught Them Alef-Bet in Kindergarten. Fifty Years Later, They Still Called Him ‘Rebbi’" [ref=e871]
+            - link "He Taught Them Alef-Bet in Kindergarten. Fifty Years Later, They Sti..." [ref=e872] [cursor=pointer]:
+              - /url: /7340633
+          - generic [ref=e873]:
+            - link "Does a Convert Sit Shiva for Non-Jewish Parents?" [ref=e874] [cursor=pointer]:
+              - /url: /7338705
+              - img "Does a Convert Sit Shiva for Non-Jewish Parents?" [ref=e875]
+            - link "Does a Convert Sit Shiva for Non-Jewish Parents?" [ref=e876] [cursor=pointer]:
+              - /url: /7338705
+          - generic [ref=e877]:
+            - link "8 Places in Europe Given Biblical Names by Jews" [ref=e878] [cursor=pointer]:
+              - /url: /7338710
+              - img "8 Places in Europe Given Biblical Names by Jews" [ref=e879]
+            - link "8 Places in Europe Given Biblical Names by Jews" [ref=e880] [cursor=pointer]:
+              - /url: /7338710
+      - button "" [ref=e882] [cursor=pointer]:
+        - generic [ref=e883]: 
+    - generic [ref=e884]:
+      - generic [ref=e886]:
+        - generic [ref=e887]:
+          - generic [ref=e888]: Departments
+          - link "Jewish Practice" [ref=e889] [cursor=pointer]:
+            - /url: /library/article_cdo/aid/1675888/jewish/Jewish-Practice.htm
+          - link "Learning & Values" [ref=e890] [cursor=pointer]:
+            - /url: /library/article_cdo/aid/1675887/jewish/Learning-Values.htm
+          - link "Inspiration & Entertainment" [ref=e891] [cursor=pointer]:
+            - /url: /library/article_cdo/aid/1675890/jewish/Inspiration-Entertainment.htm
+          - link "Community & Family" [ref=e892] [cursor=pointer]:
+            - /url: /society/default_cdo/aid/132514/jewish/Society-Living.htm
+          - link "Weekly Magazine" [ref=e893] [cursor=pointer]:
+            - /url: /magazine/default.htm
+        - generic [ref=e894]:
+          - generic [ref=e895]: Specialty Sites
+          - link "Chabad.org Video" [ref=e896] [cursor=pointer]:
+            - /url: /video/default.htm
+          - link "The Jewish Woman" [ref=e897] [cursor=pointer]:
+            - /url: /theJewishWoman/default_cdo/jewish/Women.htm
+          - link "Jewish News" [ref=e898] [cursor=pointer]:
+            - /url: /news/default_cdo/jewish/News.htm
+          - link "Moshiach 101" [ref=e899] [cursor=pointer]:
+            - /url: /library/moshiach/default.htm
+          - link "Jewish Kids Zone" [ref=e900] [cursor=pointer]:
+            - /url: /kids/default_cdo/jewish/Kids.htm
+          - link "Kabbalah Online" [ref=e901] [cursor=pointer]:
+            - /url: /kabbalah/default_cdo/jewish/Kabbalah-Online.htm
+          - link "Israel - The Holy Land" [ref=e902] [cursor=pointer]:
+            - /url: /special/israel/default_cdo/aid/588018/jewish/Israel.htm
+          - link "TheRebbe.org" [ref=e903] [cursor=pointer]:
+            - /url: /therebbe/default_cdo/jewish/The-Rebbe.htm
+        - generic [ref=e904]:
+          - generic [ref=e905]: Tools & Resources
+          - link "Ask the Rabbi" [ref=e906] [cursor=pointer]:
+            - /url: /asktherabbi/default_cdo/jewish/Ask-the-Rabbi.htm
+          - link "Jewish Calendar" [ref=e907] [cursor=pointer]:
+            - /url: /calendar/default_cdo/jewish/Jewish-Calendar.htm
+          - link "Daily Torah Study" [ref=e908] [cursor=pointer]:
+            - /url: /dailystudy/default_cdo/jewish/Daily-Study.htm
+          - link "Subscribe" [ref=e909] [cursor=pointer]:
+            - /url: /tools/subscribe/default_cdo/jewish/Subscribe.htm
+          - link "Search" [ref=e910] [cursor=pointer]:
+            - /url: /search/default_cdo/aid/67250/jewish/Knowledge-Base.htm
+          - link "Glossary" [ref=e911] [cursor=pointer]:
+            - /url: /search/glossary.htm
+          - link "RSS" [ref=e912] [cursor=pointer]:
+            - /url: /generic_cdo/aid/298447/jewish/RSS-and-Podcast-Directory.htm
+        - generic [ref=e913]:
+          - generic [ref=e914]: Quick Links
+          - link "Jewish Holidays" [ref=e915] [cursor=pointer]:
+            - /url: /holidays/default_cdo/jewish/Holidays.htm
+          - link "Jewish Wedding" [ref=e916] [cursor=pointer]:
+            - /url: /generic_cdo/aid/448424/jewish/Marriage.htm
+          - link "Shabbat" [ref=e917] [cursor=pointer]:
+            - /url: /generic_cdo/aid/253215/jewish/Shabbat.htm
+          - link "Kosher" [ref=e918] [cursor=pointer]:
+            - /url: /generic_cdo/aid/113424/jewish/Kosher.htm
+          - link "Parshah" [ref=e919] [cursor=pointer]:
+            - /url: /parshah/default_cdo/jewish/Parshah.htm
+          - link "Jewish Prayer" [ref=e920] [cursor=pointer]:
+            - /url: /library/article_cdo/aid/862308/jewish/Jewish-Prayer.htm
+          - link "Jewish Audio" [ref=e921] [cursor=pointer]:
+            - /url: /multimedia/default_cdo/aid/6230/jewish/Audio-Classes.htm
+        - generic [ref=e922]:
+          - generic [ref=e923]: Chabad Lubavitch
+          - link "About Chabad-Lubavitch" [ref=e924] [cursor=pointer]:
+            - /url: /library/article_cdo/aid/36226/jewish/Overview.htm
+          - link "The Rebbe" [ref=e925] [cursor=pointer]:
+            - /url: /therebbe/default_cdo/jewish/The-Rebbe.htm
+          - link "The Ohel" [ref=e926] [cursor=pointer]:
+            - /url: /315828
+          - link "Chabad-Lubavitch News" [ref=e927] [cursor=pointer]:
+            - /url: /news/default_cdo/jewish/News.htm
+          - link "Chabad Locator" [ref=e928] [cursor=pointer]:
+            - /url: /centers/default_cdo/jewish/Centers.htm
+      - generic [ref=e930]:
+        - generic [ref=e931]: Subscribe to get our weekly magazine!
+        - generic [ref=e936]:
+          - textbox "Email Address" [ref=e937]
+          - button "Subscribe" [ref=e939] [cursor=pointer]
+      - generic [ref=e941]:
+        - link "Jewish Holidays" [ref=e942] [cursor=pointer]:
+          - /url: /article.asp?aid=6216&trk=ft
+        - link "TheRebbe.org" [ref=e943] [cursor=pointer]:
+          - /url: /article.asp?aid=60286&trk=ft
+        - link "Jewish.tv" [ref=e944] [cursor=pointer]:
+          - /url: /article.asp?aid=591213&trk=ft
+        - link "ChabadU" [ref=e945] [cursor=pointer]:
+          - /url: /article.asp?aid=2530155&trk=ft
+        - link "Audio Classes" [ref=e946] [cursor=pointer]:
+          - /url: /article.asp?aid=6230&trk=ft
+        - link "News" [ref=e947] [cursor=pointer]:
+          - /url: /article.asp?aid=6199&trk=ft
+        - link "Cooking" [ref=e948] [cursor=pointer]:
+          - /url: /article.asp?aid=323440&trk=ft
+        - link "Torah Texts" [ref=e949] [cursor=pointer]:
+          - /url: /torah-texts?trk=ft
+        - link "The Jewish Woman" [ref=e950] [cursor=pointer]:
+          - /url: /article.asp?aid=313386&trk=ft
+        - link "Jewish Kids" [ref=e951] [cursor=pointer]:
+          - /url: /article.asp?aid=334370&trk=ft
+      - generic [ref=e953]:
+        - generic [ref=e954]:
+          - generic [ref=e956]:
+            - link "" [ref=e957] [cursor=pointer]:
+              - /url: /article.asp?aid=982351
+            - link "" [ref=e958] [cursor=pointer]:
+              - /url: /article.asp?aid=963008
+            - link "" [ref=e959] [cursor=pointer]:
+              - /url: /article.asp?aid=2306421
+            - link "" [ref=e960] [cursor=pointer]:
+              - /url: https://instagram.com/chabadorg
+          - generic [ref=e961]:
+            - generic [ref=e962]: 
+            - generic [ref=e963]:
+              - text: Chabad.org is a division of the
+              - link "Chabad" [ref=e964] [cursor=pointer]:
+                - /url: https://www.chabad.org/library/article_cdo/aid/36226/jewish/About-Chabad-Lubavitch.htm
+              - text: "-"
+              - link "Lubavitch" [ref=e965] [cursor=pointer]:
+                - /url: https://www.chabad.org/library/article_cdo/aid/36226/jewish/About-Chabad-Lubavitch.htm
+              - text: Media Center
+              - strong [ref=e966]: ·
+              - generic [ref=e967]:
+                - text: Under the auspices of the
+                - link "Lubavitch World Headquarters" [ref=e968] [cursor=pointer]:
+                  - /url: /article.asp?aid=101682
+              - text: In everlasting memory of our founder,
+              - link "Rabbi Yosef Y. Kazen" [ref=e969] [cursor=pointer]:
+                - /url: /article.asp?AID=782349
+              - generic [ref=e970]:
+                - text: ", pioneer of"
+                - link "Torah" [ref=e971] [cursor=pointer]:
+                  - /url: https://www.chabad.org
+                - text: ","
+                - link "Judaism" [ref=e972] [cursor=pointer]:
+                  - /url: https://www.chabad.org
+                - text: and
+                - link "Jewish" [ref=e973] [cursor=pointer]:
+                  - /url: https://www.chabad.org
+                - text: information on the web
+        - generic [ref=e974]:
+          - generic [ref=e975]:
+            - text: © 1993-2026
+            - link "Chabad" [ref=e976] [cursor=pointer]:
+              - /url: /article.asp?AID=36226
+            - text: "-"
+            - link "Lubavitch" [ref=e977] [cursor=pointer]:
+              - /url: /article.asp?AID=36226
+            - text: Media Center
+          - generic [ref=e978]:
+            - link "Donate" [ref=e979] [cursor=pointer]:
+              - /url: /tools/donate/donate.asp?AID=161548&sc=ft1808838
+            - link "About Us" [ref=e980] [cursor=pointer]:
+              - /url: /article.asp?aid=32812
+            - link "Terms & Privacy" [ref=e981] [cursor=pointer]:
+              - /url: /130435
+            - link "Contact Us" [ref=e982] [cursor=pointer]:
+              - /url: javascript:BetaFeedback.Show();
+      - generic:       

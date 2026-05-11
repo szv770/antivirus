@@ -43,43 +43,49 @@ function getZmanState(key, timeStr, allTimes) {
   return 'upcoming';
 }
 
-function ZmanRow({ zman, time, state, tokens }) {
+function ZmanRow({ zman, time, state, tokens, compact = false }) {
   const isNext = state === 'next';
   const isPast = state === 'past';
   const isJustPassed = state === 'justPassed';
 
-  const rowOpacity = isPast ? 0.2 : isJustPassed ? 0.4 : 1;
+  const pastColor = isPast || isJustPassed ? tokens.dim : tokens.text;
+  const pad = compact ? '5px 10px' : '10px 20px';
+  const heSize = compact ? '20px' : '26px';
+  const enSize = compact ? '11px' : '13px';
+  const timeSize = compact ? '22px' : '28px';
 
   return (
     <div style={{
       display: 'flex',
       justifyContent: 'space-between',
       alignItems: 'center',
-      padding: '8px 16px',
+      direction: 'rtl',
+      padding: pad,
       borderRadius: isNext ? '4px' : '0',
-      opacity: rowOpacity,
+      opacity: isPast ? 0.55 : isJustPassed ? 0.7 : 1,
       ...(isNext ? {
         background: tokens.goldBg,
         border: `1px solid ${tokens.goldBd}`,
         boxShadow: `0 0 20px ${tokens.goldBg}, inset 0 0 12px ${tokens.goldBg}`,
       } : {}),
     }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px' }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
         <span style={{
           fontFamily: fonts.hebrewPrimary,
-          fontSize: '20px',
+          fontSize: heSize,
           fontWeight: 500,
-          color: isNext ? tokens.gold : tokens.text,
+          color: isNext ? tokens.gold : pastColor,
         }}>
           {zman.he}
         </span>
         <span style={{
           fontFamily: fonts.englishBody,
-          fontSize: '11px',
+          fontSize: enSize,
           color: isNext ? tokens.gold : tokens.dim,
           textTransform: 'uppercase',
           letterSpacing: '0.06em',
           direction: 'ltr',
+          unicodeBidi: 'isolate',
           display: 'inline-block',
         }}>
           {zman.en}
@@ -88,9 +94,10 @@ function ZmanRow({ zman, time, state, tokens }) {
       <span style={{
         fontFamily: fonts.englishDisplay,
         fontWeight: 300,
-        fontSize: '22px',
-        color: isNext ? tokens.gold : tokens.text,
+        fontSize: timeSize,
+        color: isNext ? tokens.gold : pastColor,
         direction: 'ltr',
+        unicodeBidi: 'isolate',
         letterSpacing: '0.02em',
       }}>
         {time}
@@ -99,9 +106,15 @@ function ZmanRow({ zman, time, state, tokens }) {
   );
 }
 
-export default function ZmanimSlide({ cache, tokens }) {
+export default function ZmanimSlide({ cache, tokens, settings, portrait = false, portraitLayout = 'compact' }) {
   const todayZmanim = cache?.zmanim?.today || {};
   const tomorrowZmanim = cache?.zmanim?.tomorrow;
+
+  // Filter displayed zmanim — if zmanimVisible is set, only show those keys (in canonical order)
+  const visibleKeys = settings?.zmanimVisible;
+  const displayList = (visibleKeys?.length > 0)
+    ? ZMANIM_DISPLAY.filter(z => visibleKeys.includes(z.k))
+    : ZMANIM_DISPLAY;
 
   // Check if after sunset
   const now = new Date();
@@ -109,10 +122,12 @@ export default function ZmanimSlide({ cache, tokens }) {
   const sunsetMinutes = parseTimeToMinutes(todayZmanim.sunset);
   const afterSunset = sunsetMinutes !== null && currentMinutes > sunsetMinutes;
 
+  const isCompact = portrait && portraitLayout !== 'scroll';
+
   return (
-    <div style={{ width: '100%', maxWidth: '600px' }}>
+    <div style={{ width: '100%', maxWidth: '720px' }}>
       {/* Today's zmanim */}
-      {ZMANIM_DISPLAY.map(z => {
+      {displayList.map(z => {
         const time = todayZmanim[z.k];
         if (!time) return null;
 
@@ -125,6 +140,7 @@ export default function ZmanimSlide({ cache, tokens }) {
             time={time}
             state={state}
             tokens={tokens}
+            compact={isCompact}
           />
         );
       })}
@@ -152,18 +168,19 @@ export default function ZmanimSlide({ cache, tokens }) {
             </span>
             <div style={{ flex: 1, height: '1px', background: `linear-gradient(to left, transparent, ${tokens.muted})` }} />
           </div>
-          {ZMANIM_DISPLAY.slice(0, 5).map(z => {
+          {displayList.slice(0, 5).map(z => {
             const time = tomorrowZmanim[z.k];
             if (!time) return null;
             return (
               <div key={`tmrw-${z.k}`} style={{
                 display: 'flex', justifyContent: 'space-between',
-                alignItems: 'center', padding: '6px 16px',
+                alignItems: 'center', direction: 'rtl',
+                padding: isCompact ? '4px 10px' : '8px 20px',
               }}>
-                <span style={{ fontFamily: fonts.hebrewPrimary, fontSize: '18px', fontWeight: 500, color: tokens.copper }}>
+                <span style={{ fontFamily: fonts.hebrewPrimary, fontSize: isCompact ? '18px' : '22px', fontWeight: 500, color: tokens.copper }}>
                   {z.he}
                 </span>
-                <span style={{ fontFamily: fonts.englishDisplay, fontWeight: 300, fontSize: '20px', color: tokens.copper, direction: 'ltr' }}>
+                <span style={{ fontFamily: fonts.englishDisplay, fontWeight: 300, fontSize: isCompact ? '20px' : '24px', color: tokens.copper, direction: 'ltr', unicodeBidi: 'isolate' }}>
                   {time}
                 </span>
               </div>

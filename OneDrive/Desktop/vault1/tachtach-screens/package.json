@@ -6,6 +6,7 @@
   "main": "server.js",
   "scripts": {
     "dev": "concurrently \"node server.js\" \"vite\"",
+    "dev:watch": "concurrently \"node server.js\" \"vite build --watch\"",
     "dev:server": "node server.js",
     "dev:client": "vite",
     "build": "vite build",

@@ -1,7 +1,8 @@
 import crypto from 'crypto';
 
 const clients = new Map(); // id -> { res, isPreview }
-const MAX_CLIENTS = 10;
+const MAX_KIOSK_CLIENTS = 20;
+const MAX_PREVIEW_CLIENTS = 10;
 
 /**
  * Register a new SSE client.
@@ -32,9 +33,16 @@ export function addClient(res, isPreview = false) {
     clients.delete(id);
   });
 
-  // Enforce max clients — evict the oldest if over limit
-  if (clients.size > MAX_CLIENTS) {
-    const oldest = clients.keys().next().value;
+  // Enforce max clients — separate limits for kiosk vs preview, evict oldest of same type
+  const sameTypeClients = [];
+  for (const [cid, c] of clients) {
+    if (c.isPreview === isPreview && cid !== id) {
+      sameTypeClients.push(cid);
+    }
+  }
+  const maxForType = isPreview ? MAX_PREVIEW_CLIENTS : MAX_KIOSK_CLIENTS;
+  while (sameTypeClients.length >= maxForType) {
+    const oldest = sameTypeClients.shift();
     const oldClient = clients.get(oldest);
     if (oldClient) {
       oldClient.res.end();
@@ -85,8 +93,13 @@ export function getClientCount() {
 }
 
 // ── Heartbeat — keep connections alive ─────────────────────────────────────
+// Send as a real data event so the client's onmessage fires and resets the
+// stale-connection timer.  A plain SSE comment (`:keepalive`) does NOT trigger
+// onmessage, which caused the client to consider the link stale after 20 s of
+// no real updates and force-reconnect in an infinite loop.
 setInterval(() => {
+  const payload = `data: ${JSON.stringify({ type: 'heartbeat', data: {} })}\n\n`;
   for (const [, client] of clients) {
-    client.res.write(':keepalive\n\n');
+    client.res.write(payload);
   }
-}, 30_000);
+}, 15_000);

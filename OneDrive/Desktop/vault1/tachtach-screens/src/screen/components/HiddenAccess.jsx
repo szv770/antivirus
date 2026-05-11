@@ -23,20 +23,31 @@ export default function HiddenAccess({ tokens }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      // Get CSRF token
+      const headers = { 'Content-Type': 'application/json' };
+
+      // Attach CSRF token if available (not required for /login, but send if present)
       const csrfMatch = document.cookie.match(/(^| )_csrf=([^;]+)/);
-      const csrf = csrfMatch ? decodeURIComponent(csrfMatch[2]) : '';
+      if (csrfMatch) {
+        headers['X-CSRF-Token'] = decodeURIComponent(csrfMatch[2]);
+      }
 
       const res = await fetch('/login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+        credentials: 'same-origin',
+        headers,
         body: JSON.stringify({ password }),
       });
+
       if (res.ok) {
         window.open('/admin', '_blank');
         setShowDialog(false);
       } else {
-        setError('Invalid password');
+        let msg = 'Invalid password';
+        try {
+          const data = await res.json();
+          if (data.error) msg = data.error;
+        } catch { /* use default message */ }
+        setError(msg);
       }
     } catch {
       setError('Connection error');
