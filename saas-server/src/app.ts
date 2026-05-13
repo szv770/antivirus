@@ -12,6 +12,14 @@ import superAdminLogoutRouter from './routes/auth/superAdminLogout.js';
 import deviceRouter from './routes/device/index.js';
 import screenRouter from './routes/device/screen.js';
 import superProvisioningRouter from './routes/super/provisioning.js';
+import slidesRouter from './routes/api/slides.js';
+import scheduleRouter from './routes/api/schedule.js';
+import messagesRouter from './routes/api/messages.js';
+import settingsRouter from './routes/api/settings.js';
+import uploadRouter from './routes/api/upload.js';
+import devicesApiRouter from './routes/api/devices.js';
+import rssFeedsRouter from './routes/api/rssfeeds.js';
+import streamRouter from './routes/screen/stream.js';
 
 const PgSession = connectPgSimple(session);
 
@@ -25,6 +33,7 @@ const CSRF_EXEMPT_PATHS = [
   '/api/device/register',
   '/api/device/refresh',
   '/api/device/heartbeat',
+  '/api/stream',
 ];
 
 export function createApp() {
@@ -64,7 +73,10 @@ export function createApp() {
     if (safeMethods.includes(req.method)) {
       return next();
     }
-    if (CSRF_EXEMPT_PATHS.includes(req.path)) {
+    const isExempt = CSRF_EXEMPT_PATHS.some(
+      (p) => req.path === p || req.path.startsWith(p + '/'),
+    );
+    if (isExempt) {
       return next();
     }
 
@@ -87,6 +99,18 @@ export function createApp() {
   app.use('/s', screenRouter);
   app.use('/api/device', deviceRouter);
   app.use('/api/super', superProvisioningRouter);
+
+  // Content / admin API routes
+  app.use('/api/slides', slidesRouter);
+  app.use('/api/schedule', scheduleRouter);
+  app.use('/api/messages', messagesRouter);
+  app.use('/api/settings', settingsRouter);
+  app.use('/api/upload', uploadRouter);
+  app.use('/api/devices', devicesApiRouter);
+  app.use('/api/rss-feeds', rssFeedsRouter);
+
+  // SSE stream — CSRF-exempt (uses screen_token cookie, not session)
+  app.use('/api/stream', streamRouter);
 
   return app;
 }
