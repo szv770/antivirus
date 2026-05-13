@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
-import { createHash } from 'crypto';
+import { createHash, randomUUID } from 'crypto';
 import { eq } from 'drizzle-orm';
 import { db } from '../../db/index.js';
 import { devices } from '../../db/schema.js';
@@ -53,12 +53,16 @@ router.post('/', async (req: Request, res: Response): Promise<void> => {
     return;
   }
 
+  // Guard missing env var
+  const provisioningSecret = process.env.DEVICE_PROVISIONING_SECRET;
+  if (!provisioningSecret) {
+    res.status(500).json({ error: 'Server misconfiguration' });
+    return;
+  }
+
   let plainKey: string;
   try {
-    plainKey = decryptDeviceKey(
-      device.encryptedIdentityKey,
-      process.env.DEVICE_PROVISIONING_SECRET!,
-    );
+    plainKey = decryptDeviceKey(device.encryptedIdentityKey, provisioningSecret);
   } catch {
     res.status(500).json({ error: 'Key decryption failed' });
     return;
@@ -77,7 +81,7 @@ router.post('/', async (req: Request, res: Response): Promise<void> => {
     expiresAt.getTime() - Date.now() < SEVEN_DAYS_MS;
 
   if (needsRotation) {
-    const screenToken = crypto.randomUUID();
+    const screenToken = randomUUID();
     const screenTokenHash = createHash('sha256').update(screenToken).digest('hex');
     const tokenExpiresAt = new Date(Date.now() + THIRTY_DAYS_MS);
 

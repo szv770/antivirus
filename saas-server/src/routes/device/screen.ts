@@ -7,6 +7,8 @@ import { devices } from '../../db/schema.js';
 
 const router = Router();
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const SUSPENDED_HTML = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -31,6 +33,12 @@ const SUSPENDED_HTML = `<!DOCTYPE html>
 // GET /s/:deviceId
 router.get('/:deviceId', async (req: Request, res: Response): Promise<void> => {
   const { deviceId } = req.params;
+
+  // Validate UUID format before any DB lookup or HTML injection
+  if (!UUID_RE.test(deviceId)) {
+    res.status(400).send('');
+    return;
+  }
 
   const screenToken: string | undefined = req.cookies?.screen_token;
 
@@ -67,6 +75,7 @@ router.get('/:deviceId', async (req: Request, res: Response): Promise<void> => {
   }
 
   // Valid + active — serve the kiosk skeleton
+  // deviceId is UUID-validated above — safe to embed in script
   res.status(200).set('Content-Type', 'text/html').send(`<!DOCTYPE html>
 <html lang="en">
 <head>

@@ -11,6 +11,14 @@ const router = Router();
 
 const FIVE_MINUTES_MS = 5 * 60 * 1000;
 
+/**
+ * Normalize IPv4-mapped IPv6 addresses (e.g. "::ffff:10.0.0.1" → "10.0.0.1")
+ * so dual-stack comparisons work correctly.
+ */
+function normalizeIp(ip: string): string {
+  return ip.startsWith('::ffff:') ? ip.slice(7) : ip;
+}
+
 async function sendSuspendAlert(deviceId: string, currentIp: string, prevIp: string): Promise<void> {
   const transporter = nodemailer.createTransport({
     host: process.env.SMTP_HOST,
@@ -77,12 +85,16 @@ router.post('/', async (req: Request, res: Response): Promise<void> => {
     return;
   }
 
+  // Guard missing env var
+  const provisioningSecret = process.env.DEVICE_PROVISIONING_SECRET;
+  if (!provisioningSecret) {
+    res.status(500).json({ error: 'Server misconfiguration' });
+    return;
+  }
+
   let plainKey: string;
   try {
-    plainKey = decryptDeviceKey(
-      device.encryptedIdentityKey,
-      process.env.DEVICE_PROVISIONING_SECRET!,
-    );
+    plainKey = decryptDeviceKey(device.encryptedIdentityKey, provisioningSecret);
   } catch {
     res.status(500).json({ error: 'Key decryption failed' });
     return;
@@ -95,10 +107,12 @@ router.post('/', async (req: Request, res: Response): Promise<void> => {
   }
 
   // Determine requesting IP (trust proxy headers if behind a proxy)
-  const currentIp = req.ip ?? req.socket.remoteAddress ?? 'unknown';
+  const rawIp = req.ip ?? req.socket.remoteAddress ?? 'unknown';
+  const currentIp = normalizeIp(rawIp);
 
   // Concurrent session detection: same device, different IP, last heartbeat within 5 min
-  const prevIp = device.lastHeartbeatIp;
+  const rawPrevIp = device.lastHeartbeatIp;
+  const prevIp = rawPrevIp ? normalizeIp(rawPrevIp) : null;
   const lastBeat = device.lastHeartbeatAt;
   const recentBeat = lastBeat && Date.now() - lastBeat.getTime() < FIVE_MINUTES_MS;
 
@@ -108,8 +122,8 @@ router.post('/', async (req: Request, res: Response): Promise<void> => {
       .update(devices)
       .set({
         status: 'suspended',
-        previousHeartbeatIp: prevIp,
-        lastHeartbeatIp: currentIp,
+        previousHeartbeatIp: rawPrevIp,
+        lastHeartbeatIp: rawIp,
         lastHeartbeatAt: new Date(),
       })
       .where(eq(devices.id, device.id));
@@ -117,7 +131,7 @@ router.post('/', async (req: Request, res: Response): Promise<void> => {
     // Fire-and-forget alert email
     sendSuspendAlert(deviceId, currentIp, prevIp).catch(console.error);
 
-    res.status(200).json({ ok: true, status: 'suspended' });
+    res.status(403).json({ ok: false, status: 'suspended', reason: 'concurrent_session_detected' });
     return;
   }
 
@@ -125,8 +139,8 @@ router.post('/', async (req: Request, res: Response): Promise<void> => {
   await db
     .update(devices)
     .set({
-      previousHeartbeatIp: prevIp ?? null,
-      lastHeartbeatIp: currentIp,
+      previousHeartbeatIp: rawPrevIp ?? null,
+      lastHeartbeatIp: rawIp,
       lastHeartbeatAt: new Date(),
     })
     .where(eq(devices.id, device.id));

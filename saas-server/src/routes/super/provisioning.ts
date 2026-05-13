@@ -34,19 +34,17 @@ router.post('/provisioning-link', requireSuperAdmin, async (req: Request, res: R
     return;
   }
 
-  // Optionally update name
-  const updates: Partial<typeof device> = {};
-  if (deviceName) {
-    (updates as Record<string, unknown>).name = deviceName;
-  }
-
   const linkCode = randomBytes(32).toString('hex');
   const expiresAt = new Date(Date.now() + FORTY_EIGHT_HOURS_MS);
+
+  // Optionally update name in a separate call to avoid unsafe type casting
+  if (deviceName) {
+    await db.update(devices).set({ name: deviceName }).where(eq(devices.id, deviceId));
+  }
 
   await db
     .update(devices)
     .set({
-      ...updates,
       provisioningLinkCode: linkCode,
       provisioningLinkExpiresAt: expiresAt,
     })

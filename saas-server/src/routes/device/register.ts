@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
-import { createHash } from 'crypto';
-import { eq } from 'drizzle-orm';
+import { createHash, randomUUID } from 'crypto';
+import { and, eq, gt } from 'drizzle-orm';
 import { db } from '../../db/index.js';
 import { devices } from '../../db/schema.js';
 import { logAudit } from '../../lib/auditLog.js';
@@ -24,33 +24,13 @@ router.post('/', async (req: Request, res: Response): Promise<void> => {
     return;
   }
 
-  const [device] = await db
-    .select()
-    .from(devices)
-    .where(eq(devices.provisioningLinkCode, linkCode))
-    .limit(1);
-
-  if (!device) {
-    res.status(401).json({ error: 'Invalid or expired provisioning link' });
-    return;
-  }
-
-  if (device.status !== 'pending') {
-    res.status(401).json({ error: 'Invalid or expired provisioning link' });
-    return;
-  }
-
-  if (!device.provisioningLinkExpiresAt || device.provisioningLinkExpiresAt < new Date()) {
-    res.status(401).json({ error: 'Invalid or expired provisioning link' });
-    return;
-  }
-
-  // Generate screen access token (one-time; only the hash is stored)
-  const screenToken = crypto.randomUUID();
+  // Generate screen access token BEFORE the atomic update so we can store the hash
+  const screenToken = randomUUID();
   const screenTokenHash = createHash('sha256').update(screenToken).digest('hex');
   const tokenExpiresAt = new Date(Date.now() + THIRTY_DAYS_MS);
 
-  await db
+  // Atomically validate + flip status in one UPDATE … WHERE … RETURNING
+  const [device] = await db
     .update(devices)
     .set({
       serialNumber: serial,
@@ -61,7 +41,19 @@ router.post('/', async (req: Request, res: Response): Promise<void> => {
       screenTokenHash,
       tokenExpiresAt,
     })
-    .where(eq(devices.id, device.id));
+    .where(
+      and(
+        eq(devices.provisioningLinkCode, linkCode),
+        eq(devices.status, 'pending'),
+        gt(devices.provisioningLinkExpiresAt, new Date()),
+      )
+    )
+    .returning();
+
+  if (!device) {
+    res.status(401).json({ error: 'Invalid or expired provisioning link' });
+    return;
+  }
 
   // Issue screen_token as httpOnly cookie — scoped to /s/<deviceId>
   res.cookie('screen_token', screenToken, {

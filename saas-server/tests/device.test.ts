@@ -68,11 +68,22 @@ function mockDbSelect(rows: unknown[]) {
   (db.select as ReturnType<typeof vi.fn>).mockReturnValue(chain);
 }
 
-// Build a db.update() chain that resolves
+// Build a db.update() chain that resolves (no returning)
 function mockDbUpdate() {
   const chain = {
     set: vi.fn().mockReturnThis(),
     where: vi.fn().mockResolvedValue(undefined),
+    returning: vi.fn().mockResolvedValue([]),
+  };
+  (db.update as ReturnType<typeof vi.fn>).mockReturnValue(chain);
+}
+
+// Build a db.update() chain that resolves with rows via .returning()
+function mockDbUpdateReturning(rows: unknown[]) {
+  const chain = {
+    set: vi.fn().mockReturnThis(),
+    where: vi.fn().mockReturnThis(),
+    returning: vi.fn().mockResolvedValue(rows),
   };
   (db.update as ReturnType<typeof vi.fn>).mockReturnValue(chain);
 }
@@ -194,8 +205,13 @@ describe('encryptDeviceKey / decryptDeviceKey', () => {
     expect(() => decryptDeviceKey(enc, 'wrong-secret')).toThrow();
   });
 
-  it('throws when the encrypted payload is malformed', () => {
+  it('throws when the encrypted payload is malformed (not 3 parts)', () => {
     expect(() => decryptDeviceKey('not-valid', SECRET)).toThrow();
+  });
+
+  it('encrypted payload has 3 colon-separated parts (iv:authTag:ciphertext)', () => {
+    const enc = encryptDeviceKey(PLAINTEXT, SECRET);
+    expect(enc.split(':').length).toBe(3);
   });
 });
 
@@ -264,9 +280,10 @@ describe('POST /api/device/heartbeat', () => {
       .set('x-forwarded-for', '10.0.0.99')
       .send(validBody());
 
-    expect(res.status).toBe(200);
-    expect(res.body.ok).toBe(true);
+    expect(res.status).toBe(403);
+    expect(res.body.ok).toBe(false);
     expect(res.body.status).toBe('suspended');
+    expect(res.body.reason).toBe('concurrent_session_detected');
   });
 
   it('does NOT suspend when the same IP sends a heartbeat', async () => {
@@ -317,60 +334,38 @@ describe('POST /api/device/register', () => {
       id: DEVICE_ID,
       tenantId: 'tenant-uuid',
       name: 'Test Screen',
-      serialNumber: null,
-      encryptedIdentityKey: null,
-      provisioningLinkCode: 'valid-link-code-abc',
-      provisioningLinkExpiresAt: new Date(Date.now() + 60 * 60 * 1000), // 1 hr from now
-      status: 'pending',
+      serialNumber: 'SN-001',
+      encryptedIdentityKey: 'ivhex:authtaghex:ciphertexthex',
+      provisioningLinkCode: null,
+      provisioningLinkExpiresAt: null,
+      status: 'provisioned',
+      screenTokenHash: 'somehash',
+      tokenExpiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
     };
   }
 
-  it('returns 401 when linkCode does not exist', async () => {
-    mockDbSelect([]);
+  it('returns 401 when the atomic update matches nothing (invalid/expired link)', async () => {
+    // Simulates: linkCode not found, or status != pending, or link expired —
+    // the DB WHERE clause matches zero rows so returning() gives []
+    mockDbUpdateReturning([]);
     const app = buildApp(registerRouter);
     const res = await request(app).post('/').send({
       linkCode: 'bogus',
       serial: 'SN-001',
-      encryptedKeyPayload: 'iv:ciphertext',
+      encryptedKeyPayload: 'ivhex:authtaghex:ciphertexthex',
     });
     expect(res.status).toBe(401);
     expect(res.body.error).toBe('Invalid or expired provisioning link');
   });
 
-  it('returns 401 when provisioning link is expired', async () => {
-    mockDbSelect([{
-      ...validDevice(),
-      provisioningLinkExpiresAt: new Date(Date.now() - 1000),
-    }]);
-    const app = buildApp(registerRouter);
-    const res = await request(app).post('/').send({
-      linkCode: 'valid-link-code-abc',
-      serial: 'SN-001',
-      encryptedKeyPayload: 'iv:ciphertext',
-    });
-    expect(res.status).toBe(401);
-  });
-
-  it('returns 401 when device status is not pending', async () => {
-    mockDbSelect([{ ...validDevice(), status: 'provisioned' }]);
-    const app = buildApp(registerRouter);
-    const res = await request(app).post('/').send({
-      linkCode: 'valid-link-code-abc',
-      serial: 'SN-001',
-      encryptedKeyPayload: 'iv:ciphertext',
-    });
-    expect(res.status).toBe(401);
-  });
-
   it('provisions device and returns 200 + deviceId', async () => {
-    mockDbSelect([validDevice()]);
-    mockDbUpdate();
+    mockDbUpdateReturning([validDevice()]);
 
     const app = buildApp(registerRouter);
     const res = await request(app).post('/').send({
       linkCode: 'valid-link-code-abc',
       serial: 'SN-001',
-      encryptedKeyPayload: 'ivhex:ciphertexthex',
+      encryptedKeyPayload: 'ivhex:authtaghex:ciphertexthex',
     });
 
     expect(res.status).toBe(200);
