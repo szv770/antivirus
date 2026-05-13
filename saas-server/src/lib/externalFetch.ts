@@ -17,6 +17,11 @@ const ALLOWED_DOMAINS = new Set([
 
 // Private IP ranges as CIDR-like matchers
 function isPrivateIp(ip: string): boolean {
+  // Handle IPv4-mapped IPv6 addresses (e.g. ::ffff:10.0.0.1)
+  if (ip.startsWith('::ffff:')) {
+    return isPrivateIp(ip.slice(7));
+  }
+
   // IPv6 loopback / link-local
   if (ip === '::1' || ip.startsWith('fe80:') || ip.startsWith('fc') || ip.startsWith('fd')) {
     return true;

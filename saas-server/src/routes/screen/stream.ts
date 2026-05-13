@@ -156,13 +156,15 @@ router.get('/:deviceId', async (req: Request, res: Response): Promise<void> => {
 
   const tokenHash = createHash('sha256').update(screenToken).digest('hex');
 
-  const [device] = await db
-    .select()
-    .from(devices)
-    .where(eq(devices.id, deviceId))
-    .limit(1);
+  let device;
+  try {
+    [device] = await db.select().from(devices).where(eq(devices.id, deviceId)).limit(1);
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+    return;
+  }
 
-  if (!device || device.screenTokenHash !== tokenHash) {
+  if (!device || !device.screenTokenHash || device.screenTokenHash !== tokenHash) {
     res.status(403).json({ error: 'Invalid token' });
     return;
   }

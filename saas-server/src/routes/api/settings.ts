@@ -3,7 +3,7 @@ import type { Request, Response } from 'express';
 import { eq } from 'drizzle-orm';
 import { db } from '../../db/index.js';
 import { tenantSettings, devices } from '../../db/schema.js';
-import { requireTenantAdmin, withTenantTx } from '../../middleware/tenantAuth.js';
+import { requireTenantAdmin } from '../../middleware/tenantAuth.js';
 import { broadcastToDevice } from '../screen/stream.js';
 
 const router = Router();
@@ -12,27 +12,29 @@ const router = Router();
 router.get('/', requireTenantAdmin, async (req: Request, res: Response): Promise<void> => {
   const tenantId = req.tenantId!;
 
-  let settings = await withTenantTx(tenantId, async (tx) => {
-    const rows = await tx
-      .select()
-      .from(tenantSettings)
-      .where(eq(tenantSettings.tenantId, tenantId))
-      .limit(1);
-    return rows[0] ?? null;
-  });
+  try {
+    // Single upsert: INSERT ... ON CONFLICT DO NOTHING, then SELECT
+    const inserted = await db
+      .insert(tenantSettings)
+      .values({ tenantId })
+      .onConflictDoNothing()
+      .returning();
 
-  if (!settings) {
-    // Create default row
-    const [created] = await withTenantTx(tenantId, async (tx) =>
-      tx
-        .insert(tenantSettings)
-        .values({ tenantId })
-        .returning(),
-    );
-    settings = created;
+    // If onConflictDoNothing returned nothing, the row already existed — select it
+    const settings =
+      inserted[0] ??
+      (
+        await db
+          .select()
+          .from(tenantSettings)
+          .where(eq(tenantSettings.tenantId, tenantId))
+          .limit(1)
+      )[0];
+
+    res.json({ ok: true, settings });
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
   }
-
-  res.json({ ok: true, settings });
 });
 
 // PUT / — update settings and broadcast to all tenant devices
@@ -60,60 +62,54 @@ router.put('/', requireTenantAdmin, async (req: Request, res: Response): Promise
     theme?: string;
   };
 
-  const updates: Partial<typeof tenantSettings.$inferInsert> & { updatedAt: Date } = {
-    updatedAt: new Date(),
-  };
-  if (schoolName !== undefined) updates.schoolName = schoolName;
-  if (city !== undefined) updates.city = city;
-  if (latitude !== undefined) updates.latitude = latitude;
-  if (longitude !== undefined) updates.longitude = longitude;
-  if (language !== undefined) updates.language = language;
-  if (timeFormat !== undefined) updates.timeFormat = timeFormat;
-  if (hebrewFont !== undefined) updates.hebrewFont = hebrewFont;
-  if (englishFont !== undefined) updates.englishFont = englishFont;
-  if (theme !== undefined) updates.theme = theme;
+  const updateData: Partial<typeof tenantSettings.$inferInsert> = {};
+  if (schoolName !== undefined) updateData.schoolName = schoolName;
+  if (city !== undefined) updateData.city = city;
+  if (latitude !== undefined) updateData.latitude = latitude;
+  if (longitude !== undefined) updateData.longitude = longitude;
+  if (language !== undefined) updateData.language = language;
+  if (timeFormat !== undefined) updateData.timeFormat = timeFormat;
+  if (hebrewFont !== undefined) updateData.hebrewFont = hebrewFont;
+  if (englishFont !== undefined) updateData.englishFont = englishFont;
+  if (theme !== undefined) updateData.theme = theme;
 
-  // Upsert: update if exists, else insert
-  let existing = await withTenantTx(tenantId, async (tx) => {
-    const rows = await tx
-      .select({ id: tenantSettings.id })
-      .from(tenantSettings)
-      .where(eq(tenantSettings.tenantId, tenantId))
-      .limit(1);
-    return rows[0] ?? null;
-  });
+  try {
+    // Single upsert — no TOCTOU race
+    const [saved] = await db
+      .insert(tenantSettings)
+      .values({ tenantId, ...updateData })
+      .onConflictDoUpdate({
+        target: tenantSettings.tenantId,
+        set: { ...updateData, updatedAt: new Date() },
+      })
+      .returning();
 
-  let saved;
-  if (existing) {
-    const [updated] = await withTenantTx(tenantId, async (tx) =>
-      tx
-        .update(tenantSettings)
-        .set(updates)
-        .where(eq(tenantSettings.tenantId, tenantId))
-        .returning(),
-    );
-    saved = updated;
-  } else {
-    const [created] = await withTenantTx(tenantId, async (tx) =>
-      tx
-        .insert(tenantSettings)
-        .values({ tenantId, ...updates })
-        .returning(),
-    );
-    saved = created;
+    // Broadcast only the fields screens need — never expose full DB row
+    const broadcastPayload = {
+      schoolName: saved.schoolName,
+      city: saved.city,
+      latitude: saved.latitude,
+      longitude: saved.longitude,
+      language: saved.language,
+      timeFormat: saved.timeFormat,
+      hebrewFont: saved.hebrewFont,
+      englishFont: saved.englishFont,
+      theme: saved.theme,
+    };
+
+    const tenantDevices = await db
+      .select({ id: devices.id })
+      .from(devices)
+      .where(eq(devices.tenantId, tenantId));
+
+    for (const device of tenantDevices) {
+      broadcastToDevice(device.id, 'settings_updated', broadcastPayload);
+    }
+
+    res.json({ ok: true, settings: saved });
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
   }
-
-  // Broadcast settings_updated to all tenant devices
-  const tenantDevices = await db
-    .select({ id: devices.id })
-    .from(devices)
-    .where(eq(devices.tenantId, tenantId));
-
-  for (const device of tenantDevices) {
-    broadcastToDevice(device.id, 'settings_updated', saved);
-  }
-
-  res.json({ ok: true, settings: saved });
 });
 
 export default router;

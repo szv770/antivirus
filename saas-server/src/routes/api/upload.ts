@@ -1,3 +1,4 @@
+import path from 'path';
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import multer from 'multer';
@@ -32,7 +33,10 @@ function getS3Client(): S3Client {
 }
 
 function sanitizeFilename(name: string): string {
-  return name.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/_{2,}/g, '_');
+  // Strip path traversal: keep only the basename
+  const base = path.basename(name);
+  // Strip everything except alphanumeric, dash, underscore, dot; limit length
+  return base.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 255);
 }
 
 // POST / — upload a file to R2 and record it in media_files
@@ -91,7 +95,7 @@ router.post(
         .values({
           tenantId,
           r2Key: key,
-          filename: originalname,
+          filename: sanitized,
           mimeType: mimetype,
           sizeBytes: size,
         })
