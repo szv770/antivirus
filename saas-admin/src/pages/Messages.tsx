@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Trash2, MessageSquare } from 'lucide-react'
 import { api } from '../lib/api'
@@ -39,10 +39,12 @@ export default function Messages() {
 
   const [bannerText, setBannerText] = useState('')
   const [bannerEnabled, setBannerEnabled] = useState(false)
+  const bannerInitialized = useRef(false)
 
-  // Sync banner from server only when data first loads
+  // Sync banner from server only once on first load
   useEffect(() => {
-    if (banner) {
+    if (banner && !bannerInitialized.current) {
+      bannerInitialized.current = true
       setBannerText(banner.text ?? '')
       setBannerEnabled(banner.enabled ?? false)
     }
@@ -64,6 +66,14 @@ export default function Messages() {
       void queryClient.invalidateQueries({ queryKey: ['messages', 'banner'] })
     },
   })
+
+  // Reset "Saved!" label back to "Save Banner" after 2 seconds
+  useEffect(() => {
+    if (bannerMutation.isSuccess) {
+      const t = setTimeout(() => bannerMutation.reset(), 2000)
+      return () => clearTimeout(t)
+    }
+  }, [bannerMutation.isSuccess])
 
   async function handleSend(msg: TakeoverPayload) {
     await takeoverMutation.mutateAsync(msg)

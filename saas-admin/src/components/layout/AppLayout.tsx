@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
@@ -47,6 +47,15 @@ export function AppLayout({ children }: Props) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false)
+    }
+    document.addEventListener('keydown', handler)
+    return () => document.removeEventListener('keydown', handler)
+  }, [mobileMenuOpen])
 
   async function handleLogout() {
     try {
@@ -135,6 +144,7 @@ export function AppLayout({ children }: Props) {
           className="md:hidden fixed inset-0 z-40 pt-14"
           style={{ background: 'rgba(18,16,12,0.98)' }}
         >
+          <div role="dialog" aria-modal="true" aria-label="Navigation menu">
           <nav className="px-4 py-4 space-y-1 overflow-x-auto">
             <div className="flex gap-2 overflow-x-auto pb-2">
               {NAV_ITEMS.map((item) => (
@@ -165,6 +175,7 @@ export function AppLayout({ children }: Props) {
               Logout
             </button>
           </nav>
+          </div>
         </div>
       )}
 

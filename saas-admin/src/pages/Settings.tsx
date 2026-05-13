@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { MapPin, Loader2 } from 'lucide-react'
 import { api } from '../lib/api'
@@ -23,6 +24,8 @@ const DEFAULT_SETTINGS: SettingsData = {
 
 export default function Settings() {
   const queryClient = useQueryClient()
+  const location = useLocation()
+  const forcePasswordReset = (location.state as { forcePasswordReset?: boolean } | null)?.forcePasswordReset === true
   const [form, setForm] = useState<SettingsData>(DEFAULT_SETTINGS)
   const [geoLoading, setGeoLoading] = useState(false)
   const [geoError, setGeoError] = useState('')
@@ -83,6 +86,16 @@ export default function Settings() {
       <h1 className="text-3xl font-medium" style={{ fontFamily: '"Cormorant Garamond", serif', color: 'var(--cream)' }}>
         Settings
       </h1>
+
+      {forcePasswordReset && (
+        <div
+          className="rounded-xl px-4 py-3 text-sm font-medium"
+          style={{ background: 'rgba(224,64,64,0.15)', border: '1px solid rgba(224,64,64,0.5)', color: '#ff8080' }}
+          role="alert"
+        >
+          You must set a new password before continuing.
+        </div>
+      )}
 
       <section
         className="rounded-xl p-5 space-y-4"

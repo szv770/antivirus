@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { Monitor, Copy, Check, RefreshCw } from 'lucide-react'
 import { api } from '../lib/api'
@@ -31,17 +31,29 @@ export default function Devices() {
   })
 
   const provisionMutation = useMutation({
-    mutationFn: (deviceId: string) => api.get<ProvisionLinkResponse>(`/api/devices/${deviceId}/provision-link`),
+    mutationFn: (deviceId: string) => api.post<ProvisionLinkResponse>(
+      `/api/devices/${deviceId}/provision-link`,
+      {}
+    ),
     onSuccess: (data, deviceId) => {
       setProvisionData((prev) => ({ ...prev, [deviceId]: data }))
       setShowProvisionModal(deviceId)
     },
   })
 
+  const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    if (!copied) return
+    const t = setTimeout(() => setCopied(false), 2000)
+    copiedTimerRef.current = t
+    return () => clearTimeout(t)
+  }, [copied])
+
   async function copyLink(link: string) {
     await navigator.clipboard.writeText(link)
+    if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current)
     setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
   }
 
   const modalDevice = showProvisionModal ? devices?.find((d) => d.id === showProvisionModal) : null

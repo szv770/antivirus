@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useId } from 'react'
 
 interface ModalProps {
   isOpen: boolean
@@ -19,6 +19,7 @@ const FOCUSABLE = [
 export function Modal({ isOpen, onClose, title, children }: ModalProps) {
   const cardRef = useRef<HTMLDivElement>(null)
   const previousFocusRef = useRef<HTMLElement | null>(null)
+  const titleId = useId()
 
   useEffect(() => {
     if (!isOpen) return
@@ -90,10 +91,12 @@ export function Modal({ isOpen, onClose, title, children }: ModalProps) {
         style={{ background: '#12100C', border: '1px solid var(--gold-border)' }}
         role="dialog"
         aria-modal="true"
-        aria-label={title}
+        aria-labelledby={title ? titleId : undefined}
+        aria-label={title ? undefined : 'Dialog'}
       >
         {title && (
           <h2
+            id={titleId}
             className="text-xl"
             style={{ fontFamily: '"Cormorant Garamond", serif', color: 'var(--cream)' }}
           >

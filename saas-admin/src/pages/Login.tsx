@@ -22,7 +22,11 @@ export default function Login() {
     try {
       const data = await api.post<LoginResponse>('/api/auth/login', { username, password })
       sessionStorage.setItem('csrfToken', data.csrfToken)
-      navigate('/dashboard', { replace: true })
+      if (data.forcePasswordReset) {
+        navigate('/settings', { replace: true, state: { forcePasswordReset: true } })
+      } else {
+        navigate('/dashboard', { replace: true })
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed')
     } finally {

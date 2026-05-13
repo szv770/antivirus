@@ -60,7 +60,7 @@ export function TakeoverComposer({ onSend, onClose }: Props) {
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-medium" style={{ color: 'var(--cream)' }}>Send Announcement</h3>
         {onClose && (
-          <button onClick={onClose} className="text-sm" style={{ color: 'var(--cream-muted)' }}>
+          <button onClick={onClose} aria-label="Close" className="text-sm" style={{ color: 'var(--cream-muted)' }}>
             ✕
           </button>
         )}
