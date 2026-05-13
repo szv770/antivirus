@@ -41,8 +41,8 @@ router.post('/login', loginRateLimit, async (req: Request, res: Response): Promi
     .where(eq(superAdmins.username, username))
     .limit(1);
 
-  const dummyHash = '$2a$12$invalidhashfortimingprotection000000000000000000000000';
-  const hashToCheck = admin ? admin.passwordHash : dummyHash;
+  const DUMMY_HASH = '$2a$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj/RK.s5uHHm';
+  const hashToCheck = admin ? admin.passwordHash : DUMMY_HASH;
   const passwordValid = await bcrypt.compare(password, hashToCheck);
 
   if (!admin || !passwordValid) {
@@ -61,6 +61,10 @@ router.post('/login', loginRateLimit, async (req: Request, res: Response): Promi
   req.session.superAdminId = admin.id;
   req.session.type = 'super_admin';
   req.session.totpVerified = false;
+
+  await new Promise<void>((resolve, reject) => {
+    req.session.save((err) => { if (err) reject(err); else resolve(); });
+  });
 
   res.status(200).json({
     ok: true,
@@ -111,52 +115,53 @@ router.post('/totp', loginRateLimit, async (req: Request, res: Response): Promis
   }
 
   // Regenerate session to prevent session fixation across privilege elevation
-  req.session.regenerate((err) => {
-    if (err) {
-      res.status(500).json({ error: 'Session error' });
-      return;
-    }
-
-    req.session.superAdminId = admin.id;
-    req.session.type = 'super_admin';
-    req.session.totpVerified = true;
-    // Super admin sessions expire in 2 hours
-    req.session.cookie.maxAge = 2 * 60 * 60 * 1000;
-
-    const csrfToken = generateCsrfToken(req);
-
-    // Send login alert email (non-blocking)
-    const transport = createMailTransport();
-    const ip = req.ip ?? 'unknown';
-    const ua = req.headers['user-agent'] ?? 'unknown';
-    const timestamp = new Date().toISOString();
-
-    transport
-      .sendMail({
-        from: process.env.SMTP_FROM || 'noreply@tachtach.com',
-        to: admin.email,
-        subject: 'TachTach Super Admin Login',
-        text: [
-          'A super admin login was detected.',
-          '',
-          `IP Address: ${ip}`,
-          `User Agent: ${ua}`,
-          `Time: ${timestamp}`,
-          '',
-          'If this was not you, contact your system administrator immediately.',
-        ].join('\n'),
-      })
-      .catch(console.error);
-
-    logAudit({
-      actorType: 'super_admin',
-      actorId: admin.id,
-      action: 'login',
-      metadata: { ip, ua },
-    }).catch(console.error);
-
-    res.status(200).json({ ok: true, csrfToken });
+  await new Promise<void>((resolve, reject) => {
+    req.session.regenerate((err) => { if (err) reject(err); else resolve(); });
   });
+
+  req.session.superAdminId = admin.id;
+  req.session.type = 'super_admin';
+  req.session.totpVerified = true;
+  // Super admin sessions expire in 2 hours
+  req.session.cookie.maxAge = 2 * 60 * 60 * 1000;
+
+  const csrfToken = generateCsrfToken(req);
+
+  // Send login alert email (non-blocking, fire-and-forget)
+  const transport = createMailTransport();
+  const ip = req.ip ?? 'unknown';
+  const ua = req.headers['user-agent'] ?? 'unknown';
+  const timestamp = new Date().toISOString();
+
+  transport
+    .sendMail({
+      from: process.env.SMTP_FROM || 'noreply@tachtach.com',
+      to: admin.email,
+      subject: 'TachTach Super Admin Login',
+      text: [
+        'A super admin login was detected.',
+        '',
+        `IP Address: ${ip}`,
+        `User Agent: ${ua}`,
+        `Time: ${timestamp}`,
+        '',
+        'If this was not you, contact your system administrator immediately.',
+      ].join('\n'),
+    })
+    .catch(console.error);
+
+  logAudit({
+    actorType: 'super_admin',
+    actorId: admin.id,
+    action: 'login',
+    metadata: { ip, ua },
+  }).catch(console.error);
+
+  await new Promise<void>((resolve, reject) => {
+    req.session.save((err) => { if (err) reject(err); else resolve(); });
+  });
+
+  res.status(200).json({ ok: true, csrfToken });
 });
 
 // GET /api/super/auth/me

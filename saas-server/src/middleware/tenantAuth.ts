@@ -28,12 +28,8 @@ export function requireTenantAdmin(req: Request, res: Response, next: NextFuncti
     return;
   }
 
-  // Handle impersonation: override tenantId with impersonated tenant
-  if (req.session.impersonatingTenantId) {
-    req.session.tenantId = req.session.impersonatingTenantId;
-  }
-
-  req.tenantId = req.session.tenantId;
+  // Handle impersonation: resolve effective tenantId without mutating the persisted session
+  req.tenantId = req.session.impersonatingTenantId ?? req.session.tenantId!;
   next();
 }
 

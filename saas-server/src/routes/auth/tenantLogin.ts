@@ -26,8 +26,8 @@ router.post('/login', loginRateLimit, async (req: Request, res: Response): Promi
     .limit(1);
 
   // Use constant-time comparison even when user not found (dummy hash)
-  const dummyHash = '$2a$12$invalidhashfortimingprotection000000000000000000000000';
-  const hashToCheck = admin ? admin.passwordHash : dummyHash;
+  const DUMMY_HASH = '$2a$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj/RK.s5uHHm';
+  const hashToCheck = admin ? admin.passwordHash : DUMMY_HASH;
   const passwordValid = await bcrypt.compare(password, hashToCheck);
 
   if (!admin || !passwordValid) {
