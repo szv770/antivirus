@@ -8,5 +8,6 @@ declare module 'express-session' {
     superAdminId?: string;
     totpVerified?: boolean;
     impersonatingTenantId?: string;
+    csrfToken?: string;
   }
 }

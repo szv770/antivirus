@@ -5,8 +5,18 @@ import cors from 'cors';
 import session from 'express-session';
 import connectPgSimple from 'connect-pg-simple';
 import healthRouter from './routes/health.js';
+import tenantAuthRouter from './routes/auth/tenantLogin.js';
+import superAdminAuthRouter from './routes/auth/superAdminLogin.js';
+import superAdminLogoutRouter from './routes/auth/superAdminLogout.js';
 
 const PgSession = connectPgSimple(session);
+
+// Login routes that must NOT have CSRF applied (client has no token yet)
+const CSRF_EXEMPT_PATHS = [
+  '/api/auth/login',
+  '/api/super/auth/login',
+  '/api/super/auth/totp',
+];
 
 export function createApp() {
   const app = express();
@@ -33,11 +43,35 @@ export function createApp() {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
-      maxAge: 4 * 60 * 60 * 1000, // 4 hours
+      maxAge: 4 * 60 * 60 * 1000, // 4 hours default; overridden to 2h for super admin
     },
   }));
 
+  // Global CSRF protection — skip safe HTTP methods and login endpoints
+  // (login endpoints cannot require CSRF since the client has no token yet)
+  app.use((req, res, next) => {
+    const safeMethods = ['GET', 'HEAD', 'OPTIONS'];
+    if (safeMethods.includes(req.method)) {
+      return next();
+    }
+    if (CSRF_EXEMPT_PATHS.includes(req.path)) {
+      return next();
+    }
+
+    const sessionToken = req.session.csrfToken;
+    const headerToken = req.headers['x-csrf-token'];
+
+    if (!sessionToken || headerToken !== sessionToken) {
+      return res.status(403).json({ error: 'Invalid CSRF token' });
+    }
+
+    next();
+  });
+
   app.use('/health', healthRouter);
+  app.use('/api/auth', tenantAuthRouter);
+  app.use('/api/super/auth', superAdminAuthRouter);
+  app.use('/api/super/auth', superAdminLogoutRouter);
 
   return app;
 }
