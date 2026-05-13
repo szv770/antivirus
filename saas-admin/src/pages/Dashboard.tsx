@@ -4,6 +4,7 @@ import { Monitor, Megaphone, RefreshCw } from 'lucide-react'
 import { api } from '../lib/api'
 import { ScreenHealthBadge } from '../components/ScreenHealthBadge'
 import { TakeoverComposer } from '../components/TakeoverComposer'
+import { Modal } from '../components/Modal'
 
 interface Device {
   id: string
@@ -91,18 +92,14 @@ export default function Dashboard() {
       </div>
 
       {/* Announcement Composer Modal */}
-      {showComposer && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(18,16,12,0.85)' }}>
-          <div className="w-full max-w-lg">
-            {takeoverMutation.isError && (
-              <p className="mb-3 text-sm px-3 py-2 rounded-lg" style={{ color: 'var(--danger)', background: 'rgba(224,64,64,0.12)' }}>
-                {takeoverMutation.error instanceof Error ? takeoverMutation.error.message : 'Failed to send'}
-              </p>
-            )}
-            <TakeoverComposer onSend={handleSend} onClose={() => setShowComposer(false)} />
-          </div>
-        </div>
-      )}
+      <Modal isOpen={showComposer} onClose={() => setShowComposer(false)}>
+        {takeoverMutation.isError && (
+          <p className="mb-3 text-sm px-3 py-2 rounded-lg" style={{ color: 'var(--danger)', background: 'rgba(224,64,64,0.12)' }}>
+            {takeoverMutation.error instanceof Error ? takeoverMutation.error.message : 'Failed to send'}
+          </p>
+        )}
+        <TakeoverComposer onSend={handleSend} onClose={() => setShowComposer(false)} />
+      </Modal>
 
       {/* Device List */}
       <div>

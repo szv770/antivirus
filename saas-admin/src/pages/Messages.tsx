@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Trash2, MessageSquare } from 'lucide-react'
 import { api } from '../lib/api'
@@ -39,13 +39,14 @@ export default function Messages() {
 
   const [bannerText, setBannerText] = useState('')
   const [bannerEnabled, setBannerEnabled] = useState(false)
-  const [bannerSaved, setBannerSaved] = useState(false)
 
-  // Sync banner from server
-  if (banner && !bannerLoading && bannerText === '' && !bannerSaved) {
-    setBannerText(banner.text)
-    setBannerEnabled(banner.enabled)
-  }
+  // Sync banner from server only when data first loads
+  useEffect(() => {
+    if (banner) {
+      setBannerText(banner.text ?? '')
+      setBannerEnabled(banner.enabled ?? false)
+    }
+  }, [banner])
 
   const takeoverMutation = useMutation({
     mutationFn: (payload: TakeoverPayload) => api.post('/api/messages/takeover', payload),
@@ -60,7 +61,6 @@ export default function Messages() {
   const bannerMutation = useMutation({
     mutationFn: (payload: BannerSettings) => api.put('/api/messages/banner', payload),
     onSuccess: () => {
-      setBannerSaved(true)
       void queryClient.invalidateQueries({ queryKey: ['messages', 'banner'] })
     },
   })

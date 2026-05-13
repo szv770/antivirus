@@ -3,6 +3,7 @@ import { useQuery, useMutation } from '@tanstack/react-query'
 import { Monitor, Copy, Check, RefreshCw } from 'lucide-react'
 import { api } from '../lib/api'
 import { ScreenHealthBadge } from '../components/ScreenHealthBadge'
+import { Modal } from '../components/Modal'
 
 interface Device {
   id: string
@@ -138,20 +139,13 @@ export default function Devices() {
       )}
 
       {/* Provision Link Modal */}
-      {showProvisionModal && modalDevice && modalData && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          style={{ background: 'rgba(18,16,12,0.85)' }}
-          onClick={(e) => { if (e.target === e.currentTarget) setShowProvisionModal(null) }}
-        >
-          <div
-            className="w-full max-w-md rounded-2xl p-6 space-y-4"
-            style={{ background: '#1a1712', border: '1px solid var(--gold-border)' }}
-          >
-            <h2 className="text-xl" style={{ fontFamily: '"Cormorant Garamond", serif', color: 'var(--cream)' }}>
-              Replace Device: {modalDevice.name}
-            </h2>
-
+      <Modal
+        isOpen={!!(showProvisionModal && modalDevice && modalData)}
+        onClose={() => setShowProvisionModal(null)}
+        title={modalDevice ? `Replace Device: ${modalDevice.name}` : undefined}
+      >
+        {modalDevice && modalData && (
+          <>
             <div className="rounded-xl p-4 space-y-2" style={{ background: 'rgba(212,168,75,0.08)', border: '1px solid var(--gold-border)' }}>
               <p className="text-sm font-medium" style={{ color: 'var(--gold)' }}>Instructions</p>
               <ol className="text-sm space-y-1 list-decimal list-inside" style={{ color: 'var(--cream-dim)' }}>
@@ -191,9 +185,9 @@ export default function Devices() {
             >
               Close
             </button>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Modal>
     </div>
   )
 }

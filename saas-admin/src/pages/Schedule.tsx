@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus, Pencil, Trash2, CalendarDays } from 'lucide-react'
 import { api } from '../lib/api'
+import { Modal } from '../components/Modal'
 
 interface ScheduleEntry {
   id: string
@@ -160,97 +161,82 @@ export default function Schedule() {
       )}
 
       {/* Modal */}
-      {showModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          style={{ background: 'rgba(18,16,12,0.85)' }}
-          onClick={(e) => { if (e.target === e.currentTarget) closeModal() }}
-        >
-          <div
-            className="w-full max-w-md rounded-2xl p-6 space-y-4"
-            style={{ background: '#1a1712', border: '1px solid var(--gold-border)' }}
-          >
-            <h2 className="text-xl" style={{ fontFamily: '"Cormorant Garamond", serif', color: 'var(--cream)' }}>
-              {editing ? 'Edit Entry' : 'Add Entry'}
-            </h2>
+      <Modal isOpen={showModal} onClose={closeModal} title={editing ? 'Edit Entry' : 'Add Entry'}>
+        <div>
+          <label className="text-xs mb-1.5 block" style={{ color: 'var(--cream-muted)' }}>Name</label>
+          <input
+            type="text"
+            value={form.name}
+            onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+            placeholder="e.g. Shacharis"
+            className="w-full rounded-lg px-3 py-2 text-sm outline-none"
+            style={{ background: 'var(--surface)', border: '1px solid var(--gold-border)', color: 'var(--cream)' }}
+          />
+        </div>
 
-            <div>
-              <label className="text-xs mb-1.5 block" style={{ color: 'var(--cream-muted)' }}>Name</label>
-              <input
-                type="text"
-                value={form.name}
-                onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                placeholder="e.g. Shacharis"
-                className="w-full rounded-lg px-3 py-2 text-sm outline-none"
-                style={{ background: 'var(--surface)', border: '1px solid var(--gold-border)', color: 'var(--cream)' }}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs mb-1.5 block" style={{ color: 'var(--cream-muted)' }}>Start Time</label>
-                <input
-                  type="time"
-                  value={form.startTime}
-                  onChange={(e) => setForm((f) => ({ ...f, startTime: e.target.value }))}
-                  className="w-full rounded-lg px-3 py-2 text-sm outline-none"
-                  style={{ background: 'var(--surface)', border: '1px solid var(--gold-border)', color: 'var(--cream)' }}
-                />
-              </div>
-              <div>
-                <label className="text-xs mb-1.5 block" style={{ color: 'var(--cream-muted)' }}>End Time</label>
-                <input
-                  type="time"
-                  value={form.endTime}
-                  onChange={(e) => setForm((f) => ({ ...f, endTime: e.target.value }))}
-                  className="w-full rounded-lg px-3 py-2 text-sm outline-none"
-                  style={{ background: 'var(--surface)', border: '1px solid var(--gold-border)', color: 'var(--cream)' }}
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="text-xs mb-2 block" style={{ color: 'var(--cream-muted)' }}>Days</label>
-              <div className="flex gap-2 flex-wrap">
-                {DAYS.map((day, i) => (
-                  <button
-                    key={i}
-                    onClick={() => toggleDay(i)}
-                    className="px-2.5 py-1 rounded-lg text-xs transition-all"
-                    style={{
-                      background: form.daysOfWeek.includes(i) ? 'var(--gold-bg)' : 'var(--surface)',
-                      border: `1px solid ${form.daysOfWeek.includes(i) ? 'var(--gold)' : 'var(--gold-border)'}`,
-                      color: form.daysOfWeek.includes(i) ? 'var(--gold)' : 'var(--cream-dim)',
-                    }}
-                  >
-                    {day}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {formError && <p className="text-sm" style={{ color: 'var(--danger)' }}>{formError}</p>}
-
-            <div className="flex gap-3 pt-1">
-              <button
-                onClick={closeModal}
-                className="flex-1 py-2.5 rounded-lg text-sm"
-                style={{ background: 'var(--surface)', border: '1px solid var(--gold-border)', color: 'var(--cream-dim)' }}
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleSave}
-                disabled={saveMutation.isPending}
-                className="flex-1 py-2.5 rounded-lg text-sm font-medium disabled:opacity-50"
-                style={{ background: 'var(--gold)', color: 'var(--bg)' }}
-              >
-                {saveMutation.isPending ? 'Saving…' : 'Save'}
-              </button>
-            </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="text-xs mb-1.5 block" style={{ color: 'var(--cream-muted)' }}>Start Time</label>
+            <input
+              type="time"
+              value={form.startTime}
+              onChange={(e) => setForm((f) => ({ ...f, startTime: e.target.value }))}
+              className="w-full rounded-lg px-3 py-2 text-sm outline-none"
+              style={{ background: 'var(--surface)', border: '1px solid var(--gold-border)', color: 'var(--cream)' }}
+            />
+          </div>
+          <div>
+            <label className="text-xs mb-1.5 block" style={{ color: 'var(--cream-muted)' }}>End Time</label>
+            <input
+              type="time"
+              value={form.endTime}
+              onChange={(e) => setForm((f) => ({ ...f, endTime: e.target.value }))}
+              className="w-full rounded-lg px-3 py-2 text-sm outline-none"
+              style={{ background: 'var(--surface)', border: '1px solid var(--gold-border)', color: 'var(--cream)' }}
+            />
           </div>
         </div>
-      )}
+
+        <div>
+          <label className="text-xs mb-2 block" style={{ color: 'var(--cream-muted)' }}>Days</label>
+          <div className="flex gap-2 flex-wrap">
+            {DAYS.map((day, i) => (
+              <button
+                key={i}
+                onClick={() => toggleDay(i)}
+                className="px-2.5 py-1 rounded-lg text-xs transition-all"
+                style={{
+                  background: form.daysOfWeek.includes(i) ? 'var(--gold-bg)' : 'var(--surface)',
+                  border: `1px solid ${form.daysOfWeek.includes(i) ? 'var(--gold)' : 'var(--gold-border)'}`,
+                  color: form.daysOfWeek.includes(i) ? 'var(--gold)' : 'var(--cream-dim)',
+                }}
+              >
+                {day}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {formError && <p className="text-sm" style={{ color: 'var(--danger)' }}>{formError}</p>}
+
+        <div className="flex gap-3 pt-1">
+          <button
+            onClick={closeModal}
+            className="flex-1 py-2.5 rounded-lg text-sm"
+            style={{ background: 'var(--surface)', border: '1px solid var(--gold-border)', color: 'var(--cream-dim)' }}
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleSave}
+            disabled={saveMutation.isPending}
+            className="flex-1 py-2.5 rounded-lg text-sm font-medium disabled:opacity-50"
+            style={{ background: 'var(--gold)', color: 'var(--bg)' }}
+          >
+            {saveMutation.isPending ? 'Saving…' : 'Save'}
+          </button>
+        </div>
+      </Modal>
     </div>
   )
 }

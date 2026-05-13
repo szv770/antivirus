@@ -4,6 +4,7 @@ import { Plus, Images } from 'lucide-react'
 import { Reorder } from 'framer-motion'
 import { api } from '../lib/api'
 import { SlideCard, type Slide } from '../components/SlideCard'
+import { Modal } from '../components/Modal'
 
 const SLIDE_TYPES = [
   { key: 'text', label: 'Text' },
@@ -135,92 +136,77 @@ export default function Slides() {
       )}
 
       {/* Add Slide Modal */}
-      {showAddModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          style={{ background: 'rgba(18,16,12,0.85)' }}
-          onClick={(e) => { if (e.target === e.currentTarget) setShowAddModal(false) }}
-        >
-          <div
-            className="w-full max-w-md rounded-2xl p-6 space-y-5"
-            style={{ background: '#1a1712', border: '1px solid var(--gold-border)' }}
-          >
-            <h2 className="text-xl" style={{ fontFamily: '"Cormorant Garamond", serif', color: 'var(--cream)' }}>
-              Add Slide
-            </h2>
-
-            <div>
-              <label className="text-xs mb-2 block" style={{ color: 'var(--cream-muted)' }}>Type</label>
-              <div className="grid grid-cols-3 gap-2">
-                {SLIDE_TYPES.map((t) => (
-                  <button
-                    key={t.key}
-                    onClick={() => setSelectedType(t.key)}
-                    className="px-3 py-2 rounded-lg text-xs transition-all"
-                    style={{
-                      background: selectedType === t.key ? 'var(--gold-bg)' : 'var(--surface)',
-                      border: `1px solid ${selectedType === t.key ? 'var(--gold)' : 'var(--gold-border)'}`,
-                      color: selectedType === t.key ? 'var(--gold)' : 'var(--cream-dim)',
-                    }}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <label className="text-xs mb-1.5 block" style={{ color: 'var(--cream-muted)' }}>Title</label>
-              <input
-                type="text"
-                value={newTitle}
-                onChange={(e) => setNewTitle(e.target.value)}
-                placeholder="Slide title"
-                className="w-full rounded-lg px-3 py-2 text-sm outline-none"
-                style={{ background: 'var(--surface)', border: '1px solid var(--gold-border)', color: 'var(--cream)' }}
-              />
-            </div>
-
-            {(selectedType === 'text' || selectedType === 'image') && (
-              <div>
-                <label className="text-xs mb-1.5 block" style={{ color: 'var(--cream-muted)' }}>
-                  {selectedType === 'image' ? 'Image URL' : 'Content'}
-                </label>
-                <textarea
-                  value={newContent}
-                  onChange={(e) => setNewContent(e.target.value)}
-                  placeholder={selectedType === 'image' ? 'https://…' : 'Slide text…'}
-                  rows={3}
-                  className="w-full rounded-lg px-3 py-2 text-sm outline-none resize-none"
-                  style={{ background: 'var(--surface)', border: '1px solid var(--gold-border)', color: 'var(--cream)' }}
-                />
-              </div>
-            )}
-
-            {addError && (
-              <p className="text-sm" style={{ color: 'var(--danger)' }}>{addError}</p>
-            )}
-
-            <div className="flex gap-3 pt-1">
+      <Modal isOpen={showAddModal} onClose={() => { setShowAddModal(false); setAddError('') }} title="Add Slide">
+        <div>
+          <label className="text-xs mb-2 block" style={{ color: 'var(--cream-muted)' }}>Type</label>
+          <div className="grid grid-cols-3 gap-2">
+            {SLIDE_TYPES.map((t) => (
               <button
-                onClick={() => { setShowAddModal(false); setAddError('') }}
-                className="flex-1 py-2.5 rounded-lg text-sm"
-                style={{ background: 'var(--surface)', border: '1px solid var(--gold-border)', color: 'var(--cream-dim)' }}
+                key={t.key}
+                onClick={() => setSelectedType(t.key)}
+                className="px-3 py-2 rounded-lg text-xs transition-all"
+                style={{
+                  background: selectedType === t.key ? 'var(--gold-bg)' : 'var(--surface)',
+                  border: `1px solid ${selectedType === t.key ? 'var(--gold)' : 'var(--gold-border)'}`,
+                  color: selectedType === t.key ? 'var(--gold)' : 'var(--cream-dim)',
+                }}
               >
-                Cancel
+                {t.label}
               </button>
-              <button
-                onClick={handleAdd}
-                disabled={addMutation.isPending}
-                className="flex-1 py-2.5 rounded-lg text-sm font-medium disabled:opacity-50"
-                style={{ background: 'var(--gold)', color: 'var(--bg)' }}
-              >
-                {addMutation.isPending ? 'Adding…' : 'Add Slide'}
-              </button>
-            </div>
+            ))}
           </div>
         </div>
-      )}
+
+        <div>
+          <label className="text-xs mb-1.5 block" style={{ color: 'var(--cream-muted)' }}>Title</label>
+          <input
+            type="text"
+            value={newTitle}
+            onChange={(e) => setNewTitle(e.target.value)}
+            placeholder="Slide title"
+            className="w-full rounded-lg px-3 py-2 text-sm outline-none"
+            style={{ background: 'var(--surface)', border: '1px solid var(--gold-border)', color: 'var(--cream)' }}
+          />
+        </div>
+
+        {(selectedType === 'text' || selectedType === 'image') && (
+          <div>
+            <label className="text-xs mb-1.5 block" style={{ color: 'var(--cream-muted)' }}>
+              {selectedType === 'image' ? 'Image URL' : 'Content'}
+            </label>
+            <textarea
+              value={newContent}
+              onChange={(e) => setNewContent(e.target.value)}
+              placeholder={selectedType === 'image' ? 'https://…' : 'Slide text…'}
+              rows={3}
+              className="w-full rounded-lg px-3 py-2 text-sm outline-none resize-none"
+              style={{ background: 'var(--surface)', border: '1px solid var(--gold-border)', color: 'var(--cream)' }}
+            />
+          </div>
+        )}
+
+        {addError && (
+          <p className="text-sm" style={{ color: 'var(--danger)' }}>{addError}</p>
+        )}
+
+        <div className="flex gap-3 pt-1">
+          <button
+            onClick={() => { setShowAddModal(false); setAddError('') }}
+            className="flex-1 py-2.5 rounded-lg text-sm"
+            style={{ background: 'var(--surface)', border: '1px solid var(--gold-border)', color: 'var(--cream-dim)' }}
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleAdd}
+            disabled={addMutation.isPending}
+            className="flex-1 py-2.5 rounded-lg text-sm font-medium disabled:opacity-50"
+            style={{ background: 'var(--gold)', color: 'var(--bg)' }}
+          >
+            {addMutation.isPending ? 'Adding…' : 'Add Slide'}
+          </button>
+        </div>
+      </Modal>
     </div>
   )
 }

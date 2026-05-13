@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus, Trash2, Star } from 'lucide-react'
 import { api } from '../lib/api'
+import { Modal } from '../components/Modal'
 
 interface CustomDay {
   id: string
@@ -124,97 +125,82 @@ export default function CustomDays() {
         </div>
       )}
 
-      {showModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          style={{ background: 'rgba(18,16,12,0.85)' }}
-          onClick={(e) => { if (e.target === e.currentTarget) setShowModal(false) }}
-        >
-          <div
-            className="w-full max-w-md rounded-2xl p-6 space-y-4"
-            style={{ background: '#1a1712', border: '1px solid var(--gold-border)' }}
-          >
-            <h2 className="text-xl" style={{ fontFamily: '"Cormorant Garamond", serif', color: 'var(--cream)' }}>
-              Add Custom Day
-            </h2>
+      <Modal isOpen={showModal} onClose={() => { setShowModal(false); setFormError('') }} title="Add Custom Day">
+        <div>
+          <label className="text-xs mb-1.5 block" style={{ color: 'var(--cream-muted)' }}>Label</label>
+          <input
+            type="text"
+            value={form.label}
+            onChange={(e) => setForm((f) => ({ ...f, label: e.target.value }))}
+            placeholder="e.g. Purim Katan"
+            className="w-full rounded-lg px-3 py-2 text-sm outline-none"
+            style={{ background: 'var(--surface)', border: '1px solid var(--gold-border)', color: 'var(--cream)' }}
+          />
+        </div>
 
-            <div>
-              <label className="text-xs mb-1.5 block" style={{ color: 'var(--cream-muted)' }}>Label</label>
-              <input
-                type="text"
-                value={form.label}
-                onChange={(e) => setForm((f) => ({ ...f, label: e.target.value }))}
-                placeholder="e.g. Purim Katan"
-                className="w-full rounded-lg px-3 py-2 text-sm outline-none"
-                style={{ background: 'var(--surface)', border: '1px solid var(--gold-border)', color: 'var(--cream)' }}
-              />
-            </div>
+        <div>
+          <label className="text-xs mb-1.5 block" style={{ color: 'var(--cream-muted)' }}>Date</label>
+          <input
+            type="date"
+            value={form.date}
+            onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
+            className="w-full rounded-lg px-3 py-2 text-sm outline-none"
+            style={{ background: 'var(--surface)', border: '1px solid var(--gold-border)', color: 'var(--cream)', colorScheme: 'dark' }}
+          />
+        </div>
 
-            <div>
-              <label className="text-xs mb-1.5 block" style={{ color: 'var(--cream-muted)' }}>Date</label>
-              <input
-                type="date"
-                value={form.date}
-                onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
-                className="w-full rounded-lg px-3 py-2 text-sm outline-none"
-                style={{ background: 'var(--surface)', border: '1px solid var(--gold-border)', color: 'var(--cream)', colorScheme: 'dark' }}
-              />
-            </div>
-
-            <div>
-              <label className="text-xs mb-2 block" style={{ color: 'var(--cream-muted)' }}>Style</label>
-              <div className="grid grid-cols-3 gap-2">
-                {STYLES.map((s) => (
-                  <button
-                    key={s.key}
-                    onClick={() => setForm((f) => ({ ...f, style: s.key }))}
-                    className="px-3 py-2 rounded-lg text-xs transition-all"
-                    style={{
-                      background: form.style === s.key ? 'var(--gold-bg)' : 'var(--surface)',
-                      border: `1px solid ${form.style === s.key ? 'var(--gold)' : 'var(--gold-border)'}`,
-                      color: form.style === s.key ? 'var(--gold)' : 'var(--cream-dim)',
-                    }}
-                  >
-                    {s.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <label className="text-xs mb-1.5 block" style={{ color: 'var(--cream-muted)' }}>Note (optional)</label>
-              <input
-                type="text"
-                value={form.note}
-                onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))}
-                placeholder="Additional details…"
-                className="w-full rounded-lg px-3 py-2 text-sm outline-none"
-                style={{ background: 'var(--surface)', border: '1px solid var(--gold-border)', color: 'var(--cream)' }}
-              />
-            </div>
-
-            {formError && <p className="text-sm" style={{ color: 'var(--danger)' }}>{formError}</p>}
-
-            <div className="flex gap-3 pt-1">
+        <div>
+          <label className="text-xs mb-2 block" style={{ color: 'var(--cream-muted)' }}>Style</label>
+          <div className="grid grid-cols-3 gap-2">
+            {STYLES.map((s) => (
               <button
-                onClick={() => { setShowModal(false); setFormError('') }}
-                className="flex-1 py-2.5 rounded-lg text-sm"
-                style={{ background: 'var(--surface)', border: '1px solid var(--gold-border)', color: 'var(--cream-dim)' }}
+                key={s.key}
+                onClick={() => setForm((f) => ({ ...f, style: s.key }))}
+                className="px-3 py-2 rounded-lg text-xs transition-all"
+                style={{
+                  background: form.style === s.key ? 'var(--gold-bg)' : 'var(--surface)',
+                  border: `1px solid ${form.style === s.key ? 'var(--gold)' : 'var(--gold-border)'}`,
+                  color: form.style === s.key ? 'var(--gold)' : 'var(--cream-dim)',
+                }}
               >
-                Cancel
+                {s.label}
               </button>
-              <button
-                onClick={handleAdd}
-                disabled={addMutation.isPending}
-                className="flex-1 py-2.5 rounded-lg text-sm font-medium disabled:opacity-50"
-                style={{ background: 'var(--gold)', color: 'var(--bg)' }}
-              >
-                {addMutation.isPending ? 'Saving…' : 'Add'}
-              </button>
-            </div>
+            ))}
           </div>
         </div>
-      )}
+
+        <div>
+          <label className="text-xs mb-1.5 block" style={{ color: 'var(--cream-muted)' }}>Note (optional)</label>
+          <input
+            type="text"
+            value={form.note}
+            onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))}
+            placeholder="Additional details…"
+            className="w-full rounded-lg px-3 py-2 text-sm outline-none"
+            style={{ background: 'var(--surface)', border: '1px solid var(--gold-border)', color: 'var(--cream)' }}
+          />
+        </div>
+
+        {formError && <p className="text-sm" style={{ color: 'var(--danger)' }}>{formError}</p>}
+
+        <div className="flex gap-3 pt-1">
+          <button
+            onClick={() => { setShowModal(false); setFormError('') }}
+            className="flex-1 py-2.5 rounded-lg text-sm"
+            style={{ background: 'var(--surface)', border: '1px solid var(--gold-border)', color: 'var(--cream-dim)' }}
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleAdd}
+            disabled={addMutation.isPending}
+            className="flex-1 py-2.5 rounded-lg text-sm font-medium disabled:opacity-50"
+            style={{ background: 'var(--gold)', color: 'var(--bg)' }}
+          >
+            {addMutation.isPending ? 'Saving…' : 'Add'}
+          </button>
+        </div>
+      </Modal>
     </div>
   )
 }
