@@ -34,6 +34,9 @@ export const devices = pgTable('devices', {
   tokenExpiresAt: timestamp('token_expires_at'),
   lastHeartbeatAt: timestamp('last_heartbeat_at'),
   lastHeartbeatIp: varchar('last_heartbeat_ip', { length: 45 }),
+  previousHeartbeatIp: varchar('previous_heartbeat_ip', { length: 45 }),
+  provisioningLinkCode: varchar('provisioning_link_code', { length: 100 }),
+  provisioningLinkExpiresAt: timestamp('provisioning_link_expires_at'),
   status: varchar('status', { length: 20 }).notNull().default('pending'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 });

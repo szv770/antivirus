@@ -16,5 +16,12 @@
       "tag": "0001_rls_policies",
       "breakpoints": true
     }
+    ,{
+      "idx": 2,
+      "version": "7",
+      "when": 1747180800000,
+      "tag": "0002_device_fields",
+      "breakpoints": true
+    }
   ]
 }
