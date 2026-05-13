@@ -69,7 +69,7 @@ router.post('/login', loginRateLimit, async (req: Request, res: Response): Promi
 });
 
 // POST /api/super/auth/totp
-router.post('/totp', async (req: Request, res: Response): Promise<void> => {
+router.post('/totp', loginRateLimit, async (req: Request, res: Response): Promise<void> => {
   if (req.session.type !== 'super_admin' || req.session.totpVerified !== false) {
     res.status(401).json({ error: 'Unauthorized' });
     return;
@@ -110,43 +110,53 @@ router.post('/totp', async (req: Request, res: Response): Promise<void> => {
     return;
   }
 
-  req.session.totpVerified = true;
-  // Super admin sessions expire in 2 hours
-  req.session.cookie.maxAge = 2 * 60 * 60 * 1000;
+  // Regenerate session to prevent session fixation across privilege elevation
+  req.session.regenerate((err) => {
+    if (err) {
+      res.status(500).json({ error: 'Session error' });
+      return;
+    }
 
-  const csrfToken = generateCsrfToken(req);
+    req.session.superAdminId = admin.id;
+    req.session.type = 'super_admin';
+    req.session.totpVerified = true;
+    // Super admin sessions expire in 2 hours
+    req.session.cookie.maxAge = 2 * 60 * 60 * 1000;
 
-  // Send login alert email (non-blocking)
-  const transport = createMailTransport();
-  const ip = req.ip ?? 'unknown';
-  const ua = req.headers['user-agent'] ?? 'unknown';
-  const timestamp = new Date().toISOString();
+    const csrfToken = generateCsrfToken(req);
 
-  transport
-    .sendMail({
-      from: process.env.SMTP_FROM || 'noreply@tachtach.com',
-      to: admin.email,
-      subject: 'TachTach Super Admin Login',
-      text: [
-        'A super admin login was detected.',
-        '',
-        `IP Address: ${ip}`,
-        `User Agent: ${ua}`,
-        `Time: ${timestamp}`,
-        '',
-        'If this was not you, contact your system administrator immediately.',
-      ].join('\n'),
-    })
-    .catch(console.error);
+    // Send login alert email (non-blocking)
+    const transport = createMailTransport();
+    const ip = req.ip ?? 'unknown';
+    const ua = req.headers['user-agent'] ?? 'unknown';
+    const timestamp = new Date().toISOString();
 
-  logAudit({
-    actorType: 'super_admin',
-    actorId: admin.id,
-    action: 'login',
-    metadata: { ip, ua },
-  }).catch(console.error);
+    transport
+      .sendMail({
+        from: process.env.SMTP_FROM || 'noreply@tachtach.com',
+        to: admin.email,
+        subject: 'TachTach Super Admin Login',
+        text: [
+          'A super admin login was detected.',
+          '',
+          `IP Address: ${ip}`,
+          `User Agent: ${ua}`,
+          `Time: ${timestamp}`,
+          '',
+          'If this was not you, contact your system administrator immediately.',
+        ].join('\n'),
+      })
+      .catch(console.error);
 
-  res.status(200).json({ ok: true, csrfToken });
+    logAudit({
+      actorType: 'super_admin',
+      actorId: admin.id,
+      action: 'login',
+      metadata: { ip, ua },
+    }).catch(console.error);
+
+    res.status(200).json({ ok: true, csrfToken });
+  });
 });
 
 // GET /api/super/auth/me
